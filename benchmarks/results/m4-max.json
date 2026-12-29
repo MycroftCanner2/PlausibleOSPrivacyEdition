@@ -1,0 +1,8385 @@
+{
+  "meta": {
+    "harness_sha256": {
+      "benchmarks/fixture.py": "09b719e41b0cdecd68607c8d535894df6a64702254f4dfed5dc7d27a5e440aad",
+      "benchmarks/guest.conf": "05d5bbc125711006079e74b4aae5033e49254b31e2fa3be1be1c53b3c2bbb5b9",
+      "benchmarks/guest.py": "45a78d57762f8e7f21b4c491333d1a348e2b1e65cb50779a2b742c7dcccf9aa2",
+      "benchmarks/run.py": "6e0da7febcab4e8254453f945b613f30cb084d842b4b1033377da897714549a5",
+      "benchmarks/viewport.py": "5476737f2f299644cf1c39db968ecd9abeeac309b47df7433e14a3754f52a775",
+      "benchmarks/win16/GDIBENCH.C": "cbcf62fddb6ded0d601299ffe1a6664a716669d667f7901abdce03391481aeec",
+      "benchmarks/win16/GDIBENCH.DEF": "87142c8d66725db33445513316a831460b6cce260c4f7023ec57ec46bbf21a18",
+      "benchmarks/win16/POSBENCH.C": "d9b3aa3f3c489ffb76375112987442b217e66658513774ae16921d2ce0f95b0c",
+      "benchmarks/win16/POSBENCH.DEF": "2c74a3e3cb85a668941cbaef634b2c329720949b3358f31dc79ad0ea9245b86f",
+      "benchmarks/win16/compile.py": "050c1223a382a788b04d4edf7b915b2b745b311391c9941307a706bf218f71c2",
+      "examples/benchmark/viewport.rs": "f692ffb1bd54ec1c512339be48ce51d00ad5324a3b2e340b55143448ed84db54",
+      "examples/benchmark.rs": "34efb2bb1bf1ba94e4d08552cc0bd341d5bb54efba6b301ed68da6218e4bcbad"
+    },
+    "utc": "2026-12-29T15:22:23+00:00",
+    "chip": "Apple M4 Max",
+    "arch": "arm64",
+    "macos": "27.3",
+    "rustc": "rustc 1.93.1 (01f6ddf75 2026-02-11)",
+    "python": "3.15.3",
+    "revision": "e51d96b20a729a992bcfedba26e9b13b42951f17",
+    "app_tree": "ececdf2864495696de448e571c74328eabe86a26",
+    "windows": "3.10.0.103 NODEBUG source build",
+    "windows_sha256": {
+      "NOTEPAD.EXE": "250a4a99fa40e775121d3e5b30f2a9ec7f2be48748efb2937a1d16e5e79e8de3",
+      "PBRUSH.EXE": "425a5c38bd24fcb2733304579ba8d9880c9c0d1194a95b3783568d262b974ca8",
+      "PBRUSH.DLL": "f3bcd9c9454759824725d2abc4883bb9474c8bfd6c9cc9f4dfe6464ac1837684",
+      "CALC.EXE": "49b55e088a1bf77ff8551dad640e03325a52b9d299956f2a46514adcdf994b62",
+      "SYSTEM/GDI.EXE": "6d28146961ab4733e167b1657289206ce16a856e431f843e4ee3d504836dfb6f",
+      "SYSTEM/KRNL386.EXE": "fbeaf672ee9e917318ce8fcd1d560db805dbfadf4777039abbaaff1a9c75b980",
+      "SYSTEM/USER.EXE": "e551112f201c150484a18bf2bf5ddb9a07a39668166ae35d74a44fdfccaccf4d",
+      "SYSTEM/VGA.DRV": "53312ed013bda513c74e33659f4ee7d1b4f2b1cf1a06aed672432a8fbc4a820a",
+      "SYSTEM/WIN386.EXE": "6006860ae1003114583d70a1c6447247e1280a99633202912092a5f06a0c22a5",
+      "SYSTEM/WIN87EM.DLL": "f41ee6d7dfa72e7908e1345ae034bae72ac331d23f5585cdd1e6835e90f9c7e9",
+      "SYSTEM/NOMOUSE.DRV": "7c600d6aeff79d2038110f4140ae4e3a70951c0ce606f07b723ff5bc02339275",
+      "WIN.COM": "0e34b06601b2c9056186c937e2baa8adf14bd572fd15bc72b8b7fff679aa2e47"
+    },
+    "sha256": {
+      "POSBENCH.EXE": "b402e31be22a1fb7396463d0c863528b7c6209b2d972bbe8d7ae16b948703aff",
+      "GDIBENCH.EXE": "b06e35135ea4c512b92204308aa83d91fdcfa0998415db065ea30c43639b4d49",
+      "benchmark": "2c1056a58080f4ddb3cb2560414e7e3dd0675677cbbe75e78748bb12b81ded47",
+      "BENCH.BMP": "3392da2e123404669a203b2c23666d96d1eae5406a6eadfeb53415426443f08e",
+      "SCENE.DIB": "f0dc1f75dad1d49f4c3911efe0764b23fe349835ad928de67cd880b3bb553f58",
+      "STEPS.BIN": "cabd27f5eb4de9eb3800cf52b82d9ac3e861bcb104b199114f0c8b6154fadcb2"
+    },
+    "profiles": {
+      "fixed": {
+        "core": "normal",
+        "cycles": "60000",
+        "switch": "/3",
+        "fpu": "true"
+      },
+      "max": {
+        "core": "normal",
+        "cycles": "max",
+        "switch": "/3",
+        "fpu": "true"
+      },
+      "dynamic": {
+        "core": "dynamic",
+        "cycles": "max",
+        "switch": "/3",
+        "fpu": "true"
+      },
+      "high": {
+        "core": "normal",
+        "cycles": "400000",
+        "switch": "/3",
+        "fpu": "true"
+      },
+      "high_dynamic": {
+        "core": "dynamic",
+        "cycles": "400000",
+        "switch": "/3",
+        "fpu": "true"
+      }
+    },
+    "seed": 310103,
+    "frames": 128,
+    "control": {
+      "revision": "2acbf6b4f3a7835cb8f5a12a29cfcfaf3764c080",
+      "sha256": "558578d1ca2c1704e8587bef7e6d7a5672c2141200aea2f192eb8357e1e4d50b",
+      "app_tree": "b8452638aee7054103bd75d6593dbe6c762fa0b9"
+    },
+    "calc_diagnostic": {
+      "win16": "579.",
+      "native": "579.",
+      "int_0d": 14603
+    },
+    "rounds": 15,
+    "emulator": "DOSBox-X version 2026.12.01 Commit 5ca87b1 (macOS ARM SDL2 64-bit)"
+  },
+  "rows": [
+    {
+      "ns": 8580500,
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 0,
+      "mode": "GDI",
+      "host": "control"
+    },
+    {
+      "ns": 2843000,
+      "round": 0,
+      "mode": "NP",
+      "host": "native"
+    },
+    {
+      "ns": 156398792,
+      "poll_ns": 155018417,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "164",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 0,
+      "mode": "PAINT",
+      "host": "high"
+    },
+    {
+      "ns": 3251125,
+      "round": 0,
+      "mode": "NP",
+      "host": "control"
+    },
+    {
+      "ns": 44336016,
+      "poll_ns": 42394917,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "54",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 0,
+      "mode": "NP",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 22613959,
+      "round": 0,
+      "mode": "PAINT",
+      "host": "control"
+    },
+    {
+      "ns": 156793,
+      "poll_ns": 35667,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 0,
+      "mode": "EMPTY",
+      "host": "high"
+    },
+    {
+      "ns": 290993806,
+      "poll_ns": 289762583,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "109",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 0,
+      "mode": "GDI",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 104450904,
+      "poll_ns": 105722125,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "54",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 0,
+      "mode": "NP",
+      "host": "high"
+    },
+    {
+      "ns": 577279254,
+      "poll_ns": 574767250,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "604",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 0,
+      "mode": "PAINT",
+      "host": "max"
+    },
+    {
+      "ns": 202411608,
+      "poll_ns": 201821750,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "165",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 0,
+      "mode": "NP",
+      "host": "fixed"
+    },
+    {
+      "ns": 406282305,
+      "poll_ns": 406525000,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "440",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 0,
+      "mode": "GDI",
+      "host": "dynamic"
+    },
+    {
+      "ns": 114993248,
+      "poll_ns": 115778958,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "164",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 0,
+      "mode": "PAINT",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 699714374,
+      "poll_ns": 698500875,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "714",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 0,
+      "mode": "GDI",
+      "host": "max"
+    },
+    {
+      "ns": 143626,
+      "poll_ns": 25584,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 0,
+      "mode": "EMPTY",
+      "host": "fixed"
+    },
+    {
+      "ns": 198099711,
+      "poll_ns": 196052459,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "220",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 0,
+      "mode": "NP",
+      "host": "dynamic"
+    },
+    {
+      "ns": 620723391,
+      "poll_ns": 619735917,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "605",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 0,
+      "mode": "GDI",
+      "host": "fixed"
+    },
+    {
+      "ns": 501035702,
+      "poll_ns": 499792875,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "495",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 0,
+      "mode": "PAINT",
+      "host": "fixed"
+    },
+    {
+      "ns": 130167,
+      "poll_ns": 29125,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 0,
+      "mode": "EMPTY",
+      "host": "dynamic"
+    },
+    {
+      "ns": 431335,
+      "poll_ns": 23375,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 0,
+      "mode": "EMPTY",
+      "host": "max"
+    },
+    {
+      "ns": 181195125,
+      "poll_ns": 181364625,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "109",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 0,
+      "mode": "GDI",
+      "host": "high"
+    },
+    {
+      "ns": 25616375,
+      "round": 0,
+      "mode": "PAINT",
+      "host": "native"
+    },
+    {
+      "ns": 731167,
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 0,
+      "mode": "GDI",
+      "host": "native"
+    },
+    {
+      "ns": 165168,
+      "poll_ns": 22875,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 0,
+      "mode": "EMPTY",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 338749297,
+      "poll_ns": 337958709,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "330",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 0,
+      "mode": "PAINT",
+      "host": "dynamic"
+    },
+    {
+      "ns": 260944070,
+      "poll_ns": 260276125,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "275",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 0,
+      "mode": "NP",
+      "host": "max"
+    },
+    {
+      "ns": 2789958,
+      "round": 1,
+      "mode": "NP",
+      "host": "native"
+    },
+    {
+      "ns": 202178565,
+      "poll_ns": 200778250,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "165",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 1,
+      "mode": "NP",
+      "host": "fixed"
+    },
+    {
+      "ns": 620555807,
+      "poll_ns": 619759792,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "605",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 1,
+      "mode": "GDI",
+      "host": "fixed"
+    },
+    {
+      "ns": 115408834,
+      "poll_ns": 116224042,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "164",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 1,
+      "mode": "PAINT",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 43696680,
+      "poll_ns": 42381209,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "54",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 1,
+      "mode": "NP",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 332918,
+      "poll_ns": 44833,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 1,
+      "mode": "EMPTY",
+      "host": "max"
+    },
+    {
+      "ns": 22579875,
+      "round": 1,
+      "mode": "PAINT",
+      "host": "native"
+    },
+    {
+      "ns": 25291291,
+      "round": 1,
+      "mode": "PAINT",
+      "host": "control"
+    },
+    {
+      "ns": 3630583,
+      "round": 1,
+      "mode": "NP",
+      "host": "control"
+    },
+    {
+      "ns": 181720920,
+      "poll_ns": 180044542,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "165",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 1,
+      "mode": "NP",
+      "host": "dynamic"
+    },
+    {
+      "ns": 301378192,
+      "poll_ns": 301593625,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "109",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 1,
+      "mode": "GDI",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 308033351,
+      "poll_ns": 306007958,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "275",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 1,
+      "mode": "PAINT",
+      "host": "dynamic"
+    },
+    {
+      "ns": 643666,
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 1,
+      "mode": "GDI",
+      "host": "native"
+    },
+    {
+      "ns": 602107213,
+      "poll_ns": 601408500,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "605",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 1,
+      "mode": "GDI",
+      "host": "max"
+    },
+    {
+      "ns": 131042,
+      "poll_ns": 21500,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 1,
+      "mode": "EMPTY",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 402056951,
+      "poll_ns": 401142666,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "440",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 1,
+      "mode": "GDI",
+      "host": "dynamic"
+    },
+    {
+      "ns": 190218504,
+      "poll_ns": 190734792,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "109",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 1,
+      "mode": "GDI",
+      "host": "high"
+    },
+    {
+      "ns": 161345275,
+      "poll_ns": 161959542,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "164",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 1,
+      "mode": "PAINT",
+      "host": "high"
+    },
+    {
+      "ns": 162626,
+      "poll_ns": 28333,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 1,
+      "mode": "EMPTY",
+      "host": "fixed"
+    },
+    {
+      "ns": 246544373,
+      "poll_ns": 246057500,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "220",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 1,
+      "mode": "NP",
+      "host": "max"
+    },
+    {
+      "ns": 141876,
+      "poll_ns": 22291,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 1,
+      "mode": "EMPTY",
+      "host": "high"
+    },
+    {
+      "ns": 496694930,
+      "poll_ns": 496043542,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "495",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 1,
+      "mode": "PAINT",
+      "host": "max"
+    },
+    {
+      "ns": 9789625,
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 1,
+      "mode": "GDI",
+      "host": "control"
+    },
+    {
+      "ns": 124834,
+      "poll_ns": 49333,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 1,
+      "mode": "EMPTY",
+      "host": "dynamic"
+    },
+    {
+      "ns": 500479700,
+      "poll_ns": 499381500,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "495",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 1,
+      "mode": "PAINT",
+      "host": "fixed"
+    },
+    {
+      "ns": 114222078,
+      "poll_ns": 113518250,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "54",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 1,
+      "mode": "NP",
+      "host": "high"
+    },
+    {
+      "ns": 149959,
+      "poll_ns": 28750,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 2,
+      "mode": "EMPTY",
+      "host": "fixed"
+    },
+    {
+      "ns": 149958800,
+      "poll_ns": 149591583,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "164",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 2,
+      "mode": "PAINT",
+      "host": "high"
+    },
+    {
+      "ns": 500013821,
+      "poll_ns": 497779208,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "495",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 2,
+      "mode": "PAINT",
+      "host": "fixed"
+    },
+    {
+      "ns": 25140000,
+      "round": 2,
+      "mode": "PAINT",
+      "host": "control"
+    },
+    {
+      "ns": 541684157,
+      "poll_ns": 540346583,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "549",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 2,
+      "mode": "PAINT",
+      "host": "max"
+    },
+    {
+      "ns": 305296462,
+      "poll_ns": 305066500,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "109",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 2,
+      "mode": "GDI",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 155292,
+      "poll_ns": 24125,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 2,
+      "mode": "EMPTY",
+      "host": "high"
+    },
+    {
+      "ns": 45672773,
+      "poll_ns": 45195250,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "54",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 2,
+      "mode": "NP",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 621483645,
+      "poll_ns": 621173291,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "605",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 2,
+      "mode": "GDI",
+      "host": "fixed"
+    },
+    {
+      "ns": 354710,
+      "poll_ns": 30041,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 2,
+      "mode": "EMPTY",
+      "host": "max"
+    },
+    {
+      "ns": 114066994,
+      "poll_ns": 115043500,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "164",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 2,
+      "mode": "PAINT",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 132626,
+      "poll_ns": 24750,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 2,
+      "mode": "EMPTY",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 22675792,
+      "round": 2,
+      "mode": "PAINT",
+      "host": "native"
+    },
+    {
+      "ns": 559488956,
+      "poll_ns": 559418334,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "550",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 2,
+      "mode": "GDI",
+      "host": "dynamic"
+    },
+    {
+      "ns": 305159711,
+      "poll_ns": 302658583,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "330",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 2,
+      "mode": "PAINT",
+      "host": "dynamic"
+    },
+    {
+      "ns": 242712645,
+      "poll_ns": 241811250,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "275",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 2,
+      "mode": "NP",
+      "host": "max"
+    },
+    {
+      "ns": 184753351,
+      "poll_ns": 185077334,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "109",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 2,
+      "mode": "GDI",
+      "host": "high"
+    },
+    {
+      "ns": 3180166,
+      "round": 2,
+      "mode": "NP",
+      "host": "native"
+    },
+    {
+      "ns": 183026051,
+      "poll_ns": 183340875,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "220",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 2,
+      "mode": "NP",
+      "host": "dynamic"
+    },
+    {
+      "ns": 396420423,
+      "poll_ns": 396961209,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "440",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 2,
+      "mode": "GDI",
+      "host": "max"
+    },
+    {
+      "ns": 172750,
+      "poll_ns": 25208,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 2,
+      "mode": "EMPTY",
+      "host": "dynamic"
+    },
+    {
+      "ns": 560042,
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 2,
+      "mode": "GDI",
+      "host": "native"
+    },
+    {
+      "ns": 201293518,
+      "poll_ns": 200376292,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "165",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 2,
+      "mode": "NP",
+      "host": "fixed"
+    },
+    {
+      "ns": 3214458,
+      "round": 2,
+      "mode": "NP",
+      "host": "control"
+    },
+    {
+      "ns": 117335844,
+      "poll_ns": 115041459,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "54",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 2,
+      "mode": "NP",
+      "host": "high"
+    },
+    {
+      "ns": 9259584,
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 2,
+      "mode": "GDI",
+      "host": "control"
+    },
+    {
+      "ns": 26743334,
+      "round": 3,
+      "mode": "PAINT",
+      "host": "native"
+    },
+    {
+      "ns": 384730864,
+      "poll_ns": 382420541,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "385",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 3,
+      "mode": "GDI",
+      "host": "dynamic"
+    },
+    {
+      "ns": 119375,
+      "poll_ns": 22958,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 3,
+      "mode": "EMPTY",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 289390964,
+      "poll_ns": 287983292,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "109",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 3,
+      "mode": "GDI",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 306188382,
+      "poll_ns": 304579167,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "330",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 3,
+      "mode": "PAINT",
+      "host": "dynamic"
+    },
+    {
+      "ns": 157237629,
+      "poll_ns": 155673208,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "165",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 3,
+      "mode": "NP",
+      "host": "dynamic"
+    },
+    {
+      "ns": 339013757,
+      "poll_ns": 337184917,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "330",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 3,
+      "mode": "NP",
+      "host": "max"
+    },
+    {
+      "ns": 620788641,
+      "poll_ns": 621100084,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "605",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 3,
+      "mode": "GDI",
+      "host": "fixed"
+    },
+    {
+      "ns": 179944410,
+      "poll_ns": 180522708,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "109",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 3,
+      "mode": "GDI",
+      "host": "high"
+    },
+    {
+      "ns": 3628709,
+      "round": 3,
+      "mode": "NP",
+      "host": "control"
+    },
+    {
+      "ns": 523250,
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 3,
+      "mode": "GDI",
+      "host": "native"
+    },
+    {
+      "ns": 480710600,
+      "poll_ns": 480925208,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "495",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 3,
+      "mode": "PAINT",
+      "host": "max"
+    },
+    {
+      "ns": 148712502,
+      "poll_ns": 148582708,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "164",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 3,
+      "mode": "PAINT",
+      "host": "high"
+    },
+    {
+      "ns": 43240719,
+      "poll_ns": 41357209,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "54",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 3,
+      "mode": "NP",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 7388625,
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 3,
+      "mode": "GDI",
+      "host": "control"
+    },
+    {
+      "ns": 201482769,
+      "poll_ns": 201706166,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "165",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 3,
+      "mode": "NP",
+      "host": "fixed"
+    },
+    {
+      "ns": 2708000,
+      "round": 3,
+      "mode": "NP",
+      "host": "native"
+    },
+    {
+      "ns": 174876,
+      "poll_ns": 33250,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 3,
+      "mode": "EMPTY",
+      "host": "dynamic"
+    },
+    {
+      "ns": 521828348,
+      "poll_ns": 521688542,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "495",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 3,
+      "mode": "GDI",
+      "host": "max"
+    },
+    {
+      "ns": 106573956,
+      "poll_ns": 105823959,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "54",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 3,
+      "mode": "NP",
+      "host": "high"
+    },
+    {
+      "ns": 230668,
+      "poll_ns": 26000,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 3,
+      "mode": "EMPTY",
+      "host": "max"
+    },
+    {
+      "ns": 115882962,
+      "poll_ns": 114615042,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "164",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 3,
+      "mode": "PAINT",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 132917,
+      "poll_ns": 16750,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 3,
+      "mode": "EMPTY",
+      "host": "high"
+    },
+    {
+      "ns": 22895583,
+      "round": 3,
+      "mode": "PAINT",
+      "host": "control"
+    },
+    {
+      "ns": 500676201,
+      "poll_ns": 501694208,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "495",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 3,
+      "mode": "PAINT",
+      "host": "fixed"
+    },
+    {
+      "ns": 743295,
+      "poll_ns": 41333,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 3,
+      "mode": "EMPTY",
+      "host": "fixed"
+    },
+    {
+      "ns": 286245949,
+      "poll_ns": 286581584,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "109",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 4,
+      "mode": "GDI",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 424290230,
+      "poll_ns": 423917000,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "440",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 4,
+      "mode": "GDI",
+      "host": "dynamic"
+    },
+    {
+      "ns": 585109419,
+      "poll_ns": 585238000,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "605",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 4,
+      "mode": "GDI",
+      "host": "max"
+    },
+    {
+      "ns": 500302781,
+      "poll_ns": 499536208,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "495",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 4,
+      "mode": "PAINT",
+      "host": "fixed"
+    },
+    {
+      "ns": 113950285,
+      "poll_ns": 114390958,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "164",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 4,
+      "mode": "PAINT",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 621334,
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 4,
+      "mode": "GDI",
+      "host": "native"
+    },
+    {
+      "ns": 304269414,
+      "poll_ns": 302529708,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "330",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 4,
+      "mode": "PAINT",
+      "host": "dynamic"
+    },
+    {
+      "ns": 119500,
+      "poll_ns": 17292,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 4,
+      "mode": "EMPTY",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 2826930,
+      "poll_ns": 2781750,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 4,
+      "mode": "EMPTY",
+      "host": "dynamic"
+    },
+    {
+      "ns": 211376,
+      "poll_ns": 28042,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 4,
+      "mode": "EMPTY",
+      "host": "fixed"
+    },
+    {
+      "ns": 146393116,
+      "poll_ns": 144973167,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "165",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 4,
+      "mode": "NP",
+      "host": "dynamic"
+    },
+    {
+      "ns": 253867284,
+      "poll_ns": 254571083,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "275",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 4,
+      "mode": "NP",
+      "host": "max"
+    },
+    {
+      "ns": 458273861,
+      "poll_ns": 456058458,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "440",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 4,
+      "mode": "PAINT",
+      "host": "max"
+    },
+    {
+      "ns": 202698901,
+      "poll_ns": 203238792,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "165",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 4,
+      "mode": "NP",
+      "host": "fixed"
+    },
+    {
+      "ns": 179247823,
+      "poll_ns": 179061416,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "109",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 4,
+      "mode": "GDI",
+      "host": "high"
+    },
+    {
+      "ns": 26390208,
+      "round": 4,
+      "mode": "PAINT",
+      "host": "control"
+    },
+    {
+      "ns": 43652721,
+      "poll_ns": 44110000,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "54",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 4,
+      "mode": "NP",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 2776500,
+      "round": 4,
+      "mode": "NP",
+      "host": "control"
+    },
+    {
+      "ns": 276959,
+      "poll_ns": 22417,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 4,
+      "mode": "EMPTY",
+      "host": "max"
+    },
+    {
+      "ns": 152107353,
+      "poll_ns": 151090792,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "164",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 4,
+      "mode": "PAINT",
+      "host": "high"
+    },
+    {
+      "ns": 101543388,
+      "poll_ns": 101471292,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "54",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 4,
+      "mode": "NP",
+      "host": "high"
+    },
+    {
+      "ns": 137168,
+      "poll_ns": 16500,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 4,
+      "mode": "EMPTY",
+      "host": "high"
+    },
+    {
+      "ns": 7426791,
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 4,
+      "mode": "GDI",
+      "host": "control"
+    },
+    {
+      "ns": 620776100,
+      "poll_ns": 621778291,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "605",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 4,
+      "mode": "GDI",
+      "host": "fixed"
+    },
+    {
+      "ns": 26643041,
+      "round": 4,
+      "mode": "PAINT",
+      "host": "native"
+    },
+    {
+      "ns": 3756916,
+      "round": 4,
+      "mode": "NP",
+      "host": "native"
+    },
+    {
+      "ns": 649918372,
+      "poll_ns": 649396792,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "659",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 5,
+      "mode": "GDI",
+      "host": "max"
+    },
+    {
+      "ns": 231501,
+      "poll_ns": 31792,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 5,
+      "mode": "EMPTY",
+      "host": "max"
+    },
+    {
+      "ns": 1073666,
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 5,
+      "mode": "GDI",
+      "host": "native"
+    },
+    {
+      "ns": 24512875,
+      "round": 5,
+      "mode": "PAINT",
+      "host": "native"
+    },
+    {
+      "ns": 319129157,
+      "poll_ns": 319406334,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "330",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 5,
+      "mode": "PAINT",
+      "host": "dynamic"
+    },
+    {
+      "ns": 174095547,
+      "poll_ns": 173430375,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "165",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 5,
+      "mode": "NP",
+      "host": "max"
+    },
+    {
+      "ns": 156293,
+      "poll_ns": 1299792,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 5,
+      "mode": "EMPTY",
+      "host": "high"
+    },
+    {
+      "ns": 3053958,
+      "round": 5,
+      "mode": "NP",
+      "host": "control"
+    },
+    {
+      "ns": 147677039,
+      "poll_ns": 146605208,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "164",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 5,
+      "mode": "PAINT",
+      "host": "high"
+    },
+    {
+      "ns": 2693541,
+      "round": 5,
+      "mode": "NP",
+      "host": "native"
+    },
+    {
+      "ns": 43535429,
+      "poll_ns": 42828500,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "54",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 5,
+      "mode": "NP",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 24622750,
+      "round": 5,
+      "mode": "PAINT",
+      "host": "control"
+    },
+    {
+      "ns": 201018767,
+      "poll_ns": 199589584,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "165",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 5,
+      "mode": "NP",
+      "host": "fixed"
+    },
+    {
+      "ns": 104139402,
+      "poll_ns": 103069750,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "54",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 5,
+      "mode": "NP",
+      "host": "high"
+    },
+    {
+      "ns": 500495699,
+      "poll_ns": 498747834,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "495",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 5,
+      "mode": "PAINT",
+      "host": "fixed"
+    },
+    {
+      "ns": 298149008,
+      "poll_ns": 297680084,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "109",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 5,
+      "mode": "GDI",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 163709,
+      "poll_ns": 22458,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 5,
+      "mode": "EMPTY",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 9086833,
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 5,
+      "mode": "GDI",
+      "host": "control"
+    },
+    {
+      "ns": 347459,
+      "poll_ns": 23583,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 5,
+      "mode": "EMPTY",
+      "host": "dynamic"
+    },
+    {
+      "ns": 180594789,
+      "poll_ns": 179718958,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "109",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 5,
+      "mode": "GDI",
+      "host": "high"
+    },
+    {
+      "ns": 312965959,
+      "poll_ns": 313232500,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "275",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 5,
+      "mode": "GDI",
+      "host": "dynamic"
+    },
+    {
+      "ns": 620042012,
+      "poll_ns": 619367542,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "605",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 5,
+      "mode": "GDI",
+      "host": "fixed"
+    },
+    {
+      "ns": 113868326,
+      "poll_ns": 113192084,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "164",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 5,
+      "mode": "PAINT",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 160375,
+      "poll_ns": 27167,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 5,
+      "mode": "EMPTY",
+      "host": "fixed"
+    },
+    {
+      "ns": 167269763,
+      "poll_ns": 165453667,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "165",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 5,
+      "mode": "NP",
+      "host": "dynamic"
+    },
+    {
+      "ns": 535163041,
+      "poll_ns": 533147000,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "549",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 5,
+      "mode": "PAINT",
+      "host": "max"
+    },
+    {
+      "ns": 159293,
+      "poll_ns": 16792,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 6,
+      "mode": "EMPTY",
+      "host": "max"
+    },
+    {
+      "ns": 186825820,
+      "poll_ns": 185529458,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "109",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 6,
+      "mode": "GDI",
+      "host": "high"
+    },
+    {
+      "ns": 202360399,
+      "poll_ns": 202284250,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "165",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 6,
+      "mode": "NP",
+      "host": "fixed"
+    },
+    {
+      "ns": 550733662,
+      "poll_ns": 549853375,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "549",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 6,
+      "mode": "PAINT",
+      "host": "max"
+    },
+    {
+      "ns": 132959,
+      "poll_ns": 30458,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 6,
+      "mode": "EMPTY",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 45041353,
+      "poll_ns": 43676000,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "54",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 6,
+      "mode": "NP",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 597042,
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 6,
+      "mode": "GDI",
+      "host": "native"
+    },
+    {
+      "ns": 143392267,
+      "poll_ns": 143052792,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "110",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 6,
+      "mode": "NP",
+      "host": "dynamic"
+    },
+    {
+      "ns": 156366833,
+      "poll_ns": 157283542,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "164",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 6,
+      "mode": "PAINT",
+      "host": "high"
+    },
+    {
+      "ns": 303437743,
+      "poll_ns": 303689250,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "109",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 6,
+      "mode": "GDI",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 105341449,
+      "poll_ns": 105872167,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "54",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 6,
+      "mode": "NP",
+      "host": "high"
+    },
+    {
+      "ns": 508379239,
+      "poll_ns": 509091000,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "495",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 6,
+      "mode": "PAINT",
+      "host": "fixed"
+    },
+    {
+      "ns": 3017959,
+      "round": 6,
+      "mode": "NP",
+      "host": "native"
+    },
+    {
+      "ns": 23740333,
+      "round": 6,
+      "mode": "PAINT",
+      "host": "native"
+    },
+    {
+      "ns": 328861247,
+      "poll_ns": 329554083,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "330",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 6,
+      "mode": "PAINT",
+      "host": "dynamic"
+    },
+    {
+      "ns": 8219583,
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 6,
+      "mode": "GDI",
+      "host": "control"
+    },
+    {
+      "ns": 147501,
+      "poll_ns": 20625,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 6,
+      "mode": "EMPTY",
+      "host": "dynamic"
+    },
+    {
+      "ns": 2886375,
+      "round": 6,
+      "mode": "NP",
+      "host": "control"
+    },
+    {
+      "ns": 114025577,
+      "poll_ns": 114128834,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "164",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 6,
+      "mode": "PAINT",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 310546321,
+      "poll_ns": 310300584,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "330",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 6,
+      "mode": "NP",
+      "host": "max"
+    },
+    {
+      "ns": 175918,
+      "poll_ns": 27833,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 6,
+      "mode": "EMPTY",
+      "host": "fixed"
+    },
+    {
+      "ns": 430048009,
+      "poll_ns": 430544083,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "440",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 6,
+      "mode": "GDI",
+      "host": "dynamic"
+    },
+    {
+      "ns": 620800891,
+      "poll_ns": 620501500,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "605",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 6,
+      "mode": "GDI",
+      "host": "fixed"
+    },
+    {
+      "ns": 25984959,
+      "round": 6,
+      "mode": "PAINT",
+      "host": "control"
+    },
+    {
+      "ns": 531309188,
+      "poll_ns": 531355583,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "550",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 6,
+      "mode": "GDI",
+      "host": "max"
+    },
+    {
+      "ns": 137042,
+      "poll_ns": 26250,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 6,
+      "mode": "EMPTY",
+      "host": "high"
+    },
+    {
+      "ns": 620651057,
+      "poll_ns": 618619959,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "605",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 7,
+      "mode": "GDI",
+      "host": "fixed"
+    },
+    {
+      "ns": 421931468,
+      "poll_ns": 422767542,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "440",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 7,
+      "mode": "GDI",
+      "host": "dynamic"
+    },
+    {
+      "ns": 158792,
+      "poll_ns": 35334,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 7,
+      "mode": "EMPTY",
+      "host": "fixed"
+    },
+    {
+      "ns": 3135709,
+      "round": 7,
+      "mode": "NP",
+      "host": "control"
+    },
+    {
+      "ns": 148227041,
+      "poll_ns": 146051250,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "164",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 7,
+      "mode": "PAINT",
+      "host": "high"
+    },
+    {
+      "ns": 42163047,
+      "poll_ns": 41533875,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "54",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 7,
+      "mode": "NP",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 288293626,
+      "poll_ns": 286468750,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "109",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 7,
+      "mode": "GDI",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 137834,
+      "poll_ns": 24250,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 7,
+      "mode": "EMPTY",
+      "host": "high"
+    },
+    {
+      "ns": 178114110,
+      "poll_ns": 177632791,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "109",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 7,
+      "mode": "GDI",
+      "host": "high"
+    },
+    {
+      "ns": 172376,
+      "poll_ns": 22792,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 7,
+      "mode": "EMPTY",
+      "host": "max"
+    },
+    {
+      "ns": 23057459,
+      "round": 7,
+      "mode": "PAINT",
+      "host": "control"
+    },
+    {
+      "ns": 485388082,
+      "poll_ns": 484555541,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "495",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 7,
+      "mode": "PAINT",
+      "host": "max"
+    },
+    {
+      "ns": 167991975,
+      "poll_ns": 168052542,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "165",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 7,
+      "mode": "PAINT",
+      "host": "dynamic"
+    },
+    {
+      "ns": 202647234,
+      "poll_ns": 200769292,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "165",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 7,
+      "mode": "NP",
+      "host": "fixed"
+    },
+    {
+      "ns": 22708750,
+      "round": 7,
+      "mode": "PAINT",
+      "host": "native"
+    },
+    {
+      "ns": 9193750,
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 7,
+      "mode": "GDI",
+      "host": "control"
+    },
+    {
+      "ns": 720375,
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 7,
+      "mode": "GDI",
+      "host": "native"
+    },
+    {
+      "ns": 109868014,
+      "poll_ns": 110037167,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "54",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 7,
+      "mode": "NP",
+      "host": "high"
+    },
+    {
+      "ns": 151209,
+      "poll_ns": 25459,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 7,
+      "mode": "EMPTY",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 174284299,
+      "poll_ns": 174549417,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "165",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 7,
+      "mode": "NP",
+      "host": "dynamic"
+    },
+    {
+      "ns": 576020456,
+      "poll_ns": 575017500,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "605",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 7,
+      "mode": "GDI",
+      "host": "max"
+    },
+    {
+      "ns": 497909353,
+      "poll_ns": 496365042,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "495",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 7,
+      "mode": "PAINT",
+      "host": "fixed"
+    },
+    {
+      "ns": 112965697,
+      "poll_ns": 113145791,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "164",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 7,
+      "mode": "PAINT",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 164042,
+      "poll_ns": 26167,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 7,
+      "mode": "EMPTY",
+      "host": "dynamic"
+    },
+    {
+      "ns": 260043149,
+      "poll_ns": 260833708,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "275",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 7,
+      "mode": "NP",
+      "host": "max"
+    },
+    {
+      "ns": 3380375,
+      "round": 7,
+      "mode": "NP",
+      "host": "native"
+    },
+    {
+      "ns": 9695125,
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 8,
+      "mode": "GDI",
+      "host": "control"
+    },
+    {
+      "ns": 111331730,
+      "poll_ns": 110717583,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "54",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 8,
+      "mode": "NP",
+      "host": "high"
+    },
+    {
+      "ns": 172668,
+      "poll_ns": 29917,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 8,
+      "mode": "EMPTY",
+      "host": "max"
+    },
+    {
+      "ns": 25854417,
+      "round": 8,
+      "mode": "PAINT",
+      "host": "control"
+    },
+    {
+      "ns": 498731065,
+      "poll_ns": 497278084,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "495",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 8,
+      "mode": "PAINT",
+      "host": "fixed"
+    },
+    {
+      "ns": 201846189,
+      "poll_ns": 202091083,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "165",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 8,
+      "mode": "NP",
+      "host": "fixed"
+    },
+    {
+      "ns": 181732628,
+      "poll_ns": 182638208,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "109",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 8,
+      "mode": "GDI",
+      "host": "high"
+    },
+    {
+      "ns": 155043,
+      "poll_ns": 22041,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 8,
+      "mode": "EMPTY",
+      "host": "fixed"
+    },
+    {
+      "ns": 412180502,
+      "poll_ns": 412121666,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "440",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 8,
+      "mode": "GDI",
+      "host": "dynamic"
+    },
+    {
+      "ns": 296913794,
+      "poll_ns": 295539000,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "109",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 8,
+      "mode": "GDI",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 138626,
+      "poll_ns": 28334,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 8,
+      "mode": "EMPTY",
+      "host": "high"
+    },
+    {
+      "ns": 597042,
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 8,
+      "mode": "GDI",
+      "host": "native"
+    },
+    {
+      "ns": 149860383,
+      "poll_ns": 148662959,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "110",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 8,
+      "mode": "NP",
+      "host": "dynamic"
+    },
+    {
+      "ns": 144251,
+      "poll_ns": 26500,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 8,
+      "mode": "EMPTY",
+      "host": "dynamic"
+    },
+    {
+      "ns": 46813820,
+      "poll_ns": 45500917,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "54",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 8,
+      "mode": "NP",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 113178906,
+      "poll_ns": 113098042,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "164",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 8,
+      "mode": "PAINT",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 134001,
+      "poll_ns": 25125,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 8,
+      "mode": "EMPTY",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 2892333,
+      "round": 8,
+      "mode": "NP",
+      "host": "control"
+    },
+    {
+      "ns": 3205250,
+      "round": 8,
+      "mode": "NP",
+      "host": "native"
+    },
+    {
+      "ns": 503504173,
+      "poll_ns": 501691875,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "549",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 8,
+      "mode": "PAINT",
+      "host": "max"
+    },
+    {
+      "ns": 595679847,
+      "poll_ns": 594185875,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "605",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 8,
+      "mode": "GDI",
+      "host": "max"
+    },
+    {
+      "ns": 300352479,
+      "poll_ns": 299303417,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "330",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 8,
+      "mode": "NP",
+      "host": "max"
+    },
+    {
+      "ns": 153085817,
+      "poll_ns": 152363209,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "164",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 8,
+      "mode": "PAINT",
+      "host": "high"
+    },
+    {
+      "ns": 23483500,
+      "round": 8,
+      "mode": "PAINT",
+      "host": "native"
+    },
+    {
+      "ns": 332551308,
+      "poll_ns": 331807416,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "330",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 8,
+      "mode": "PAINT",
+      "host": "dynamic"
+    },
+    {
+      "ns": 619235592,
+      "poll_ns": 619118000,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "605",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 8,
+      "mode": "GDI",
+      "host": "fixed"
+    },
+    {
+      "ns": 3472167,
+      "round": 9,
+      "mode": "NP",
+      "host": "native"
+    },
+    {
+      "ns": 155751,
+      "poll_ns": 23084,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 9,
+      "mode": "EMPTY",
+      "host": "max"
+    },
+    {
+      "ns": 363880133,
+      "poll_ns": 364513542,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "385",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 9,
+      "mode": "GDI",
+      "host": "dynamic"
+    },
+    {
+      "ns": 592105746,
+      "poll_ns": 592553917,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "604",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 9,
+      "mode": "PAINT",
+      "host": "max"
+    },
+    {
+      "ns": 3074791,
+      "round": 9,
+      "mode": "NP",
+      "host": "control"
+    },
+    {
+      "ns": 130793,
+      "poll_ns": 16250,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 9,
+      "mode": "EMPTY",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 620648849,
+      "poll_ns": 619180000,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "605",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 9,
+      "mode": "GDI",
+      "host": "fixed"
+    },
+    {
+      "ns": 230911794,
+      "poll_ns": 230983208,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "220",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 9,
+      "mode": "NP",
+      "host": "max"
+    },
+    {
+      "ns": 721167,
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 9,
+      "mode": "GDI",
+      "host": "native"
+    },
+    {
+      "ns": 115834836,
+      "poll_ns": 114227334,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "164",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 9,
+      "mode": "PAINT",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 286642783,
+      "poll_ns": 285919000,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "109",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 9,
+      "mode": "GDI",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 26850916,
+      "round": 9,
+      "mode": "PAINT",
+      "host": "native"
+    },
+    {
+      "ns": 9896584,
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 9,
+      "mode": "GDI",
+      "host": "control"
+    },
+    {
+      "ns": 500442366,
+      "poll_ns": 500948167,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "495",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 9,
+      "mode": "PAINT",
+      "host": "fixed"
+    },
+    {
+      "ns": 183779638,
+      "poll_ns": 184466084,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "109",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 9,
+      "mode": "GDI",
+      "host": "high"
+    },
+    {
+      "ns": 153279568,
+      "poll_ns": 153324208,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "165",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 9,
+      "mode": "NP",
+      "host": "dynamic"
+    },
+    {
+      "ns": 28185333,
+      "round": 9,
+      "mode": "PAINT",
+      "host": "control"
+    },
+    {
+      "ns": 404174628,
+      "poll_ns": 403149084,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "385",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 9,
+      "mode": "GDI",
+      "host": "max"
+    },
+    {
+      "ns": 180917,
+      "poll_ns": 27959,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 9,
+      "mode": "EMPTY",
+      "host": "fixed"
+    },
+    {
+      "ns": 108324923,
+      "poll_ns": 108025084,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "54",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 9,
+      "mode": "NP",
+      "host": "high"
+    },
+    {
+      "ns": 143334,
+      "poll_ns": 25834,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 9,
+      "mode": "EMPTY",
+      "host": "high"
+    },
+    {
+      "ns": 201906230,
+      "poll_ns": 201810584,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "165",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 9,
+      "mode": "NP",
+      "host": "fixed"
+    },
+    {
+      "ns": 149457006,
+      "poll_ns": 149680750,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "164",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 9,
+      "mode": "PAINT",
+      "host": "high"
+    },
+    {
+      "ns": 42438340,
+      "poll_ns": 41683583,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "54",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 9,
+      "mode": "NP",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 263956794,
+      "poll_ns": 262242875,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "275",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 9,
+      "mode": "PAINT",
+      "host": "dynamic"
+    },
+    {
+      "ns": 175292,
+      "poll_ns": 26334,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 9,
+      "mode": "EMPTY",
+      "host": "dynamic"
+    },
+    {
+      "ns": 218043,
+      "poll_ns": 1314625,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 10,
+      "mode": "EMPTY",
+      "host": "dynamic"
+    },
+    {
+      "ns": 499620195,
+      "poll_ns": 498470584,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "495",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 10,
+      "mode": "PAINT",
+      "host": "fixed"
+    },
+    {
+      "ns": 201883438,
+      "poll_ns": 201500208,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "165",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 10,
+      "mode": "NP",
+      "host": "fixed"
+    },
+    {
+      "ns": 130126,
+      "poll_ns": 19625,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 10,
+      "mode": "EMPTY",
+      "host": "high"
+    },
+    {
+      "ns": 23095375,
+      "round": 10,
+      "mode": "PAINT",
+      "host": "control"
+    },
+    {
+      "ns": 116865591,
+      "poll_ns": 115421791,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "164",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 10,
+      "mode": "PAINT",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 3280042,
+      "round": 10,
+      "mode": "NP",
+      "host": "control"
+    },
+    {
+      "ns": 191293,
+      "poll_ns": 18542,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 10,
+      "mode": "EMPTY",
+      "host": "fixed"
+    },
+    {
+      "ns": 127876,
+      "poll_ns": 22625,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 10,
+      "mode": "EMPTY",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 101593931,
+      "poll_ns": 101932875,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "54",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 10,
+      "mode": "NP",
+      "host": "high"
+    },
+    {
+      "ns": 7340166,
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 10,
+      "mode": "GDI",
+      "host": "control"
+    },
+    {
+      "ns": 3681958,
+      "round": 10,
+      "mode": "NP",
+      "host": "native"
+    },
+    {
+      "ns": 287639081,
+      "poll_ns": 287269750,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "109",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 10,
+      "mode": "GDI",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 147988541,
+      "poll_ns": 148085167,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "164",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 10,
+      "mode": "PAINT",
+      "host": "high"
+    },
+    {
+      "ns": 23847125,
+      "round": 10,
+      "mode": "PAINT",
+      "host": "native"
+    },
+    {
+      "ns": 564041354,
+      "poll_ns": 562608292,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "605",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 10,
+      "mode": "GDI",
+      "host": "max"
+    },
+    {
+      "ns": 178076901,
+      "poll_ns": 176501084,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "165",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 10,
+      "mode": "NP",
+      "host": "dynamic"
+    },
+    {
+      "ns": 191501,
+      "poll_ns": 32542,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 10,
+      "mode": "EMPTY",
+      "host": "max"
+    },
+    {
+      "ns": 42632341,
+      "poll_ns": 41570250,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "54",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 10,
+      "mode": "NP",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 295782205,
+      "poll_ns": 295647666,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "330",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 10,
+      "mode": "NP",
+      "host": "max"
+    },
+    {
+      "ns": 379604171,
+      "poll_ns": 378216708,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "385",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 10,
+      "mode": "GDI",
+      "host": "dynamic"
+    },
+    {
+      "ns": 507124274,
+      "poll_ns": 505810666,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "495",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 10,
+      "mode": "PAINT",
+      "host": "max"
+    },
+    {
+      "ns": 303950246,
+      "poll_ns": 302322833,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "275",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 10,
+      "mode": "PAINT",
+      "host": "dynamic"
+    },
+    {
+      "ns": 1058500,
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 10,
+      "mode": "GDI",
+      "host": "native"
+    },
+    {
+      "ns": 622145023,
+      "poll_ns": 622466958,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "605",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 10,
+      "mode": "GDI",
+      "host": "fixed"
+    },
+    {
+      "ns": 179547450,
+      "poll_ns": 180194875,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "109",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 10,
+      "mode": "GDI",
+      "host": "high"
+    },
+    {
+      "ns": 113537574,
+      "poll_ns": 114045459,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "164",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 11,
+      "mode": "PAINT",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 116793,
+      "poll_ns": 19917,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 11,
+      "mode": "EMPTY",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 161042,
+      "poll_ns": 1285333,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 11,
+      "mode": "EMPTY",
+      "host": "fixed"
+    },
+    {
+      "ns": 8490959,
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 11,
+      "mode": "GDI",
+      "host": "control"
+    },
+    {
+      "ns": 284659399,
+      "poll_ns": 284573708,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "109",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 11,
+      "mode": "GDI",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 27717583,
+      "round": 11,
+      "mode": "PAINT",
+      "host": "native"
+    },
+    {
+      "ns": 106397997,
+      "poll_ns": 104599750,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "54",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 11,
+      "mode": "NP",
+      "host": "high"
+    },
+    {
+      "ns": 169126481,
+      "poll_ns": 167785583,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "165",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 11,
+      "mode": "NP",
+      "host": "dynamic"
+    },
+    {
+      "ns": 258168,
+      "poll_ns": 31125,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 11,
+      "mode": "EMPTY",
+      "host": "max"
+    },
+    {
+      "ns": 140793,
+      "poll_ns": 26958,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 11,
+      "mode": "EMPTY",
+      "host": "dynamic"
+    },
+    {
+      "ns": 139126,
+      "poll_ns": 24250,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 11,
+      "mode": "EMPTY",
+      "host": "high"
+    },
+    {
+      "ns": 334461817,
+      "poll_ns": 335522541,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "330",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 11,
+      "mode": "GDI",
+      "host": "dynamic"
+    },
+    {
+      "ns": 266449348,
+      "poll_ns": 264357166,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "275",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 11,
+      "mode": "NP",
+      "host": "max"
+    },
+    {
+      "ns": 317777400,
+      "poll_ns": 316642541,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "330",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 11,
+      "mode": "PAINT",
+      "host": "dynamic"
+    },
+    {
+      "ns": 34178750,
+      "round": 11,
+      "mode": "PAINT",
+      "host": "control"
+    },
+    {
+      "ns": 147681123,
+      "poll_ns": 147399667,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "164",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 11,
+      "mode": "PAINT",
+      "host": "high"
+    },
+    {
+      "ns": 2717125,
+      "round": 11,
+      "mode": "NP",
+      "host": "native"
+    },
+    {
+      "ns": 202103356,
+      "poll_ns": 202263875,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "165",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 11,
+      "mode": "NP",
+      "host": "fixed"
+    },
+    {
+      "ns": 620730099,
+      "poll_ns": 619929000,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "605",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 11,
+      "mode": "GDI",
+      "host": "fixed"
+    },
+    {
+      "ns": 383482982,
+      "poll_ns": 382790292,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "385",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 11,
+      "mode": "PAINT",
+      "host": "max"
+    },
+    {
+      "ns": 3549250,
+      "round": 11,
+      "mode": "NP",
+      "host": "control"
+    },
+    {
+      "ns": 44142932,
+      "poll_ns": 44465375,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "54",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 11,
+      "mode": "NP",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 667225209,
+      "poll_ns": 666505958,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "714",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 11,
+      "mode": "GDI",
+      "host": "max"
+    },
+    {
+      "ns": 869458,
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 11,
+      "mode": "GDI",
+      "host": "native"
+    },
+    {
+      "ns": 499387319,
+      "poll_ns": 499355583,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "495",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 11,
+      "mode": "PAINT",
+      "host": "fixed"
+    },
+    {
+      "ns": 177147730,
+      "poll_ns": 177633292,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "109",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 11,
+      "mode": "GDI",
+      "host": "high"
+    },
+    {
+      "ns": 42206130,
+      "poll_ns": 41553834,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "54",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 12,
+      "mode": "NP",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 152584,
+      "poll_ns": 16750,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 12,
+      "mode": "EMPTY",
+      "host": "fixed"
+    },
+    {
+      "ns": 115837752,
+      "poll_ns": 114068083,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "164",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 12,
+      "mode": "PAINT",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 226335,
+      "poll_ns": 26750,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 12,
+      "mode": "EMPTY",
+      "host": "dynamic"
+    },
+    {
+      "ns": 500038864,
+      "poll_ns": 500438625,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "495",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 12,
+      "mode": "PAINT",
+      "host": "fixed"
+    },
+    {
+      "ns": 29395541,
+      "round": 12,
+      "mode": "PAINT",
+      "host": "control"
+    },
+    {
+      "ns": 552007751,
+      "poll_ns": 551619750,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "549",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 12,
+      "mode": "PAINT",
+      "host": "max"
+    },
+    {
+      "ns": 152834,
+      "poll_ns": 19917,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 12,
+      "mode": "EMPTY",
+      "host": "high"
+    },
+    {
+      "ns": 22759083,
+      "round": 12,
+      "mode": "PAINT",
+      "host": "native"
+    },
+    {
+      "ns": 3693250,
+      "round": 12,
+      "mode": "NP",
+      "host": "control"
+    },
+    {
+      "ns": 620839766,
+      "poll_ns": 619974375,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "605",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 12,
+      "mode": "GDI",
+      "host": "fixed"
+    },
+    {
+      "ns": 178660071,
+      "poll_ns": 177704625,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "109",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 12,
+      "mode": "GDI",
+      "host": "high"
+    },
+    {
+      "ns": 751334,
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 12,
+      "mode": "GDI",
+      "host": "native"
+    },
+    {
+      "ns": 187442948,
+      "poll_ns": 187689666,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "165",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 12,
+      "mode": "NP",
+      "host": "dynamic"
+    },
+    {
+      "ns": 3218875,
+      "round": 12,
+      "mode": "NP",
+      "host": "native"
+    },
+    {
+      "ns": 149372798,
+      "poll_ns": 147407458,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "164",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 12,
+      "mode": "PAINT",
+      "host": "high"
+    },
+    {
+      "ns": 125459,
+      "poll_ns": 1289833,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 12,
+      "mode": "EMPTY",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 327474157,
+      "poll_ns": 327045417,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "330",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 12,
+      "mode": "PAINT",
+      "host": "dynamic"
+    },
+    {
+      "ns": 520154007,
+      "poll_ns": 521107625,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "495",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 12,
+      "mode": "GDI",
+      "host": "max"
+    },
+    {
+      "ns": 352585451,
+      "poll_ns": 352245375,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "385",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 12,
+      "mode": "GDI",
+      "host": "dynamic"
+    },
+    {
+      "ns": 288675044,
+      "poll_ns": 288318917,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "109",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 12,
+      "mode": "GDI",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 201483561,
+      "poll_ns": 200751291,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "165",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 12,
+      "mode": "NP",
+      "host": "fixed"
+    },
+    {
+      "ns": 224515552,
+      "poll_ns": 223639041,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "220",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 12,
+      "mode": "NP",
+      "host": "max"
+    },
+    {
+      "ns": 112709070,
+      "poll_ns": 110475708,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "54",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 12,
+      "mode": "NP",
+      "host": "high"
+    },
+    {
+      "ns": 158376,
+      "poll_ns": 28375,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 12,
+      "mode": "EMPTY",
+      "host": "max"
+    },
+    {
+      "ns": 7999375,
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 12,
+      "mode": "GDI",
+      "host": "control"
+    },
+    {
+      "ns": 3888750,
+      "round": 13,
+      "mode": "NP",
+      "host": "control"
+    },
+    {
+      "ns": 149432840,
+      "poll_ns": 148559500,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "164",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 13,
+      "mode": "PAINT",
+      "host": "high"
+    },
+    {
+      "ns": 185775565,
+      "poll_ns": 183775084,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "165",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 13,
+      "mode": "NP",
+      "host": "dynamic"
+    },
+    {
+      "ns": 163834,
+      "poll_ns": 30291,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 13,
+      "mode": "EMPTY",
+      "host": "fixed"
+    },
+    {
+      "ns": 607459,
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 13,
+      "mode": "GDI",
+      "host": "native"
+    },
+    {
+      "ns": 500336698,
+      "poll_ns": 499331458,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "495",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 13,
+      "mode": "PAINT",
+      "host": "fixed"
+    },
+    {
+      "ns": 169876,
+      "poll_ns": 29500,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 13,
+      "mode": "EMPTY",
+      "host": "high"
+    },
+    {
+      "ns": 43492262,
+      "poll_ns": 42147833,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "54",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 13,
+      "mode": "NP",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 282585264,
+      "poll_ns": 283399916,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "109",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 13,
+      "mode": "GDI",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 135542,
+      "poll_ns": 21625,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 13,
+      "mode": "EMPTY",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 305498212,
+      "poll_ns": 304559042,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "330",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 13,
+      "mode": "PAINT",
+      "host": "dynamic"
+    },
+    {
+      "ns": 36118333,
+      "round": 13,
+      "mode": "PAINT",
+      "host": "native"
+    },
+    {
+      "ns": 10190541,
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 13,
+      "mode": "GDI",
+      "host": "control"
+    },
+    {
+      "ns": 620136554,
+      "poll_ns": 618958541,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "605",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 13,
+      "mode": "GDI",
+      "host": "fixed"
+    },
+    {
+      "ns": 177641524,
+      "poll_ns": 177799250,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "109",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 13,
+      "mode": "GDI",
+      "host": "high"
+    },
+    {
+      "ns": 172182788,
+      "poll_ns": 171739417,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "220",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 13,
+      "mode": "NP",
+      "host": "max"
+    },
+    {
+      "ns": 377715494,
+      "poll_ns": 377144875,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "385",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 13,
+      "mode": "GDI",
+      "host": "dynamic"
+    },
+    {
+      "ns": 3583708,
+      "round": 13,
+      "mode": "NP",
+      "host": "native"
+    },
+    {
+      "ns": 226543,
+      "poll_ns": 1301000,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 13,
+      "mode": "EMPTY",
+      "host": "max"
+    },
+    {
+      "ns": 183876,
+      "poll_ns": 33834,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 13,
+      "mode": "EMPTY",
+      "host": "dynamic"
+    },
+    {
+      "ns": 100997261,
+      "poll_ns": 99599458,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "54",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 13,
+      "mode": "NP",
+      "host": "high"
+    },
+    {
+      "ns": 584941168,
+      "poll_ns": 583045709,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "604",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 13,
+      "mode": "GDI",
+      "host": "max"
+    },
+    {
+      "ns": 21168250,
+      "round": 13,
+      "mode": "PAINT",
+      "host": "control"
+    },
+    {
+      "ns": 115363126,
+      "poll_ns": 114547083,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "164",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 13,
+      "mode": "PAINT",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 201047142,
+      "poll_ns": 199689667,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "165",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 13,
+      "mode": "NP",
+      "host": "fixed"
+    },
+    {
+      "ns": 424698733,
+      "poll_ns": 424174833,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "440",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 13,
+      "mode": "PAINT",
+      "host": "max"
+    },
+    {
+      "ns": 146542,
+      "poll_ns": 26500,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 14,
+      "mode": "EMPTY",
+      "host": "dynamic"
+    },
+    {
+      "ns": 226609396,
+      "poll_ns": 225976542,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "275",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 14,
+      "mode": "NP",
+      "host": "max"
+    },
+    {
+      "ns": 3359708,
+      "round": 14,
+      "mode": "NP",
+      "host": "control"
+    },
+    {
+      "ns": 126167,
+      "poll_ns": 23916,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 14,
+      "mode": "EMPTY",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 369321244,
+      "poll_ns": 367497458,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "385",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 14,
+      "mode": "GDI",
+      "host": "dynamic"
+    },
+    {
+      "ns": 157493588,
+      "poll_ns": 157600792,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "165",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 14,
+      "mode": "NP",
+      "host": "dynamic"
+    },
+    {
+      "ns": 3391666,
+      "round": 14,
+      "mode": "NP",
+      "host": "native"
+    },
+    {
+      "ns": 496394637,
+      "poll_ns": 497349542,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "495",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 14,
+      "mode": "GDI",
+      "host": "max"
+    },
+    {
+      "ns": 160251,
+      "poll_ns": 22750,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 14,
+      "mode": "EMPTY",
+      "host": "max"
+    },
+    {
+      "ns": 115198792,
+      "poll_ns": 115008875,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "164",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 14,
+      "mode": "PAINT",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 500191572,
+      "poll_ns": 498514667,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "495",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 14,
+      "mode": "PAINT",
+      "host": "fixed"
+    },
+    {
+      "ns": 25310375,
+      "round": 14,
+      "mode": "PAINT",
+      "host": "control"
+    },
+    {
+      "ns": 9225458,
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 14,
+      "mode": "GDI",
+      "host": "control"
+    },
+    {
+      "ns": 619996595,
+      "poll_ns": 620499625,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "605",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 14,
+      "mode": "GDI",
+      "host": "fixed"
+    },
+    {
+      "ns": 163376,
+      "poll_ns": 19000,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 14,
+      "mode": "EMPTY",
+      "host": "fixed"
+    },
+    {
+      "ns": 286827118,
+      "poll_ns": 284863042,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "109",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 14,
+      "mode": "GDI",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 636667,
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 14,
+      "mode": "GDI",
+      "host": "native"
+    },
+    {
+      "ns": 377480743,
+      "poll_ns": 375137500,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "385",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 14,
+      "mode": "PAINT",
+      "host": "max"
+    },
+    {
+      "ns": 23315459,
+      "round": 14,
+      "mode": "PAINT",
+      "host": "native"
+    },
+    {
+      "ns": 240222382,
+      "poll_ns": 238915208,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "220",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 14,
+      "mode": "PAINT",
+      "host": "dynamic"
+    },
+    {
+      "ns": 42678925,
+      "poll_ns": 42821000,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "54",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 14,
+      "mode": "NP",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 106689082,
+      "poll_ns": 104588959,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "54",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 14,
+      "mode": "NP",
+      "host": "high"
+    },
+    {
+      "ns": 175840264,
+      "poll_ns": 175021375,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "109",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 14,
+      "mode": "GDI",
+      "host": "high"
+    },
+    {
+      "ns": 149484757,
+      "poll_ns": 148507667,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "164",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 14,
+      "mode": "PAINT",
+      "host": "high"
+    },
+    {
+      "ns": 202008981,
+      "poll_ns": 201968500,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "165",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 14,
+      "mode": "NP",
+      "host": "fixed"
+    },
+    {
+      "ns": 145668,
+      "poll_ns": 23917,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 14,
+      "mode": "EMPTY",
+      "host": "high"
+    },
+    {
+      "ns": 22913125,
+      "round": 15,
+      "mode": "PAINT",
+      "host": "native"
+    },
+    {
+      "ns": 182849301,
+      "poll_ns": 183230292,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "220",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 15,
+      "mode": "NP",
+      "host": "max"
+    },
+    {
+      "ns": 102224018,
+      "poll_ns": 102081375,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "54",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 15,
+      "mode": "NP",
+      "host": "high"
+    },
+    {
+      "ns": 499965280,
+      "poll_ns": 499246750,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "495",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 15,
+      "mode": "PAINT",
+      "host": "fixed"
+    },
+    {
+      "ns": 328368370,
+      "poll_ns": 326118125,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "330",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 15,
+      "mode": "GDI",
+      "host": "dynamic"
+    },
+    {
+      "ns": 435828913,
+      "poll_ns": 435748667,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "495",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 15,
+      "mode": "PAINT",
+      "host": "max"
+    },
+    {
+      "ns": 117154968,
+      "poll_ns": 117728875,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "164",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 15,
+      "mode": "PAINT",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 176855936,
+      "poll_ns": 175842958,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "109",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 15,
+      "mode": "GDI",
+      "host": "high"
+    },
+    {
+      "ns": 170876,
+      "poll_ns": 21166,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 15,
+      "mode": "EMPTY",
+      "host": "dynamic"
+    },
+    {
+      "ns": 621130059,
+      "poll_ns": 618583333,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "605",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 15,
+      "mode": "GDI",
+      "host": "fixed"
+    },
+    {
+      "ns": 3618875,
+      "round": 15,
+      "mode": "NP",
+      "host": "native"
+    },
+    {
+      "ns": 548417,
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 15,
+      "mode": "GDI",
+      "host": "native"
+    },
+    {
+      "ns": 149042,
+      "poll_ns": 30083,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 15,
+      "mode": "EMPTY",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 106866124,
+      "poll_ns": 106811666,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "110",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 15,
+      "mode": "NP",
+      "host": "dynamic"
+    },
+    {
+      "ns": 202247982,
+      "poll_ns": 202681000,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "165",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 15,
+      "mode": "NP",
+      "host": "fixed"
+    },
+    {
+      "ns": 8808000,
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 15,
+      "mode": "GDI",
+      "host": "control"
+    },
+    {
+      "ns": 42745883,
+      "poll_ns": 41720291,
+      "result": {
+        "MODE": "NP",
+        "PHASE": "done",
+        "GUEST_MS": "54",
+        "ITERATIONS": "1",
+        "ACTIONS": "256",
+        "PROBES": "0",
+        "OBSERVED": "length=256 copied=256 buffer=256",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 15,
+      "mode": "NP",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 151251,
+      "poll_ns": 32750,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 15,
+      "mode": "EMPTY",
+      "host": "max"
+    },
+    {
+      "ns": 286157489,
+      "poll_ns": 286449625,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "109",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 15,
+      "mode": "GDI",
+      "host": "high_dynamic"
+    },
+    {
+      "ns": 19475250,
+      "round": 15,
+      "mode": "PAINT",
+      "host": "control"
+    },
+    {
+      "ns": 207820802,
+      "poll_ns": 206188625,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "220",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 15,
+      "mode": "PAINT",
+      "host": "dynamic"
+    },
+    {
+      "ns": 148565543,
+      "poll_ns": 147445125,
+      "result": {
+        "MODE": "PAINT",
+        "PHASE": "done",
+        "GUEST_MS": "164",
+        "ITERATIONS": "100",
+        "ACTIONS": "100",
+        "PROBES": "11",
+        "OBSERVED": "client=320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 15,
+      "mode": "PAINT",
+      "host": "high"
+    },
+    {
+      "ns": 189418,
+      "poll_ns": 23500,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 15,
+      "mode": "EMPTY",
+      "host": "fixed"
+    },
+    {
+      "ns": 162334,
+      "poll_ns": 22375,
+      "result": {
+        "MODE": "EMPTY",
+        "PHASE": "done",
+        "GUEST_MS": "0",
+        "ITERATIONS": "0",
+        "ACTIONS": "0",
+        "PROBES": "0",
+        "OBSERVED": "",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "round": 15,
+      "mode": "EMPTY",
+      "host": "high"
+    },
+    {
+      "ns": 491444194,
+      "poll_ns": 489766166,
+      "result": {
+        "MODE": "GDI",
+        "PHASE": "done",
+        "GUEST_MS": "495",
+        "ITERATIONS": "128",
+        "ACTIONS": "384",
+        "PROBES": "128",
+        "OBSERVED": "320x200",
+        "PASS": "1"
+      },
+      "int_0d": 0,
+      "interrupts": [
+        "5C",
+        "68"
+      ],
+      "image": {
+        "pixels": 64000,
+        "probes": 128,
+        "frame_sha256": "b019e1b999c412431332b1860a011d78163a3b22fd2ddc4172ef9b95a65a24a0",
+        "probes_sha256": "41816585b052f445187e1e4658be54f2ddd03e0bbafd1c95a816b86694bc8ba9"
+      },
+      "round": 15,
+      "mode": "GDI",
+      "host": "max"
+    },
+    {
+      "ns": 3601708,
+      "round": 15,
+      "mode": "NP",
+      "host": "control"
+    }
+  ]
+}

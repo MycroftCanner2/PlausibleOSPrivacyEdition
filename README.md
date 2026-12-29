@@ -64,6 +64,8 @@ This is a partial desktop and application port. The Games group contains the ori
 
 ## Verify
 
+[Apple Silicon benchmarks](benchmarks/README.md) compare GDI scrolling, Notepad and Paintbrush with the Windows 3.1 source build running in DOSBox-X on the same Mac.
+
 ```sh
 ./scripts/verify.sh
 ```
