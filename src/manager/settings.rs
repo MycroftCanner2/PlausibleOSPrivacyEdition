@@ -47,11 +47,19 @@ impl Manager {
         manager
     }
 
-    /// A live-only program group leaves all four original groups untouched.
+    /// Live-only startup layout. Keep all original groups and applications,
+    /// but do not bury the user in a cascade of overlapping windows.
     pub(crate) fn live() -> Self {
         let mut manager = Self::native();
+        for (slot, group) in manager.groups.iter_mut().enumerate() {
+            group.minimized = true;
+            group.icon_slot = slot;
+        }
+        // A maximized Program Manager with one open child and the four
+        // original group icons is the familiar Windows 3.1 arrangement.
+        manager.placement = Some((Rect::new(12, 12, 616, 456), true));
         let mut group = Group::new("Privacy");
-        group.frame = Some(Rect::new(38, 25, 375, 108));
+        group.frame = Some(Rect::new(84, 45, 472, 124));
         for (column, kind) in [
             Kind::TorManager,
             Kind::TorBrowser,
@@ -62,8 +70,8 @@ impl Manager {
         .enumerate()
         {
             let mut item = Shortcut::new(Target::Native(kind));
-            item.x += column as i32 * STEP_X;
-            item.y = 7;
+            item.x += 25 + column as i32 * 100;
+            item.y = 20;
             group.items.push(item);
         }
         manager.stack.push(manager.groups.len());

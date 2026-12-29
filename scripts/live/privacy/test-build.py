@@ -147,14 +147,14 @@ esac
 
     def test_offline_recovery_does_not_request_privacy_network(self):
         grub = (repo / "scripts/live/grub.cfg").read_text()
-        recovery = grub.split('menuentry "PlausibleOS Live (offline recovery)"', 1)[1]
+        recovery = grub.split('menuentry "PlausibleOS Live (offline recovery)"', 1)[1].split("}", 1)[0]
         self.assertNotIn("@PRIVACY@", recovery)
         self.assertNotIn("plausible.privacy=1", recovery)
         init = (repo / "scripts/live/init").read_text()
         marker = '*" plausible.privacy=1 "*)'
         self.assertLess(init.index(marker), init.index("/etc/plausible-privacy/net-init &"))
         self.assertIn("grant_live_devices", init)
-        self.assertIn("restarting desktop", init)
+        self.assertIn("Restarting in 5 seconds", init)
 
     def test_extraction_rejects_wrong_roots_links_and_architecture(self):
         with tempfile.TemporaryDirectory() as tmp:

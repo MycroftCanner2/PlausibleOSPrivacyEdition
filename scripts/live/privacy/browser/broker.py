@@ -29,6 +29,7 @@ XAUTH = Path("/usr/bin/xauth")
 TWM = Path("/usr/bin/twm")
 CHVT = Path("/usr/bin/chvt")
 SETPRIV = Path("/usr/bin/setpriv")
+DBUS_SESSION = Path("/usr/bin/dbus-run-session")
 ACTIVE_VT = Path("/sys/class/tty/tty0/active")
 DESKTOP_UID = 1000
 DISPLAY = ":9"
@@ -38,6 +39,13 @@ ACTIONS = {b"tor\n": "tor", b"i2p\n": "i2p"}
 BROWSER_UIDS = {"tor": 1103, "i2p": 1104}
 PORTS = {"tor": 9050, "i2p": 4444}
 stop_requested = False
+
+
+def log(message):
+    try:
+        print(message, flush=True)
+    except OSError:
+        pass
 
 
 def trusted_path(path, directory=False):
@@ -232,16 +240,63 @@ class Session:
     manager: subprocess.Popen = None
     browser: subprocess.Popen = None
     switched: bool = False
+    launch_output: dict = dataclasses.field(default_factory=dict)
+    launch_complete: bool = False
 
     @property
     def uid(self):
         return BROWSER_UIDS[self.kind]
 
-    def run_client(self, command, env, cwd):
-        return subprocess.Popen([SETPRIV, "--no-new-privs", *command], cwd=cwd, env=env,
+    def run_client(self, label, command, env, cwd):
+        # Capture only bounded launch output in RAM. After launch discard
+        # all later output (never persist browser activity or URLs).
+        proc = subprocess.Popen([SETPRIV, "--no-new-privs", *command], cwd=cwd, env=env,
                                 user=self.uid, group=self.uid, extra_groups=(),
-                                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                                stderr=subprocess.DEVNULL, start_new_session=True, umask=0o077)
+                                stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                stderr=subprocess.STDOUT, start_new_session=True, umask=0o077)
+        os.set_blocking(proc.stdout.fileno(), False)
+        self.launch_output[label] = bytearray()
+        return proc
+
+    def drain(self, label, proc):
+        stream = proc.stdout if proc is not None else None
+        if stream is None:
+            return
+        # Bound work on each poll, even if a faulty child continuously logs.
+        for _ in range(8):
+            try:
+                data = os.read(stream.fileno(), 8192)
+            except (BlockingIOError, OSError):
+                return
+            if not data:
+                return
+            if not self.launch_complete:
+                buffer = self.launch_output.setdefault(label, bytearray())
+                buffer.extend(data[:max(0, 4096 - len(buffer))])
+
+    def poll_children(self):
+        for label, proc in (("window manager", self.manager), ("browser", self.browser)):
+            self.drain(label, proc)
+
+    def failure(self):
+        self.poll_children()
+        if not firewall_ready():
+            return "privacy firewall is unavailable"
+        for label, proc in (("Xorg", self.xorg), ("window manager", self.manager), ("browser", self.browser)):
+            if proc is not None and proc.poll() is not None:
+                return f"{label} exited with status {proc.returncode}"
+        return None
+
+    def startup_diagnostics(self):
+        self.poll_children()
+        # The startup page is about:blank; copy only short sanitized
+        # diagnostics from failed startup, not browser session output.
+        for label, buffer in self.launch_output.items():
+            if not buffer:
+                continue
+            message = buffer.decode("utf-8", errors="replace")
+            message = "".join(c if c.isprintable() or c == "\n" else "?" for c in message)
+            log(f"Privacy browser {label}: {message[:1200]}")
 
     def launch(self):
         home = self.working / "home"
@@ -277,7 +332,7 @@ class Session:
         try:
             try:
                 self.xorg = subprocess.Popen([
-                    XORG, DISPLAY, "vt2", "-nolisten", "tcp", "-auth", server_auth,
+                    XORG, DISPLAY, "vt2", "-nolisten", "tcp", "-noreset", "-auth", server_auth,
                     "-config", cfg, "-logfile", self.working / "xorg.log",
                     "-displayfd", str(write_fd),
                 ], env=COMMON_ENV, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
@@ -285,6 +340,15 @@ class Session:
             finally:
                 os.close(write_fd)
             if not select.select([read_fd], [], [], 5)[0] or os.read(read_fd, 16) != b"9\n":
+                try:
+                    with (self.working / "xorg.log").open("rb") as trace:
+                        trace.seek(max(0, os.fstat(trace.fileno()).st_size - 4096))
+                        errors = [line for line in trace.read(4096).decode("utf-8", errors="replace").splitlines()
+                                  if "(EE)" in line or "(WW)" in line]
+                    for line in errors[-6:]:
+                        log(f"Privacy browser Xorg: {line[:200]}")
+                except OSError:
+                    pass
                 raise RuntimeError("Xorg did not report ready")
         finally:
             os.close(read_fd)
@@ -297,17 +361,34 @@ class Session:
             "XDG_DATA_HOME": str(home / ".local/share"), "XDG_RUNTIME_DIR": str(home / "runtime"),
             "DISPLAY": DISPLAY, "XAUTHORITY": str(client_auth),
             "GDK_BACKEND": "x11", "MOZ_ENABLE_WAYLAND": "0",
+            "LIBGL_ALWAYS_SOFTWARE": "1",
         }
-        self.manager = self.run_client([TWM, "-f", CONF / "twmrc"], environment, home)
+        self.manager = self.run_client("window manager", [TWM, "-f", CONF / "twmrc"], environment, home)
+        time.sleep(0.35)
+        self.poll_children()
+        if self.manager.poll() is not None and self.xorg.poll() is None and firewall_ready():
+            log("Privacy browser: retro window manager failed; retrying its packaged default.")
+            self.startup_diagnostics()
+            self.manager = self.run_client("window manager", [TWM], environment, home)
+            time.sleep(0.35)
+        if reason := self.failure():
+            self.startup_diagnostics()
+            raise RuntimeError(reason)
         command, settings, cwd = browser_command(self.kind, profile)
-        self.browser = self.run_client(command, environment | settings, cwd)
-        time.sleep(0.15)
-        if self.ended():
-            raise RuntimeError("browser session stopped during launch")
+        # A dedicated local session bus and fresh RAM machine ID support
+        # Firefox without a systemd desktop. This does not open an IP socket.
+        self.browser = self.run_client("browser", [DBUS_SESSION, "--", *command], environment | settings, cwd)
+        deadline = time.monotonic() + 2
+        while time.monotonic() < deadline:
+            if reason := self.failure():
+                self.startup_diagnostics()
+                raise RuntimeError(reason)
+            time.sleep(0.1)
+        self.launch_complete = True
+        self.launch_output.clear()
 
     def ended(self):
-        return (self.browser.poll() is not None or self.xorg.poll() is not None
-                or self.manager.poll() is not None or not firewall_ready())
+        return self.failure() is not None
 
     def close(self):
         for proc in (self.browser, self.manager, self.xorg):
@@ -315,12 +396,15 @@ class Session:
                 stop_process(proc)
             except OSError:
                 pass
+            finally:
+                if proc is not None and proc.stdout is not None:
+                    proc.stdout.close()
         clear_browser_uid(self.uid)
         if self.switched:
             try:
                 wait_vt(1)
             except (OSError, RuntimeError, subprocess.SubprocessError) as error:
-                print(f"Privacy browser: could not return to VT1: {error}", flush=True)
+                log(f"Privacy browser: could not return to VT1: {error}")
         shutil.rmtree(self.working)
 
 
@@ -366,6 +450,9 @@ def main():
                 listener.settimeout(0.3)
                 while not stop_requested:
                     if session and session.ended():
+                        reason = session.failure()
+                        if session.browser and session.browser.returncode not in (None, 0):
+                            log(f"Privacy browser: {reason}")
                         session.close()
                         session = None
                     try:
@@ -393,7 +480,7 @@ def main():
                         try:
                             session.launch()
                         except (OSError, RuntimeError, KeyError, subprocess.SubprocessError) as error:
-                            print(f"Privacy browser: {error}", flush=True)
+                            log(f"Privacy browser: {error}")
                             session.close()
                             session = None
                             send(client, b"ERR launch\n")

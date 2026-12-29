@@ -63,8 +63,12 @@ browsers on the Mac.
 ## Boot and browse
 
 Use x86-64 BIOS or UEFI with Secure Boot off. A VM with a wired virtual NIC,
-standard VGA, a PS/2 mouse, and at least 4 GiB RAM is a practical starting
-point. Native Apple Silicon boot, Wi-Fi provisioning, and physical PC
+standard VGA and at least 4 GiB RAM is a practical starting point. Both
+relative PS/2 mice and absolute USB tablets are supported. The desktop
+does not require a serial port. Program Manager opens maximized with only
+the Privacy group expanded; the original groups remain as group icons.
+The classic-colors boot entry uses the original gray/blue VGA palette.
+This is a native Rust recreation, not a Microsoft Windows installation. Native Apple Silicon boot, Wi-Fi provisioning, and physical PC
 compatibility are not verified. If default graphics fail, try the firmware
 graphics menu entry. The offline recovery entry disables privacy services
 without enabling a direct-network fallback. Late input devices are granted
@@ -72,7 +76,10 @@ access without a reboot. The desktop starts without waiting for Tor, I2P,
 DHCP or the browser broker. If it exits abnormally,
 PID 1 closes the browser session and retries the desktop after five
 seconds; a normal Program Manager exit still powers off the VM. There is
-no disk persistence.
+no disk persistence. Startup failure diagnostics are shown on the local
+console and kept in a RAM-only log; a missing COM1 cannot stop the desktop.
+If the framebuffer driver rejects a transfer, the session tries another
+supported transfer and reopens the framebuffer without deleting windows.
 
 Program Manager includes retro-style manager and browser shortcuts. The managers show status and can start, stop, or restart their own router without changing the firewall:
 
@@ -87,6 +94,9 @@ Program Manager includes retro-style manager and browser shortcuts. The managers
   not as a second route to the clearnet. A listening proxy does not prove
   that I2P tunnels have formed.
 
+Each browser gets a local DBus session on a new RAM-only machine ID.
+The browser broker reports which startup process failed and captures
+bounded startup diagnostics; later browser output is discarded.
 Close the browser window to return to the desktop. Only one browser
 console runs at a time. Tor Browser uses an external Tor daemon; its
 built-in connection or identity controls can be unavailable without a
@@ -158,3 +168,15 @@ process to exit with status 99, and simulates an unavailable firewall. It
 requires a responsive restarted desktop and verifies that the browser
 launcher stays disabled. It never changes the input ISO or tests real
 network routing.
+
+For a VirtualBox-style regression test on QEMU, select its VMware-compatible
+VGA adapter and USB tablet, without a serial device:
+
+```sh
+python3 scripts/live/smoke.py dist/PlausibleOS-live-amd64.iso \
+  --vga vmware --tablet --no-serial --memory 4096
+```
+
+This verifies an actual icon double-click and Help window, followed by a
+responsiveness soak. If diagnosing a different VM with serial enabled, save
+the boot console using `--serial-log boot.log`.

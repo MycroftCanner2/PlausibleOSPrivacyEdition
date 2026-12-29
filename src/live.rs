@@ -8,7 +8,7 @@ use crate::{
 use std::{
     collections::VecDeque,
     fs::{self, File, OpenOptions},
-    io::{self, BufRead, BufReader, Read, Write},
+    io::{self, BufRead, BufReader, Read, Seek, SeekFrom, Write},
     net::Shutdown,
     os::{
         fd::AsRawFd,
@@ -21,6 +21,14 @@ use std::{
     thread,
     time::{Duration, Instant},
 };
+
+// A disabled virtual COM port can make stderr unwritable. Logging must
+// never panic after we have successfully painted the first frame.
+macro_rules! live_log {
+    ($($arg:tt)*) => {{
+        let _ = writeln!(io::stderr().lock(), $($arg)*);
+    }};
+}
 
 const DESKTOP_W: usize = 640;
 const DESKTOP_H: usize = 480;
@@ -85,10 +93,9 @@ struct Fit {
 
 impl Fit {
     fn new(w: usize, h: usize) -> Self {
-        let scale = (w / DESKTOP_W).min(h / DESKTOP_H);
-        let (dw, dh) = if scale > 0 {
-            (DESKTOP_W * scale, DESKTOP_H * scale)
-        } else if w * DESKTOP_H < h * DESKTOP_W {
+        // Fit the entire display while preserving the 4:3 VGA aspect.
+        // Integer-only scaling left a tiny 640x480 island on 1024x768 VMs.
+        let (dw, dh) = if w * DESKTOP_H < h * DESKTOP_W {
             (w, (w * DESKTOP_H / DESKTOP_W).max(1))
         } else {
             ((h * DESKTOP_W / DESKTOP_H).max(1), h)
@@ -113,8 +120,72 @@ impl Fit {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum FrameTransport {
+    Positional,
+    Seek,
+    Map,
+}
+
+// Some fbdev implementations do not support positional writes or return a
+// partial write. Keep a validated, shared mapping as the final fallback.
+struct FrameMapping {
+    ptr: std::ptr::NonNull<u8>,
+    len: usize,
+}
+impl FrameMapping {
+    fn new(file: &File, len: usize) -> io::Result<Self> {
+        // SAFETY: len covers only the validated visible framebuffer and is
+        // bounded by smem_len; this never maps the driver's MMIO region.
+        let ptr = unsafe {
+            libc::mmap(
+                std::ptr::null_mut(),
+                len,
+                libc::PROT_READ | libc::PROT_WRITE,
+                libc::MAP_SHARED,
+                file.as_raw_fd(),
+                0,
+            )
+        };
+        if ptr == libc::MAP_FAILED {
+            return Err(io::Error::last_os_error());
+        }
+        let Some(ptr) = std::ptr::NonNull::new(ptr.cast::<u8>()) else {
+            unsafe {
+                libc::munmap(ptr, len);
+            }
+            return Err(io::Error::other("framebuffer mapped at null"));
+        };
+        Ok(Self { ptr, len })
+    }
+    fn write_at(&mut self, offset: usize, data: &[u8]) -> io::Result<()> {
+        if offset
+            .checked_add(data.len())
+            .is_none_or(|end| end > self.len)
+        {
+            return Err(io::Error::other("framebuffer mapping bounds"));
+        }
+        // SAFETY: the mapping is live, this row lies inside it, and the
+        // source is our disjoint software frame buffer.
+        unsafe {
+            std::ptr::copy_nonoverlapping(data.as_ptr(), self.ptr.as_ptr().add(offset), data.len());
+        }
+        Ok(())
+    }
+}
+impl Drop for FrameMapping {
+    fn drop(&mut self) {
+        unsafe {
+            libc::munmap(self.ptr.as_ptr().cast(), self.len);
+        }
+    }
+}
+
 struct Display {
     file: File,
+    transport: FrameTransport,
+    mapping: Option<FrameMapping>,
+    map_len: usize,
     fit: Fit,
     bytes: usize,
     stride: usize,
@@ -182,8 +253,29 @@ impl Display {
             }
             all |= mask;
         }
+        // Only use a direct framebuffer mapping when the physical aperture
+        // is page-aligned. Linux fbdev may expose an unaligned physical base.
+        let page = unsafe { libc::sysconf(libc::_SC_PAGESIZE) };
+        let map_len = if page > 0
+            && fixed.smem_start % page as libc::c_ulong == 0
+            && end <= 128 * 1024 * 1024
+        {
+            end as usize
+        } else {
+            0
+        };
+        let name = fs::read_to_string("/sys/class/graphics/fb0/name").unwrap_or_default();
+        live_log!(
+            "PlausibleOS: fb0 {} {w}x{h} {}bpp stride={stride} offset={x_off},{y_off} memory={}",
+            name.trim(),
+            v[6],
+            fixed.smem_len
+        );
         Ok(Self {
             file,
+            transport: FrameTransport::Positional,
+            mapping: None,
+            map_len,
             fit: Fit::new(w, h),
             bytes,
             stride,
@@ -223,21 +315,88 @@ impl Display {
                 pixel.copy_from_slice(&packed.to_le_bytes()[..self.bytes]);
             }
         }
-        let start = self.y_off as u64 * self.stride as u64;
-        let rows = self.frame.chunks_exact(self.stride);
-        // Never write past the last visible pixel, including when a driver's
-        // final stride is padded or the viewport is offset within video RAM.
-        if self.x_off == 0 && self.width * self.bytes == self.stride {
-            self.file.write_all_at(&self.frame, start)
-        } else {
-            for (j, row) in rows.enumerate() {
-                self.file.write_all_at(
-                    &row[..self.width * self.bytes],
-                    start + (j * self.stride + self.x_off * self.bytes) as u64,
-                )?;
+        self.flush()
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        let first = self.y_off * self.stride + self.x_off * self.bytes;
+        let row_bytes = self.width * self.bytes;
+        // Slice only visible bytes; some drivers have padding or a panned
+        // viewport. Transfer a contiguous frame only when it is truly packed.
+        let packed = self.x_off == 0 && row_bytes == self.stride;
+        let attempt = |transport, file: &mut File, mapping: &mut Option<FrameMapping>| {
+            if transport == FrameTransport::Map && mapping.is_none() {
+                if self.map_len == 0 {
+                    return Err(io::Error::other("framebuffer cannot be mapped safely"));
+                }
+                *mapping = Some(FrameMapping::new(file, self.map_len)?);
             }
-            Ok(())
+            let mut write = |offset: usize, bytes: &[u8]| match transport {
+                FrameTransport::Positional => file.write_all_at(bytes, offset as u64),
+                FrameTransport::Seek => {
+                    file.seek(SeekFrom::Start(offset as u64))?;
+                    file.write_all(bytes)
+                }
+                FrameTransport::Map => mapping.as_mut().unwrap().write_at(offset, bytes),
+            };
+            if packed {
+                write(first, &self.frame)
+            } else {
+                for (j, row) in self.frame.chunks_exact(self.stride).enumerate() {
+                    write(first + j * self.stride, &row[..row_bytes])?;
+                }
+                Ok(())
+            }
+        };
+        match attempt(self.transport, &mut self.file, &mut self.mapping) {
+            Ok(()) => return Ok(()),
+            Err(error) if self.transport != FrameTransport::Positional => return Err(error),
+            Err(error) => live_log!("PlausibleOS: positional framebuffer write failed: {error}"),
         }
+        // Restart a partial transfer from the same visible offset, not the
+        // driver's possibly advanced file cursor. Remember the working path.
+        for transport in [FrameTransport::Seek, FrameTransport::Map] {
+            match attempt(transport, &mut self.file, &mut self.mapping) {
+                Ok(()) => {
+                    self.transport = transport;
+                    live_log!("PlausibleOS: using {transport:?} framebuffer transfer");
+                    return Ok(());
+                }
+                Err(error) => {
+                    live_log!("PlausibleOS: {transport:?} framebuffer transfer failed: {error}")
+                }
+            }
+        }
+        Err(io::Error::other("all framebuffer transfers failed"))
+    }
+}
+
+#[derive(Clone, Copy, Debug)]
+struct AbsAxis {
+    min: i32,
+    max: i32,
+}
+
+impl AbsAxis {
+    fn read(file: &File, axis: u16) -> Option<Self> {
+        // EVIOCGABS(axis) reads the six i32 fields of Linux input_absinfo.
+        let mut info = [0i32; 6];
+        let request = 0x80184540_u32 + u32::from(axis);
+        // SAFETY: the ioctl writes exactly 24 bytes into our initialized array.
+        if unsafe { libc::ioctl(file.as_raw_fd(), request as libc::Ioctl, info.as_mut_ptr()) } < 0
+            || info[1] >= info[2]
+        {
+            return None;
+        }
+        Some(Self {
+            min: info[1],
+            max: info[2],
+        })
+    }
+    fn pixel(self, value: i32, extent: usize) -> i32 {
+        let range = i64::from(self.max) - i64::from(self.min);
+        let value = (i64::from(value) - i64::from(self.min)).clamp(0, range);
+        (value * extent.saturating_sub(1) as i64 / range) as i32
     }
 }
 
@@ -245,6 +404,7 @@ struct Device {
     path: PathBuf,
     file: File,
     dropping: bool,
+    axes: Option<[AbsAxis; 2]>,
 }
 
 fn devices(current: &mut Vec<Device>) {
@@ -269,26 +429,33 @@ fn devices(current: &mut Vec<Device>) {
             .custom_flags(libc::O_NONBLOCK)
             .open(&path)
         {
-            if grab {
-                // EVIOCGBIT(EV_KEY, 96), then EVIOCGRAB. Don't claim devices
-                // unrelated to typing or relative/button pointer controls.
-                let mut key_bits = [0_u8; 96];
-                let fd = file.as_raw_fd();
-                let has = |bits: &[u8], code: usize| bits[code / 8] & (1 << (code % 8)) != 0;
-                // SAFETY: The Linux request encodes the exact buffer size.
-                if unsafe { libc::ioctl(fd, 0x80604521_u32 as libc::Ioctl, key_bits.as_mut_ptr()) }
-                    >= 0
-                    && ((has(&key_bits, 30) && has(&key_bits, 44)) || has(&key_bits, 272))
-                {
-                    // A nonzero integer argument asks for a grab. Closing
-                    // this file, including on process exit, releases it.
-                    unsafe { libc::ioctl(fd, 0x40044590 as libc::Ioctl, 1_usize) };
-                }
+            // Read key capabilities to distinguish mouse/tablet axes from
+            // unrelated joysticks or sensors. VirtualBox's USB tablet uses
+            // ABS_X/ABS_Y rather than REL_X/REL_Y.
+            let mut key_bits = [0_u8; 96];
+            let fd = file.as_raw_fd();
+            let has = |bits: &[u8], code: usize| bits[code / 8] & (1 << (code % 8)) != 0;
+            let known =
+                unsafe { libc::ioctl(fd, 0x80604521_u32 as libc::Ioctl, key_bits.as_mut_ptr()) }
+                    >= 0;
+            let pointer = known && has(&key_bits, 272);
+            let keyboard = known && has(&key_bits, 30) && has(&key_bits, 44);
+            let axes = if pointer {
+                AbsAxis::read(&file, 0)
+                    .zip(AbsAxis::read(&file, 1))
+                    .map(|(x, y)| [x, y])
+            } else {
+                None
+            };
+            if grab && (pointer || keyboard) {
+                // Closing the file (including after a crash) releases the grab.
+                unsafe { libc::ioctl(fd, 0x40044590 as libc::Ioctl, 1_usize) };
             }
             current.push(Device {
                 path,
                 file,
                 dropping: false,
+                axes,
             });
         }
     }
@@ -412,7 +579,14 @@ impl Session {
         }
     }
 
-    fn event(&mut self, kind: u16, code: u16, value: i32, display: &Display) {
+    fn event(
+        &mut self,
+        kind: u16,
+        code: u16,
+        value: i32,
+        display: &Display,
+        axes: Option<[AbsAxis; 2]>,
+    ) {
         if kind == 1 {
             if let Some(index) = [42, 54, 29, 97, 56, 100, 125, 126]
                 .iter()
@@ -442,6 +616,18 @@ impl Session {
                     self.pos.0 = self.pos.0.saturating_add(value).clamp(0, w - 1);
                 } else {
                     self.pos.1 = self.pos.1.saturating_add(value).clamp(0, h - 1);
+                }
+                let (nx, ny) = display.fit.point(self.pos.0, self.pos.1);
+                if (nx, ny) != (x, y) {
+                    self.post(Input::Move(nx, ny, mods));
+                }
+            }
+            (3, 0 | 1) if axes.is_some() => {
+                let [ax, ay] = axes.unwrap();
+                if code == 0 {
+                    self.pos.0 = ax.pixel(value, display.width);
+                } else {
+                    self.pos.1 = ay.pixel(value, display.height);
                 }
                 let (nx, ny) = display.fit.point(self.pos.0, self.pos.1);
                 if (nx, ny) != (x, y) {
@@ -605,7 +791,13 @@ fn privacy_browser(network: PrivacyKind) -> Result<(), String> {
 
 pub fn run() -> Result<(), String> {
     let mut display = Display::open().map_err(|e| format!("live display /dev/fb0: {e}"))?;
-    crate::control::use_brand();
+    let classic = fs::read_to_string("/proc/cmdline").is_ok_and(|line| {
+        line.split_whitespace()
+            .any(|arg| arg == "plausible.classic=1")
+    });
+    if !classic {
+        crate::control::use_brand();
+    }
     let mut session = Session {
         desktop: Desktop::live(DESKTOP_W as i32, DESKTOP_H as i32),
         pos: (display.width as i32 / 2, display.height as i32 / 2),
@@ -623,6 +815,8 @@ pub fn run() -> Result<(), String> {
     let mut scan_at = start;
     let mut announced = false;
     let mut display_suspended = false;
+    let mut display_retry_at = start;
+    let mut display_failures = 0u32;
     // Linux input_event starts with native timeval, then type, code and value.
     const HEADER: usize = std::mem::size_of::<libc::timeval>();
     let mut data = [0_u8; HEADER + 8];
@@ -638,10 +832,18 @@ pub fn run() -> Result<(), String> {
             continue;
         }
         if display_suspended {
+            if now < display_retry_at {
+                thread::sleep(Duration::from_millis(60));
+                continue;
+            }
             match Display::open() {
                 Ok(next) => display = next,
-                Err(_) => {
-                    thread::sleep(Duration::from_millis(60));
+                Err(error) => {
+                    if display_failures == 0 || display_failures % 8 == 0 {
+                        live_log!("PlausibleOS: framebuffer reopen pending: {error}");
+                    }
+                    display_failures = display_failures.saturating_add(1);
+                    display_retry_at = now + Duration::from_secs(1);
                     continue;
                 }
             }
@@ -670,7 +872,9 @@ pub fn run() -> Result<(), String> {
                                 device.dropping = true;
                             }
                             (0, 0) => device.dropping = false,
-                            _ if !device.dropping => session.event(kind, code, value, &display),
+                            _ if !device.dropping => {
+                                session.event(kind, code, value, &display, device.axes)
+                            }
                             _ => {}
                         }
                     }
@@ -700,12 +904,26 @@ pub fn run() -> Result<(), String> {
             let (x, y) = display.fit.point(session.pos.0, session.pos.1);
             let cursor = session.desktop.cursor(x, y);
             let frame = session.desktop.render();
-            display
-                .show(frame, pointer::overlay(frame, x, y, cursor))
-                .map_err(|e| format!("live display write: {e}"))?;
+            if let Err(error) = display.show(frame, pointer::overlay(frame, x, y, cursor)) {
+                // Survive a transient driver or VT failure without resetting
+                // windows, entered text or the user's desktop session.
+                display_failures = display_failures.saturating_add(1);
+                live_log!(
+                    "PlausibleOS: framebuffer transfer failed ({display_failures}): {error}; reopening"
+                );
+                input.clear();
+                session.reset_input(display.fit);
+                display_suspended = true;
+                display_retry_at = now + Duration::from_secs(1);
+                continue;
+            }
+            if display_failures != 0 {
+                live_log!("PlausibleOS: framebuffer recovered");
+                display_failures = 0;
+            }
             session.dirty = false;
             if !announced {
-                eprintln!("PlausibleOS live desktop ready");
+                live_log!("PlausibleOS live desktop ready");
                 announced = true;
             }
         }
@@ -719,13 +937,32 @@ mod tests {
     use super::*;
 
     #[test]
-    fn centered_integer_scaling_and_pointer_mapping() {
+    fn maximal_aspect_scaling_and_pointer_mapping() {
         let fit = Fit::new(1440, 1000);
-        assert_eq!((fit.x, fit.y, fit.w, fit.h), (80, 20, 1280, 960));
+        assert_eq!((fit.x, fit.y, fit.w, fit.h), (53, 0, 1333, 1000));
         assert_eq!(fit.point(720, 500), (320, 240));
         assert_eq!(fit.point(9999, -1), (639, 0));
+        let vm = Fit::new(1024, 768);
+        assert_eq!((vm.x, vm.y, vm.w, vm.h), (0, 0, 1024, 768));
+        assert_eq!(vm.point(512, 384), (320, 240));
         let small = Fit::new(320, 240);
         assert_eq!(small.point(160, 120), (320, 240));
+    }
+
+    #[test]
+    fn absolute_pointer_handles_virtual_tablet_ranges_and_edges() {
+        let axis = AbsAxis { min: 0, max: 32767 };
+        assert_eq!(axis.pixel(0, 1024), 0);
+        assert_eq!(axis.pixel(32767, 1024), 1023);
+        assert_eq!(axis.pixel(16384, 1024), 511);
+        let signed = AbsAxis {
+            min: i32::MIN,
+            max: i32::MAX,
+        };
+        assert_eq!(signed.pixel(i32::MAX, 768), 767);
+        assert_eq!(signed.pixel(i32::MIN, 768), 0);
+        assert_eq!(axis.pixel(-1, 640), 0);
+        assert_eq!(axis.pixel(65535, 640), 639);
     }
 
     #[test]

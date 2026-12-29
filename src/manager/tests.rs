@@ -519,3 +519,23 @@ fn external_targets_stay_editable_and_never_reach_the_host() {
     pm.groups[0].items = pm.groups[1].items.clone();
     assert!(pm.startup_items().is_empty());
 }
+
+#[test]
+fn live_desktop_starts_with_one_open_group_and_all_original_groups_reachable() {
+    let mut pm = Manager::live();
+    assert_eq!(pm.groups.len(), 5);
+    assert_eq!(pm.groups[pm.active()].name, "Privacy");
+    assert!(pm.groups[..4].iter().all(|group| group.minimized));
+    assert!(!pm.groups[pm.active()].minimized);
+    assert_eq!(pm.placement().map(|(_, maximized)| maximized), Some(true));
+    let icon = pm.icon_rect(Kind::TorManager, 640, 442).unwrap();
+    assert!(icon.contains(152, 145 - 38), "{icon:?}");
+    // Opening the original Main group still exposes the original applications.
+    let main = pm
+        .groups
+        .iter()
+        .position(|group| group.name == "Main")
+        .unwrap();
+    pm.restore(main);
+    assert!(pm.icon_rect(Kind::Files, 640, 442).is_some());
+}

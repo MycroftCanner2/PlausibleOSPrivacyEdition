@@ -1,10 +1,14 @@
 """Unit tests for the fixed-action interface; no listener, network, or Xorg."""
 import json
+import os
 from pathlib import Path
 import socket
 import struct
 import tempfile
 import unittest
+from unittest.mock import patch
+from types import SimpleNamespace
+import broker
 
 from broker import (
     ACTIONS, BROWSER_UIDS, PORTS, TOR, browser_command, parse_capabilities, request, xorg_input_config,
@@ -58,6 +62,43 @@ class BrowserBrokerTests(unittest.TestCase):
         self.assertNotEqual(BROWSER_UIDS["tor"], BROWSER_UIDS["i2p"])
         with self.assertRaises(ValueError):
             browser_command("../bash", profile)
+
+    def test_launch_failure_reports_exact_child_and_firewall_state(self):
+        session = broker.Session("i2p", Path("/tmp/unused"))
+        def child(code):
+            return SimpleNamespace(stdout=None, poll=lambda: code, returncode=code)
+        session.xorg = child(None)
+        session.manager = child(1)
+        with patch.object(broker, "firewall_ready", return_value=True):
+            self.assertEqual(session.failure(), "window manager exited with status 1")
+            session.manager = child(None)
+            session.browser = child(127)
+            self.assertEqual(session.failure(), "browser exited with status 127")
+            session.browser = child(None)
+            self.assertIsNone(session.failure())
+        with patch.object(broker, "firewall_ready", return_value=False):
+            self.assertEqual(session.failure(), "privacy firewall is unavailable")
+
+    def test_launch_capture_is_bounded_and_discarded_after_start(self):
+        session = broker.Session("i2p", Path("/tmp/unused"))
+        reader, writer = os.pipe()
+        try:
+            os.set_blocking(reader, False)
+            os.write(writer, b"x" * 6000)
+            with os.fdopen(reader, "rb") as stream:
+                reader = None
+                proc = SimpleNamespace(stdout=stream)
+                session.drain("browser", proc)
+                self.assertEqual(len(session.launch_output["browser"]), 4096)
+                session.launch_output.clear()
+                session.launch_complete = True
+                os.write(writer, b"discard")
+                session.drain("browser", proc)
+                self.assertFalse(session.launch_output)
+        finally:
+            if reader is not None:
+                os.close(reader)
+            os.close(writer)
 
     def test_firefox_policy_stays_local_and_locked(self):
         doc = json.loads(Path(__file__).with_name("i2p-policies.json").read_bytes())["policies"]
