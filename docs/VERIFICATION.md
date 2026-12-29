@@ -32,6 +32,17 @@ target/pack-help /path/to/WIN31/HELP target/topics.bin
 cmp target/topics.bin assets/help/topics.bin
 ```
 
+## Program Manager group files
+
+The [group loader](../src/manager/grp.rs) checks the signature, segment size and zero-sum checksum, then follows the occupied slots in reverse order. On the stock desktop the app reads the four embedded English VGA groups and uses the original ICO resources. The profile retains later edits separately. The two items without a native handler display an error when opened and cannot execute at startup.
+
+To reproduce the embedded group data from the reference build, point the import script at the directory containing MAIN.GRP, ACCESSOR.GRP, GAMES.GRP and STARTUP.GRP. It removes machine-specific entries, clears their unused storage and repositions the remaining entries at the reference VGA pitch. It leaves the input group files alone.
+
+```sh
+python3 scripts/import-groups.py /path/to/boot/WINDOWS target/groups
+diff -r assets/groups target/groups
+```
+
 ## Reference images
 
 [The capture manifest](../tests/vga/captures.tsv) gives every original filename, SHA-256 digest, launch command and DOSBox-X autotype sequence. A dash means no autotype. Commas in that column represent waits. The tests run the corresponding operations directly against the Rust desktop. For example, an Accessories launch may invoke the application's registered Kind after activating the group. The separate [workflow tests](../tests/workflows.rs) drive keyboard, mouse, clipboard, file and unsaved-document paths.
@@ -43,7 +54,7 @@ The reference images came from a private local build of Windows 3.1 on 28 Decemb
 * The reference Control Panel used the build's CONTROL.RES linked into a temporary MAIN.CPL. The Pastel capture also loaded the schemes from the original installer CONTROL.SRC. Object Packager used the setup registry entries. Sound screens used the guest Sound Blaster driver with host audio disabled. The WAV tests generate the silent data locally. Calculator used the source build's WIN87EM.DLL.
 * The Help references used the corresponding compiled projects. The Rust app uses the imported project text, bitmaps and resolved links. A glossary definition can open where the reference installation displayed a missing-topic error. That error screen is outside the exact set.
 
-The main regression suite compares every pixel in each listed frame. No tolerance, scaling, edge trim or exclusion mask is used. Test-only PNGs stay outside the app. Component tests additionally check client regions, raster operations, document parsing and file round trips. The report covers selected reference states. One deliberately nonzero comparison, **Tile with empty Games group**, checks the difference viewer and records the absent program icons. The test checks every pixel and rejects changes outside the known region. The original five-column Accessories screenshot is compared after Arrange Icons. The default layout uses six columns. It does not count every screen explored during development, or imply that every control, timing, wallpaper, file listing or Help topic is identical.
+The main regression suite compares every pixel in each listed frame. No tolerance, scaling, edge trim or exclusion mask is used. Test-only PNGs stay outside the app. Component tests additionally check client regions, raster operations, document parsing and file round trips. The report covers selected reference states. Every comparison requires zero differing pixels. These include the four tiled groups, the two Games shortcuts and their individual Properties dialogs. The original five-column Accessories screenshot is compared after Arrange Icons. The default layout uses six columns. It does not count every screen explored during development, or imply that every control, timing, wallpaper, file listing or Help topic is identical.
 
 ## Native probes
 

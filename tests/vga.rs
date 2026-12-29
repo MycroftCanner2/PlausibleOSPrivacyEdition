@@ -523,6 +523,14 @@ fn keyboard_workflows() {
         (Kind::Manager, "stockmove", "f7", 0, false),
         (Kind::Manager, "stocknew", "f10 f n", 0, false),
         (Kind::Manager, "stocknpi", "f10 f n enter", 0, false),
+        // Properties was captured during the off half of the caret cycle.
+        (
+            Kind::Manager,
+            "stockgamesprops",
+            "f10 w 2 right f10 f p",
+            550,
+            false,
+        ),
         (Kind::Manager, "stockpropc", "f10 f p", 0, false),
         (Kind::Write, "wfind", "a f10 n f", 0, false),
         (Kind::Write, "wfonts", "f10 c f", 0, false),
@@ -659,10 +667,8 @@ fn calendar_saved() {
     with_wall_time(datetime!(2026-12-28 22:29 -07:00), || {
         let mut d = Desktop::standalone(Kind::Calendar);
         sequence(&mut d, "home h e l l o tab n o t e s f10 f a");
-        let dir = std::path::PathBuf::from(format!(
-            "target/calendar-save-replay-{}",
-            std::process::id()
-        ));
+        let dir =
+            std::env::temp_dir().join(format!("plausible-calendar-replay-{}", std::process::id()));
         std::fs::create_dir(&dir).unwrap();
         let path = dir.join("SAMPLE.CAL");
         d.event(Input::Saved(Some(path.clone())));
@@ -682,25 +688,20 @@ fn calendar_saved() {
 }
 
 /// A known difference and a positive control for the difference viewer.
-/// The port leaves the Games group empty. Count every changed pixel and
-/// reject changes elsewhere in the frame, including the other three groups.
+/// Tile all four real group files, including the original program items.
 #[test]
-fn tiled_desktop_reports_the_empty_games_group() {
-    let mut d = Desktop::new(640, 480);
-    sequence(&mut d, "f10 w t");
-    let c = d.render();
-    let n = compare_frame(c, "stockpit");
-    let img = image::open("tests/vga/stockpit_clean.png")
-        .unwrap()
-        .to_rgb8();
-    for (x, y, p) in img.enumerate_pixels() {
-        let actual = c.pixels[(y * 640 + x) as usize].to_be_bytes();
-        if p.0 != actual[1..] {
-            assert!(
-                (350..=473).contains(&x) && (116..=160).contains(&y),
-                "unexpected difference at {x},{y}"
-            );
-        }
+fn program_groups() {
+    let mut changed = 0;
+    for (name, keys) in [
+        ("stockpit", "f10 w t"),
+        ("stockgames", "f10 w 2"),
+        ("stockgamesright", "f10 w 2 right"),
+        ("stockgamessol", "f10 w 2 f10 f p"),
+        ("stockstart", "f10 w 1"),
+    ] {
+        let mut d = Desktop::new(640, 480);
+        sequence(&mut d, keys);
+        changed += compare(&mut d, name);
     }
-    assert_eq!(n, 1200, "review the intentional Games difference");
+    assert_eq!(changed, 0);
 }

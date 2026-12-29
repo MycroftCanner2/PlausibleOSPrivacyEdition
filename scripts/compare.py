@@ -26,6 +26,12 @@ LABELS = {
         "desktop_pointer": "Desktop with pointer",
         "stockvga": "Program Manager",
         "stockacc": "Accessories",
+        "stockpit": "Tiled program groups",
+        "stockstart": "StartUp group",
+        "stockgames": "Games group",
+        "stockgamesright": "Select next shortcut",
+        "stockgamessol": "Solitaire shortcut properties",
+        "stockgamesprops": "Minesweeper shortcut properties",
         "stocka": "Arranged accessories",
         "stockmax": "Maximized group",
         "stockbkg": "Minimized Program Manager",
@@ -210,9 +216,6 @@ LABELS = {
         "helphelp": "How to Use Help",
         "helpcalc": "Calculator Help",
         "helppaint": "Paintbrush Help",
-    },
-    "Known difference": {
-        "stockpit": "Tile with empty Games group",
     },
 }
 

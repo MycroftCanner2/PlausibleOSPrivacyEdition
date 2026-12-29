@@ -106,6 +106,10 @@ stockdel_clean.png	c39fa2970d7c4fe3a5e25b4c336be54695da67150a32273625ab54838ab3e
 stockdrop_clean.png	c85ae7caff8f92a12edb256efe1a74acdb7402d47ccf3610d88a0afcf3900fbb	win	-w 4 -p 0.23 f7 , , , f4 , , , ,	stockdrop_clean.png
 stockexit_clean.png	1e6a938f23e84bb1690ae0941a884a34b22432e1fec8853cb026399a750544d5	win	-w 4 -p 0.23 f10 f x , , ,	stockexit_clean.png
 stockfile_clean.png	48b3c928befb18f1f057d2c9d22b0b2b4393afe05e46c37cc38a6de528ee6f93	win	-w 4 -p 0.23 f10 f , , , ,	stockfile_clean.png
+stockgames_clean.png	29d6dec70f8b31290285e8ed0ec4831300af91b5df23f8431ffedbd48e12cda6	win	-w 4 -p 0.23 f10 w 2 , , , ,	stockgames_clean.png
+stockgamesprops_clean.png	11fff073bfe9bb2ae9b5431e9713743fe7be74b14f6a1a23a3182b9f33718a31	win	-w 4 -p 0.23 f10 w 2 , , , right , , , f10 f p , , , ,	stockgamesprops_clean.png
+stockgamesright_clean.png	ccb5aff97909ef250bd329c2c34887b298fad7bbd9fdc2859b2da4fa71441c85	win	-w 4 -p 0.23 f10 w 2 , , , right , , , ,	stockgamesright_clean.png
+stockgamessol_clean.png	abc8b946698c7e29b9db33cb3adae19147045f543576dbe458faac3036ee9a82	win	-w 4 -p 0.23 f10 w 2 , , , f10 f p , , , ,	stockgamessol_clean.png
 stockgrp_clean.png	6ec83ad3b8732b52e9542b33e306be05aba535ef465c05bc3474928458222c00	win	-w 4 -p 0.23 f10 f n , , , up enter , , , ,	stockgrp_clean.png
 stockhelp_clean.png	1c6f73e5208383e54ced7c75bb37bb7d0d92355bbc9b61ad534f1c4752844055	win	-w 4 -p 0.23 f10 h , , , ,	stockhelp_clean.png
 stockhelpcontents_clean.png	f0d3007a53b56200b069be8dc6b66762195bffc641b5fb9b8430d635f9a23b2b	win	-w 4 -p 0.23 f10 h c , , , ,	stockhelpcontents_clean.png
@@ -136,6 +140,7 @@ stockpit_clean.png	04a2eec3d789dd65178161013835bfba9c23f357edeed78fcf62f864768ef
 stockprint_clean.png	e9b3ce1258bd9231f0f0bae13f8782471539afe5d902f008376fd1dcde51722f	win	-w 4 -p 0.23 right right enter , , , ,	stockprint_clean.png
 stockpropc_clean.png	6131eee6509bab6b605ccba980ab17551067cdfdb963a1fe698e9975e08e2638	win	-w 4 -p 0.23 f10 f p , , , ,	stockpropc_clean.png
 stockrun2_clean.png	d9e67e5c9eee2de4ca59eec1846d815d7e4d38054ff2226e054cbe86547cdf68	win	-w 4 -p 0.23 f10 f r , , ,	stockrun2_clean.png
+stockstart_clean.png	d0f2e6c2cc143c2d9e2f20ba73d7ecd36a4d7b99a45e5858b4fcf2379b7cc4a3	win	-w 4 -p 0.23 f10 w 1 , , , ,	stockstart_clean.png
 stocksystem_clean.png	3495b544433ec32ac2fcf3d4029736c67cfaa05a11c8b5ade86e9b4572d48229	win	-w 4 -p 0.23 f10 left down , , , ,	stocksystem_clean.png
 stockvga_clean.png	e7ea9d8855b6cf56f443b10e538d150bba3533893e40a9aba56f848cd54523c2	win	-	stockvga_clean.png
 stockwindow_clean.png	464ed2570365bf4d0d5131cb2b7fcbfb6365fa460b006abead364fa2836c4f9e	win	-w 4 -p 0.23 f10 w , , , ,	stockwindow_clean.png

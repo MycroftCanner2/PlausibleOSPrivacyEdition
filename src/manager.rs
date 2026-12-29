@@ -10,6 +10,8 @@ use std::path::PathBuf;
 mod dialog;
 mod edit;
 mod group;
+mod grp;
+use grp::Target;
 mod hotkey;
 use hotkey::HotKey;
 mod mdi;
@@ -133,41 +135,7 @@ impl Default for Manager {
     fn default() -> Self {
         // PMINIT.C LoadAllGroups loads group IDs in reverse order. PMGSEG.C
         // LoadGroupWindow requests CW_USEDEFAULT for each MDI child.
-        let groups = vec![
-            Group::new("StartUp", &[]),
-            Group::new("Games", &[]),
-            Group::new(
-                "Accessories",
-                &[
-                    (0, Kind::Write),
-                    (1, Kind::Paint),
-                    (2, Kind::Terminal),
-                    (3, Kind::Notepad),
-                    (4, Kind::Recorder),
-                    (5, Kind::Cardfile),
-                    (6, Kind::Calendar),
-                    (7, Kind::Calc),
-                    (8, Kind::Clock),
-                    (9, Kind::Packager),
-                    (10, Kind::Charmap),
-                    (11, Kind::MediaPlayer),
-                    (12, Kind::SoundRecorder),
-                ],
-            ),
-            Group::new(
-                "Main",
-                &[
-                    (0, Kind::Files),
-                    (1, Kind::Control),
-                    (2, Kind::Print),
-                    (3, Kind::Clipboard),
-                    (4, Kind::Prompt),
-                    (5, Kind::Setup),
-                    (6, Kind::Pif),
-                    (7, Kind::Readme),
-                ],
-            ),
-        ];
+        let groups = grp::stock_groups();
         Self {
             stack: (0..groups.len()).collect(),
             groups,
@@ -272,7 +240,10 @@ impl Manager {
             if group.minimized {
                 return None;
             }
-            let item = group.items.iter().find(|t| t.kind == kind)?;
+            let item = group
+                .items
+                .iter()
+                .find(|t| t.target == Target::Native(kind))?;
             let (x, y) = group.view(self.window(id, w, h)).origin();
             Some(item.icon().offset(x, y).inset(INSET))
         })
@@ -356,7 +327,7 @@ impl Manager {
             self.groups[id].items.first().map_or(Action::None, |item| {
                 // PMCOMMAN.C ExecItem also treats Shift as Run Minimized.
                 if shift {
-                    Action::LaunchMinimized(item.kind)
+                    item.target.execute(true)
                 } else {
                     item.execute()
                 }
@@ -868,7 +839,7 @@ impl App for Manager {
         if let Some((x, y, _)) = dragging
             && let Some(t) = self.groups[self.active()].items.first()
         {
-            icons::draw(c, r.x + x - 16, r.y + y - 16, t.icon_kind.unwrap_or(t.kind));
+            t.icon_target().draw(c, r.x + x - 16, r.y + y - 16);
         }
         self.paint_sysmenu(c, r);
         if let Some(d) = &self.dialog {

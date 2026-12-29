@@ -131,12 +131,18 @@ fn key_window_view_active_item_and_char_window() {
     ));
     assert_eq!(pm.groups[3].scroll, [24, 0]);
     event(&mut pm, Event::Text("c".into()));
-    let first = pm.groups[3].items[0].kind;
+    let first = pm.groups[3].items[0].target;
     event(&mut pm, Event::Text("C".into()));
-    let second = pm.groups[3].items[0].kind;
+    let second = pm.groups[3].items[0].target;
     assert_ne!(first, second);
-    assert!(matches!(first, Kind::Control | Kind::Clipboard));
-    assert!(matches!(second, Kind::Control | Kind::Clipboard));
+    assert!(matches!(
+        first,
+        Target::Native(Kind::Control | Kind::Clipboard)
+    ));
+    assert!(matches!(
+        second,
+        Target::Native(Kind::Control | Kind::Clipboard)
+    ));
 }
 
 #[test]
@@ -182,7 +188,7 @@ fn checked_auto_arrange_preserves_active_item() {
     command(&mut pm, "auto");
     assert!(pm.menus()[1].1[0].checked);
     let g = &pm.groups[3];
-    assert_eq!(g.items[0].kind, Kind::Files);
+    assert_eq!(g.items[0].target, Target::Native(Kind::Files));
     assert_eq!((g.items[0].x, g.items[0].y), (21, 0));
     assert_eq!((g.items[5].x, g.items[5].y), (21, 72));
     assert_eq!(g.view(pm.window(3, 504, 290)).max, [0, 0]);
@@ -328,7 +334,7 @@ fn move_copy_and_delete_dialogs() {
     // MoveDlgProc / CopyDlgProc deliberately keep the source in focus.
     key(&mut pm, Key::F(8));
     key(&mut pm, Key::Enter);
-    assert_eq!(pm.groups[2].items[0].kind, Kind::Files);
+    assert_eq!(pm.groups[2].items[0].target, Target::Native(Kind::Files));
     assert_eq!(pm.groups[3].items.len(), 8);
     assert_eq!(pm.active(), 3);
     key(&mut pm, Key::F(7));
@@ -337,7 +343,7 @@ fn move_copy_and_delete_dialogs() {
     down(&mut pm, 59, 132, 1);
     up(&mut pm, 59, 132);
     key(&mut pm, Key::Enter);
-    assert_eq!(pm.groups[1].items[0].kind, Kind::Files);
+    assert_eq!(pm.groups[1].items[0].target, Target::Native(Kind::Files));
     assert_eq!(pm.groups[3].items.len(), 7);
     assert_eq!(pm.active(), 3);
 }
@@ -412,7 +418,7 @@ fn startup_group_obeys_icon_rows_before_z_order() {
     let group = &mut pm.groups[0];
     group.name = " sTa Rt UP ".into();
     let positioned = |kind, x, y, minimized| {
-        let mut t = Shortcut::new(kind, 0, 1);
+        let mut t = Shortcut::new(Target::Native(kind));
         t.x = x;
         t.y = y;
         t.minimized = minimized;
@@ -494,4 +500,22 @@ fn run_dispatches_one_document_after_correcting_a_quote() {
         matches!(key(&mut pm,Key::Enter),Action::LaunchFileMinimized(Kind::Notepad,file) if file==std::path::Path::new("/tmp/report 1.txt"))
     );
     assert!(pm.dialog.is_none());
+}
+
+#[test]
+fn external_targets_stay_editable_and_never_reach_the_host() {
+    let mut pm = Manager::default();
+    command(&mut pm, "group2");
+    for name in ["SOL.EXE", "WINMINE.EXE"] {
+        for shift in [false, true] {
+            assert!(matches!(pm.open(shift), Action::Message(title,detail)
+                if title == "Cannot Run Program" && detail.contains(name)));
+        }
+        command(&mut pm, "props");
+        key(&mut pm, Key::Enter);
+        assert_eq!(pm.groups[1].items[0].target.command(), name);
+        key(&mut pm, Key::Right);
+    }
+    pm.groups[0].items = pm.groups[1].items.clone();
+    assert!(pm.startup_items().is_empty());
 }

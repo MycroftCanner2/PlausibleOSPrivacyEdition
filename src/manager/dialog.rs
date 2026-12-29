@@ -73,7 +73,7 @@ impl Dialog {
             Form::Item(false) => {
                 if let Some(t) = group.items.first() {
                     d.edits[0].set(&t.name);
-                    d.edits[1].set(program(t.kind).command);
+                    d.edits[1].set(t.target.command());
                     d.check = t.minimized;
                     d.icon_kind = t.icon_kind;
                     d.hotkey = t.hotkey;
@@ -438,9 +438,12 @@ impl Dialog {
                         }
                     }
                     if matches!(self.form, Form::Item(_))
-                        && let Some(k) = self.icon_kind.or_else(|| resolve(&self.edits[1].text))
+                        && let Some(k) = self
+                            .icon_kind
+                            .map(Target::Native)
+                            .or_else(|| Target::parse(&self.edits[1].text))
                     {
-                        icons::draw(c, r.x + 47, r.y + 130, k);
+                        k.draw(c, r.x + 47, r.y + 130);
                     }
                     if matches!(self.form, Form::Run | Form::Item(_)) {
                         let check = self.check_rect(r);
@@ -517,7 +520,7 @@ impl Dialog {
                 return (Action::None, true);
             }
             Form::Item(new) => {
-                let Some(kind) = resolve(&self.edits[1].text) else {
+                let Some(target) = Target::parse(&self.edits[1].text) else {
                     return invalid();
                 };
                 if let Some(key) = self.hotkey
@@ -545,15 +548,15 @@ impl Dialog {
                 }
                 if new {
                     let (x, y) = g.vacant(win);
-                    let mut t = Shortcut::new(kind, 0, 1);
+                    let mut t = Shortcut::new(target);
                     t.x = x;
                     t.y = y;
                     g.items.insert(0, t);
                 }
                 if let Some(t) = g.items.first_mut() {
-                    t.kind = kind;
+                    t.target = target;
                     t.name = if name.is_empty() {
-                        program(kind).name.into()
+                        target.name().into()
                     } else {
                         name.into()
                     };
@@ -595,7 +598,7 @@ impl Dialog {
                             true,
                         );
                     }
-                    m.groups.push(Group::new(name, &[]));
+                    m.groups.push(Group::new(name));
                     m.activate(m.groups.len() - 1);
                 } else {
                     m.groups[id].name = name.into()

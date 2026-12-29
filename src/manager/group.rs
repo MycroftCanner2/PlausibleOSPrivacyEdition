@@ -14,7 +14,7 @@ const SB: i32 = 16;
 
 #[derive(Clone, Debug)]
 pub(super) struct Shortcut {
-    pub kind: Kind,
+    pub target: Target,
     pub name: String,
     pub icon_kind: Option<Kind>,
     pub working_dir: String,
@@ -25,18 +25,20 @@ pub(super) struct Shortcut {
 }
 
 impl Shortcut {
-    pub fn new(kind: Kind, slot: i32, cols: i32) -> Self {
-        let (x, y) = grid(slot, cols);
+    pub fn new(target: Target) -> Self {
         Self {
-            kind,
-            name: program(kind).name.into(),
+            target,
+            name: target.name().into(),
             icon_kind: None,
             working_dir: String::new(),
             hotkey: None,
-            x,
-            y,
+            x: FIRST,
+            y: 0,
             minimized: false,
         }
+    }
+    pub fn icon_target(&self) -> Target {
+        self.icon_kind.map(Target::Native).unwrap_or(self.target)
     }
     pub fn icon(&self) -> Rect {
         Rect::new(self.x, self.y, ICON, ICON)
@@ -53,11 +55,7 @@ impl Shortcut {
     }
 
     pub fn execute(&self) -> Action {
-        if self.minimized {
-            Action::LaunchMinimized(self.kind)
-        } else {
-            Action::Launch(self.kind)
-        }
+        self.target.execute(self.minimized)
     }
 }
 
@@ -128,14 +126,11 @@ pub(super) struct Group {
 }
 
 impl Group {
-    pub fn new(name: &str, entries: &[(i32, Kind)]) -> Self {
+    pub fn new(name: &str) -> Self {
         Self {
             name: name.into(),
             file: String::new(),
-            items: entries
-                .iter()
-                .map(|&(slot, k)| Shortcut::new(k, slot, 6))
-                .collect(),
+            items: Vec::new(),
             frame: None,
             minimized: false,
             icon_slot: 0,
@@ -165,7 +160,9 @@ impl Group {
             }
             if let Some(t) = next {
                 x_last = x_best;
-                out.push((t.kind, t.minimized));
+                if let Target::Native(kind) = t.target {
+                    out.push((kind, t.minimized));
+                }
             } else if y_best != HIGH {
                 x_last = LOW;
                 y_last = y_best;
@@ -226,12 +223,7 @@ impl Group {
         let (dx, dy) = view.origin();
         let items = &self.items[usize::from(dragging && !self.items.is_empty())..];
         for t in items.iter().rev() {
-            icons::draw(
-                c,
-                dx + t.x + INSET,
-                dy + t.y + INSET,
-                t.icon_kind.unwrap_or(t.kind),
-            );
+            t.icon_target().draw(c, dx + t.x + INSET, dy + t.y + INSET);
         }
         for (i, t) in items.iter().enumerate().rev() {
             t.caption().paint(c, dx, dy, active && !dragging && i == 0);

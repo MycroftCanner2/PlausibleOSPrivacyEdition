@@ -115,7 +115,7 @@ impl Manager {
                     t.x,
                     t.y,
                     t.minimized as u8,
-                    program(t.kind).command,
+                    t.target.command(),
                     t.name
                 );
                 if let Some(icon) = t.icon_kind {
@@ -193,7 +193,7 @@ impl Manager {
                     let minimized = flag(fields.next()?)?;
                     let icon_slot = coord(fields.next()?)? as usize;
                     let name = title(fields.next()?)?;
-                    let mut g = Group::new(&name, &[]);
+                    let mut g = Group::new(&name);
                     g.frame = (!frame.is_empty()).then_some(frame);
                     g.minimized = minimized;
                     g.icon_slot = icon_slot;
@@ -208,7 +208,7 @@ impl Manager {
                         x: coord(fields.next()?)?,
                         y: coord(fields.next()?)?,
                         minimized: flag(fields.next()?)?,
-                        kind: resolve(fields.next()?)?,
+                        target: Target::parse(fields.next()?)?,
                         name: title(fields.next()?)?,
                         icon_kind: None,
                         hotkey: None,

@@ -48,7 +48,7 @@ Program Manager, Clock and Control Panel keep app-local settings under `~/Librar
 | Other accessories | Terminal supports local echo and file input. Recorder operates in its own scratch area. Object Packager handles data without activating it. The DOS prompt implements a read-only command subset. |
 | Help | Search, topic links, glossary, history and bookmarks use the bundled Help projects. No Help macros run. |
 
-This is a partial desktop and application port. The Games group is empty. Original third-party EXEs, Win16 drivers, DOS programs and virtual devices require a separate compatible runtime. Program Manager launches registered Rust implementations only. Some app commands remain unavailable. The pixel comparison applies to the recorded states at their original size, palette and timing. Janus branding, Mac panels, live files, fonts without a matching strike and untested states can differ.
+This is a partial desktop and application port. The Games group contains the original Solitaire and Minesweeper shortcuts. Those games have no native implementation in this build. Original third-party EXEs, Win16 drivers, DOS programs and virtual devices require a separate compatible runtime. Program Manager launches registered Rust implementations only. Some app commands remain unavailable. The pixel comparison applies to the recorded states at their original size, palette and timing. Janus branding, Mac panels, live files, fonts without a matching strike and untested states can differ.
 
 ## Verify
 
@@ -56,6 +56,6 @@ This is a partial desktop and application port. The Games group is empty. Origin
 ./scripts/verify.sh
 ```
 
-Open **dist/Compare.html** to compare original and Rust frames offline. The report embeds both images for each tested state. The **Known difference** section highlights where the two Games entries are absent in the tiled view. **1**, **2** and **3** select the original, Rust and difference mask. Use the arrow keys to move between captures and **/** to filter.
+Open **dist/Compare.html** to compare original and Rust frames offline. The report embeds both images for each tested state. Choose **Tiled program groups** to inspect all four groups together. **1**, **2** and **3** select the original, Rust and difference mask. Use the arrow keys to move between captures and **/** to filter.
 
 [Verification notes](docs/VERIFICATION.md) cover the original build, capture provenance, source audit and hardware checks. [Port architecture](docs/PORT.md) follows a request from AppKit through the translated subsystems to Metal.
