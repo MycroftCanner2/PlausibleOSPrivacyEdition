@@ -1,0 +1,103 @@
+use super::*;
+#[test]
+fn program_manager_group_and_clock_placement_survive_restart() {
+    let folder = std::env::temp_dir().join(format!("plausible-restart-{}", std::process::id()));
+    std::fs::create_dir(&folder).unwrap();
+    let profile = folder.join("PROGMAN.INI");
+    let start = || Desktop::start(640, 480, Some(profile.clone()));
+    let (manager, clock);
+    {
+        let mut d = start();
+        let ctrl = Mods {
+            ctrl: true,
+            ..Mods::default()
+        };
+        let client = d.active_client().unwrap();
+        d.event(Input::Down(
+            client.x + 100,
+            client.y + 101,
+            Mouse::Left,
+            ctrl,
+        ));
+        d.event(Input::Move(client.x + 160, client.y + 11, ctrl));
+        d.event(Input::Up(client.x + 160, client.y + 11, Mouse::Left, ctrl));
+        for app in [Kind::Manager, Kind::Clock] {
+            d.launch(app);
+            let c = d.active_client().unwrap();
+            let p = (c.x + 99, c.y - 30);
+            d.event(Input::Down(p.0, p.1, Mouse::Left, Mods::default()));
+            d.event(Input::Move(p.0 + 16, p.1 + 18, Mods::default()));
+            d.event(Input::Up(p.0 + 16, p.1 + 18, Mouse::Left, Mods::default()));
+            assert_eq!(d.active_client().unwrap(), c.offset(16, 18));
+        }
+        clock = d.active_client();
+        d.launch(Kind::Manager);
+        manager = d.active_client();
+    }
+    {
+        let mut d = start();
+        assert_eq!(
+            d.active_kind(),
+            Some(Kind::Files),
+            "StartUp group launches on next session"
+        );
+        d.launch(Kind::Manager);
+        assert_eq!(d.active_client(), manager);
+        d.launch(Kind::Clock);
+        assert_eq!(d.active_client(), clock);
+    }
+    std::fs::remove_dir_all(folder).unwrap();
+}
+
+#[test]
+fn clock_topmost_is_independent_of_focus_and_iconic_state() {
+    let mut d = Desktop::new(640, 480);
+    let toggle = |d: &mut Desktop| {
+        d.event(Input::Key(
+            Key::Space,
+            Mods {
+                alt: true,
+                ..Default::default()
+            },
+        ));
+        d.event(Input::Key(Key::Char('t'), Mods::default()));
+    };
+    d.launch(Kind::Clock);
+    let clock = d.active().unwrap();
+    toggle(&mut d);
+    assert!(d.win(clock).app.always_on_top());
+    d.launch(Kind::Notepad);
+    let note = d.active().unwrap();
+    assert_eq!(d.hit(140, 100), Some(clock));
+    d.event(Input::Text("test".into()));
+    assert!(d.win(note).app.dirty());
+    d.minimize(clock);
+    assert_eq!(d.hit(140, 100), Some(note));
+    d.activate(clock);
+    d.activate(note);
+    assert_eq!(d.hit(140, 100), Some(clock));
+    d.activate(clock);
+    toggle(&mut d);
+    d.activate(note);
+    assert_eq!(d.hit(140, 100), Some(note));
+}
+
+#[test]
+fn minimized_icon_selection_opens_system_menu_and_drag_does_not() {
+    let mut d = Desktop::standalone(Kind::Notepad);
+    let note = d.active().unwrap();
+    d.minimize(note);
+    let r = d.win(note).icon.unwrap();
+    let (x, y) = (r.x + r.w / 2, r.y + 15);
+    let m = Mods::default();
+    d.event(Input::Down(x, y, Mouse::Left, m));
+    d.event(Input::Move(x + 12, y - 14, m));
+    d.event(Input::Up(x + 12, y - 14, Mouse::Left, m));
+    assert!(d.popup.is_none());
+    assert_eq!(d.win(note).icon, Some(r.offset(12, -14)));
+    d.event(Input::Down(x + 12, y - 14, Mouse::Left, m));
+    d.event(Input::Up(x + 12, y - 14, Mouse::Left, m));
+    assert_eq!(d.menu_focus, Some(Focus::System));
+    d.event(Input::Key(Key::Char('r'), m));
+    assert_eq!(d.active(), Some(note));
+}

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key><string>en</string>
+    <key>CFBundleName</key><string>PlausibleOS</string>
+    <key>CFBundleDisplayName</key><string>PlausibleOS</string>
+    <key>CFBundleIdentifier</key><string>com.deniabilitylabs.PlausibleOS</string>
+    <key>CFBundleExecutable</key><string>PlausibleOS</string>
+    <key>CFBundleIconFile</key><string>PlausibleOS.icns</string>
+    <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>0.1.0</string>
+    <key>CFBundleVersion</key><string>1</string>
+    <key>LSMinimumSystemVersion</key><string>12.0</string>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>NSSupportsSuddenTermination</key><false/>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>Sound Recorder uses the microphone when you press Record to capture audio for a WAV file.</string>
+    <key>CFBundleDocumentTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleTypeName</key><string>Plain text document</string>
+            <key>CFBundleTypeRole</key><string>Editor</string>
+            <key>LSHandlerRank</key><string>Alternate</string>
+            <key>LSItemContentTypes</key><array><string>public.plain-text</string></array>
+        </dict>
+        <dict>
+            <key>CFBundleTypeName</key><string>Paintbrush image</string>
+            <key>CFBundleTypeRole</key><string>Editor</string>
+            <key>LSHandlerRank</key><string>Alternate</string>
+            <key>LSItemContentTypes</key><array><string>com.microsoft.bmp</string><string>public.png</string><string>public.jpeg</string></array>
+        </dict>
+        <dict>
+            <key>CFBundleTypeName</key><string>Wave audio</string>
+            <key>CFBundleTypeRole</key><string>Editor</string>
+            <key>LSHandlerRank</key><string>Alternate</string>
+            <key>LSItemContentTypes</key><array><string>com.microsoft.waveform-audio</string></array>
+        </dict>
+        <dict>
+            <key>CFBundleTypeName</key><string>Windows 3.1 document</string>
+            <key>CFBundleTypeRole</key><string>Editor</string>
+            <key>LSHandlerRank</key><string>Alternate</string>
+            <key>CFBundleTypeExtensions</key><array><string>wri</string><string>cal</string><string>crd</string><string>pif</string><string>clp</string><string>pcx</string><string>msp</string></array>
+        </dict>
+    </array>
+</dict>
+</plist>

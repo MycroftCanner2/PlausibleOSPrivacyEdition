@@ -1,0 +1,61 @@
+<p align="center"><img src="assets/brand/Janus.png" alt="Janus" width="92"></p>
+
+# PlausibleOS
+
+PlausibleOS runs the Windows 3.1 desktop and a set of its applications inside one native Apple Silicon Mac app. Program Manager, Notepad, Paintbrush and Calculator share a Rust window manager, rasterizer and document layer. macOS supplies the application window, Metal, input devices, files and the pasteboard.
+
+The port translates selected C and assembly routines from the supplied source tree. The [source map](docs/SOURCE-MAP.tsv) identifies functions in both trees and describes what each translation covers. There is no DOS installation, x86 interpreter or Windows executable in the running application.
+
+![Program Manager at 640 by 480, captured from the source build and reproduced by the Rust renderer](tests/vga/desktop_pointer.png)
+
+## Try it
+
+Build on an Apple Silicon Mac with the Apple command line tools and a recent Rust toolchain. The app targets macOS 12 or newer. Development and hardware verification used an M4 Max.
+
+```sh
+./scripts/build-app.sh
+```
+
+Double-click **dist/PlausibleOS.app** in Finder. The script also creates **dist/PlausibleOS-arm64.zip**. Both contain a locally signed build. The build embeds the icons, bitmap strikes, cursors, Help library and Janus artwork. The original source archive is optional for the audit.
+
+* Double-click **Main** or **Accessories**. Choose **File → Run** and enter `NOTEPAD`, `PBRUSH`, `CALC`, `WRITE`, `WINFILE` or `WINHELP`.
+* Press **F1** for the current program's Help. In the viewer, **Tab** selects a link and **Return** follows it.
+* Drag a document from Finder. The Windows file dialog also has a **Mac** button for the native picker. Saves write real files. Use **Save As** to keep the original.
+* To see the Janus desktop, open **Control Panel → Settings → Desktop**, focus **File** with left Option+F, type **J** and press **Return**. Minimize the windows to see the wallpaper. Select **(None)** to return to the plain desktop. The application icon and **About PlausibleOS** use the same Janus artwork from Plausible Deniability Labs.
+
+| Keys | Action |
+|---|---|
+| Left Option + underlined letter, F10 | Enter a Windows menu. Right Option stays available for composition. |
+| Control+Escape | Open Task List. Double-clicking empty desktop space also works. |
+| Left Option+Tab, Command+backtick | Cycle windows. Hold Shift to reverse. |
+| Command+M, Command+W, Command+Q | Minimize a window, close it, or quit the app. |
+| Command+1, Command+2 | Switch between the 640 × 480 VGA desktop and a resizable desktop. |
+| Command+plus, minus, zero | Zoom in, zoom out, or return to automatic zoom. |
+| Control+Command+F | Toggle full screen. |
+
+Program Manager, Clock and Control Panel keep app-local settings under `~/Library/Application Support/PlausibleOS/`. A fresh profile starts at the original VGA layout. Changing these controls leaves the Mac's wallpaper and system preferences alone.
+
+## What's implemented
+
+| Area | Native behavior and boundaries |
+|---|---|
+| Desktop | Overlapping windows, MDI program groups, shortcuts, saved positions, StartUp, system menus, minimize, maximize, drag, resize, task switching and prompts for unsaved work. |
+| Notepad and Write | Text editing, search, page setup and file interchange. [Write](src/write/README.md) has a ruler, character and paragraph formatting, headers, footers and monochrome pictures. Printing and OLE activation are outside this build. |
+| Paintbrush | Drawing tools, selection, text, zoom, palettes, BMP, PNG, indexed PCX and monochrome MSP. JPEG import only. |
+| Calculator and organizers | Standard and scientific calculation, Calendar, Cardfile, analog and digital Clock, Character Map. Legacy formats keep their Windows text and color limits. |
+| Main | File Manager browses macOS directories and supports confirmed single-file operations. Clipboard Viewer exchanges text and bitmaps. Print Manager reads CUPS queues. Setup shows device information. PIF Editor reads and writes settings. |
+| Media | Media Player and Sound Recorder use PCM WAV and native audio services. Sound Recorder requests microphone access when recording. |
+| Other accessories | Terminal supports local echo and file input. Recorder operates in its own scratch area. Object Packager handles data without activating it. The DOS prompt implements a read-only command subset. |
+| Help | Search, topic links, glossary, history and bookmarks use the bundled Help projects. No Help macros run. |
+
+This is a partial desktop and application port. The Games group is empty. Original third-party EXEs, Win16 drivers, DOS programs and virtual devices require a separate compatible runtime. Program Manager launches registered Rust implementations only. Some app commands remain unavailable. The pixel comparison applies to the recorded states at their original size, palette and timing. Janus branding, Mac panels, live files, fonts without a matching strike and untested states can differ.
+
+## Verify
+
+```sh
+./scripts/verify.sh
+```
+
+Open **dist/Compare.html** to compare original and Rust frames offline. The report embeds both images for each tested state. **1**, **2** and **3** select the original, Rust and difference mask. Use the arrow keys to move between captures and **/** to filter.
+
+[Verification notes](docs/VERIFICATION.md) cover the original build, capture provenance, source audit and hardware checks. [Port architecture](docs/PORT.md) follows a request from AppKit through the translated subsystems to Metal.

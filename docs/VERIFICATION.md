@@ -1,0 +1,59 @@
+# Verifying the port
+
+The checks answer three different questions. Can the referenced source definitions be located? Do the translated operations behave as expected? Does each tested screen produce exactly the same RGB values as the original?
+
+## Local run
+
+```sh
+./scripts/verify.sh
+```
+
+This runs formatting, Clippy, Cargo tests, an optional source audit, the comparison report and a release build. It unpacks the resulting archive into a fresh directory, verifies the ad hoc signature and ARM64 architecture, compares the executable with the packaged binary, and runs both native probes. Finally it exports screenshots with the unpacked program and compares seven of them with the tested Rust renders. The ZIP digest is in `dist/SHA256SUMS`.
+
+* To include the read-only check against a live Mac printer service, run `CHECK_CUPS=1 ./scripts/verify.sh`.
+* To require a particular source archive, set `WIN31_ARCHIVE=/path/to/WIN31.7z`. If unset, the script checks the default path when available and reports a skip otherwise.
+* For a release-mode test run, use `cargo test --locked --release --all-targets`. To exercise only the full-frame tests, use `cargo test --locked --test vga -- --nocapture`.
+* Run `python3 scripts/compare.py` to regenerate the offline HTML. It checks the manifest, launches a fresh test process, verifies the output timestamps and embeds each input and output PNG. It rejects stale or missing outputs and never modifies a reference file.
+
+## Source audit
+
+```sh
+python3 scripts/verify-source.py "$HOME/Downloads/Win31-source/WIN31.7z" --show-lines
+```
+
+Python 3 and bsdtar read original archive members without modifying the archive. The [mapping table](SOURCE-MAP.tsv) includes an SHA-256 digest for each original member. The verifier checks the original line and symbol and resolves the Rust definition in the current checkout. Mappings include direct procedure translations, parts of larger procedures and explicit Mac adaptations. Counts measure traceability only.
+
+[Font notes](../assets/fonts/README.md) describe the offline strike export. To reproduce the embedded Help library from an extracted copy of the supplied tree, run the following from the project root.
+
+```sh
+mkdir -p target
+rustc --edition=2024 src/help/topics/pack.rs -o target/pack-help
+target/pack-help /path/to/WIN31/HELP target/topics.bin
+cmp target/topics.bin assets/help/topics.bin
+```
+
+## Reference images
+
+[The capture manifest](../tests/vga/captures.tsv) gives every original filename, SHA-256 digest, launch command and DOSBox-X autotype sequence. A dash means no autotype. Commas in that column represent waits. The tests run the corresponding operations directly against the Rust desktop. For example, an Accessories launch may invoke the application's registered Kind after activating the group. The separate [workflow tests](../tests/workflows.rs) drive keyboard, mouse, clipboard, file and unsaved-document paths.
+
+The reference images came from a private local build of Windows 3.1 on 28 December 2026, Phoenix time. The original ran in DOSBox-X for reference capture only. The virtual machine used a 486 configuration with 32 MB, DOS 5.0, svga_s3 and the Windows VGA driver. The lossless captures were decoded from ZMBV to RGB PNG at 640 × 480. No Windows binaries, DOSBox instance or original filesystem are needed to run the tests or the Mac application.
+
+* The stock desktop uses the four original group files with later machine-specific Pi entries removed, six-column item spacing and Program Manager at (68,48) through (580,384), exclusive. The original desktop capture with its pointer is the source build's `shots/desk/last.png`. The other frames use the original NOMOUSE driver. Some dialogs force a pointer on screen. Those tests composite the actual cursor planes before comparison.
+* A direct `WIN program` launch starts with Program Manager minimized and uses the second default window position. A launch from the explicitly placed Program Manager uses the first. Time-dependent tests specify an input tick for the recorded caret phase.
+* The reference Control Panel used the build's CONTROL.RES linked into a temporary MAIN.CPL. Object Packager used the setup registry entries. Sound screens used the guest Sound Blaster driver with host audio disabled. The WAV tests generate the silent data locally. Calculator used the source build's WIN87EM.DLL.
+* The Help references used the corresponding compiled projects. The Rust app uses the imported project text, bitmaps and resolved links. A glossary definition can open where the reference installation displayed a missing-topic error. That error screen is outside the exact set.
+
+The main regression suite compares every pixel in each listed frame. No tolerance, scaling, edge trim or exclusion mask is used. Test-only PNGs stay outside the app. Component tests additionally check client regions, raster operations, document parsing and file round trips. The report covers the selected matching screens. It does not count every screen explored during development, or imply that every control, timing, wallpaper, file listing or Help topic is identical.
+
+## Native probes
+
+```sh
+app=dist/PlausibleOS.app/Contents/MacOS/PlausibleOS
+"$app" --metal-test
+"$app" --host-test
+"$app" --snapshot desktop dist/Desktop.png
+"$app" --snapshot about dist/About.png
+"$app" --snapshot janus dist/Janus.png
+```
+
+The Metal probe reads back real GPU output, including pointer composition, alpha, nearest sampling and letterbox pixels. The host probe presents to a hidden AppKit window, switches desktop modes through the menu delegate, routes input, cancels file requests, checks unsaved work and round-trips text and bitmaps on a private pasteboard. It avoids opening a real sheet, changing the user's clipboard or activating the app. The audio tests cover sample editing, WAV data and transport logic. They do not record a microphone, play through speakers or submit a print job.

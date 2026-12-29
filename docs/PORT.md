@@ -1,0 +1,37 @@
+# How the port works
+
+```text
+Program Manager  ·  Paintbrush  ·  Notepad  ·  Calculator  ·  other apps
+           ↕ typed commands, input, document actions and painting
+USER   windows, menus, controls, mouse capture, dialogs, task list
+GDI    VGA palette, raster operations, lines, regions, glyphs and icons
+KERNEL typed handles, file transfers, temporary files and replacement
+           ↕ a Rust event loop and a packed pixel surface
+macOS  AppKit, Metal, pasteboard, filesystem, audio and printer queues
+```
+
+The implementation starts at the source procedures in [SOURCE-MAP.tsv](SOURCE-MAP.tsv). Each entry records the original path, raw file digest, definition line and function, the Rust equivalent, and the particular operation translated. The map also calls out native substitutions. There is no claim that every branch of a named procedure or every Windows service has been translated.
+
+## Walk through one launch
+
+1. AppKit and winit deliver the key, committed text or mouse input through [host](../src/host.rs). The same typed messages are usable without a visible window in integration tests.
+2. [USER](../src/desktop/messages.rs) resolves the frontmost eligible window, active menu, capture or modal owner. Keyboard mnemonics consume the matching text event. Input inside a window becomes client-local. Click counts use the configurable double-click interval.
+3. [Program Manager](../src/manager.rs) resolves the program item to a registered Rust application. Its groups have their own MDI stacking order. The StartUp path uses the same registry. A name such as CALC.EXE identifies an application in the table and is never passed to a shell.
+4. [Window creation](../src/desktop/window.rs) applies the program's own dimensions and the original default-placement rules. [KERNEL](../src/kernel/handles.rs) supplies a generation-checked handle. Normal placement, maximization, minimization, topmost state and keyboard focus are distinct.
+5. [GDI](../src/gdi.rs) clips the frame and client to integer rectangles. Right and bottom rectangle coordinates are exclusive. Font records carry Windows advances and glyph masks. The [pointer](../src/pointer.rs) keeps the original AND and XOR planes, including the I-beam's inversion of pixels under it.
+6. [Metal](../src/host/gpu.rs) uploads the surface and optional cursor patch. The [shader](../src/host/present.metal) presents opaque BGRA pixels with nearest sampling. Integer scaling and letterboxing use the same [transform](../src/host/layout.rs) as hit testing. The GPU reads from three reusable slots with completion checks.
+
+## Adding or extending an app
+
+Implement [App](../src/api.rs) and add a Kind, icon, Program Manager entry and window factory. The app handles client events cooperatively. GDI receives absolute desktop coordinates with a clip already installed. A popup outside the client belongs in the overlay pass. Paint code must not initiate file operations or change the document.
+
+Return an Action to request desktop services. Open, Save, Save As, New, Close and Quit pass through a [document continuation](../src/desktop/documents.rs). A cancellation or error stops that continuation. The in-app file chooser can hand its request to an asynchronous Mac panel. Stale responses are checked against live window handles. Saves check for a changed file and use a temporary file and replacement in the destination directory. These checks reduce accidental overwrites. They do not provide a distributed file lock.
+
+Use the original source for behavior, resources for graphics, a behavioral test for the state transition and a reference capture for the final pixels. Keep adaptations explicit. For example, the [WinHelp scanner](../src/help/topics/rtf.rs) reads the supplied project files offline. At runtime [Help](../src/help.rs) follows resolved internal links and opens glossary entries from the included library. It has no macro interpreter.
+
+## Platform boundaries
+
+* No guest CPU, protected-mode kernel, segmented address space, legacy executable loader or emulated hardware runs as part of the app.
+* The original command prompt name opens a limited Rust command processor. The Terminal port takes local input. Recorder confines capture and playback to its own scratch area.
+* Desktop settings are local to PlausibleOS. Bundled wallpaper choices persist. Imported pictures remain session-local. The regular Mac desktop stays unchanged.
+* The Janus mark is the Plausible Deniability Labs mosaic in [assets/brand](../assets/brand/Janus.png). The macOS icon builder, VGA About dialog and optional wallpaper all read this asset. The original program icons and cursors are embedded as binary resources, so a copied app bundle is self-contained.

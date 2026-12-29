@@ -1,0 +1,357 @@
+//! PMINIT.C GetSettings/ReadConfigFile, PMWPROCS.C's WriteGroupsSection
+//! and PMGSEG.C SaveGroup. The native profile stores its groups inline in
+//! UTF-8. It omits icon bitplanes, which are available in the app resources.
+//! This is a private app format, deliberately distinct from binary .GRP files.
+
+use super::*;
+use crate::kernel::{read_file, write_file};
+use std::fmt::Write;
+
+const HEADER: &str = "; PlausibleOS Program Manager 1";
+const LIMIT: usize = 2 * 1024 * 1024;
+
+// PMGSEG.C WriteINIFile and PMINIT.C ReadConfigFile. Save the normal
+// window bounds plus SW_SHOWNORMAL (1) or SW_SHOWMAXIMIZED (3). The host
+// clamps this validated rectangle to the current desktop before use.
+pub(super) fn valid_placement(r: Rect) -> bool {
+    r.x >= 0 && r.y >= 0 && r.w >= 360 && r.h >= 240 && r.right() <= 32767 && r.bottom() <= 32767
+}
+
+fn parse_placement(line: &str) -> Option<(Rect, bool)> {
+    let mut words = line.strip_prefix("Window=")?.split_whitespace();
+    let mut value = || words.next()?.parse::<i16>().ok().map(i32::from);
+    let (left, top) = (value()?, value()?);
+    let r = Rect::new(left, top, value()? - left, value()? - top);
+    let max = match value()? {
+        1 => false,
+        3 => true,
+        _ => return None,
+    };
+    (words.next().is_none() && valid_placement(r)).then_some((r, max))
+}
+
+pub(super) struct Profile {
+    path: PathBuf,
+    loaded: Option<String>,
+    initial: String,
+}
+
+impl Manager {
+    /// The host opts into native settings by providing a file in its own
+    /// Application Support folder. Headless and default instances do no I/O.
+    pub fn with_settings(path: PathBuf) -> Self {
+        let loaded = match path.try_exists() {
+            Ok(false) => None,
+            Ok(true) => match read_file(&path, LIMIT)
+                .ok()
+                .and_then(|b| String::from_utf8(b).ok())
+            {
+                Some(s) => Some(s),
+                None => return Self::default(),
+            },
+            Err(_) => return Self::default(),
+        };
+        let mut m = match &loaded {
+            Some(s) => match Self::parse(s) {
+                Some(m) => m,
+                None => return Self::default(),
+            },
+            None => Self::default(),
+        };
+        let initial = loaded.clone().unwrap_or_else(|| m.encode());
+        m.profile = Some(Profile {
+            path,
+            loaded,
+            initial,
+        });
+        m
+    }
+
+    fn encode(&self) -> String {
+        let mut s = format!(
+            "{HEADER}\n[Settings]\nAutoArrange={}\nMinOnRun={}\nSaveSettings={}\n",
+            self.auto_arrange as u8, self.min_on_run as u8, self.save_settings as u8
+        );
+        if !self.save_settings {
+            // Keep the prior Window and Groups records intact while
+            // persisting changes to the Options check marks.
+            if let Some(old) = self.profile.as_ref().and_then(|p| p.loaded.as_deref()) {
+                for line in old.lines().skip(5) {
+                    let _ = writeln!(s, "{line}");
+                }
+            }
+            return s;
+        }
+        if let Some((r, max)) = self.placement {
+            let _ = writeln!(
+                s,
+                "Window={} {} {} {} {}",
+                r.x,
+                r.y,
+                r.right(),
+                r.bottom(),
+                if max { 3 } else { 1 }
+            );
+        }
+        s.push_str("[Groups]\nOrder=");
+        for i in &self.stack {
+            let _ = write!(s, "{} ", i + 1);
+        }
+        let _ = writeln!(s, "\nMaximized={}", self.maximized as u8);
+        for g in &self.groups {
+            let r = g.frame.unwrap_or_default();
+            let _ = writeln!(
+                s,
+                "Group={}\t{}\t{}\t{}\t{}\t{}\t{}",
+                r.x, r.y, r.w, r.h, g.minimized as u8, g.icon_slot, g.name
+            );
+            if !g.file.is_empty() {
+                let _ = writeln!(s, "GroupFile={}", g.file);
+            }
+            for t in &g.items {
+                let _ = writeln!(
+                    s,
+                    "Item={}\t{}\t{}\t{}\t{}",
+                    t.x,
+                    t.y,
+                    t.minimized as u8,
+                    program(t.kind).command,
+                    t.name
+                );
+                if let Some(icon) = t.icon_kind {
+                    let _ = writeln!(s, "Icon={}", program(icon).command);
+                }
+                if let Some(key) = t.hotkey {
+                    let _ = writeln!(s, "Hotkey={}", key.0);
+                }
+                if !t.working_dir.is_empty() {
+                    let _ = writeln!(s, "Directory={}", t.working_dir);
+                }
+            }
+        }
+        s
+    }
+
+    fn parse(s: &str) -> Option<Self> {
+        fn flag(x: &str) -> Option<bool> {
+            match x {
+                "0" => Some(false),
+                "1" => Some(true),
+                _ => None,
+            }
+        }
+        fn coord(x: &str) -> Option<i32> {
+            x.parse::<i32>().ok().filter(|v| (0..=32767).contains(v))
+        }
+        fn title(x: &str) -> Option<String> {
+            (!x.trim().is_empty() && !x.chars().any(char::is_control) && x.chars().count() <= 128)
+                .then(|| x.to_owned())
+        }
+        let mut lines = s.lines();
+        if lines.next()? != HEADER || lines.next()? != "[Settings]" {
+            return None;
+        }
+        let mut m = Self::default();
+        m.auto_arrange = flag(lines.next()?.strip_prefix("AutoArrange=")?)?;
+        m.min_on_run = flag(lines.next()?.strip_prefix("MinOnRun=")?)?;
+        m.save_settings = flag(lines.next()?.strip_prefix("SaveSettings=")?)?;
+        let mut section = lines.next();
+        if let Some(line) = section
+            && line.starts_with("Window=")
+        {
+            // An invalid frame falls back to CW_USEDEFAULT without losing
+            // the other valid settings, as in ReadConfigFile.
+            m.placement = parse_placement(line);
+            section = lines.next()
+        }
+        match section {
+            None => return Some(m),
+            Some("[Groups]") => {}
+            _ => return None,
+        }
+        m.stack.clear();
+        m.groups.clear();
+        for i in lines.next()?.strip_prefix("Order=")?.split_whitespace() {
+            let id = i.parse::<usize>().ok()?.checked_sub(1)?;
+            if id >= 40 || m.stack.contains(&id) {
+                return None;
+            }
+            m.stack.push(id);
+        }
+        m.maximized = flag(lines.next()?.strip_prefix("Maximized=")?)?;
+        for line in lines {
+            let (key, value) = line.split_once('=')?;
+            let mut fields = value.split('\t');
+            match key {
+                "Group" if m.groups.len() < 40 => {
+                    let frame = Rect::new(
+                        coord(fields.next()?)?,
+                        coord(fields.next()?)?,
+                        coord(fields.next()?)?,
+                        coord(fields.next()?)?,
+                    );
+                    let minimized = flag(fields.next()?)?;
+                    let icon_slot = coord(fields.next()?)? as usize;
+                    let name = title(fields.next()?)?;
+                    let mut g = Group::new(&name, &[]);
+                    g.frame = (!frame.is_empty()).then_some(frame);
+                    g.minimized = minimized;
+                    g.icon_slot = icon_slot;
+                    m.groups.push(g);
+                }
+                "Item" => {
+                    let g = m.groups.last_mut()?;
+                    if g.items.len() >= 50 {
+                        return None;
+                    }
+                    g.items.push(Shortcut {
+                        x: coord(fields.next()?)?,
+                        y: coord(fields.next()?)?,
+                        minimized: flag(fields.next()?)?,
+                        kind: resolve(fields.next()?)?,
+                        name: title(fields.next()?)?,
+                        icon_kind: None,
+                        hotkey: None,
+                        working_dir: String::new(),
+                    });
+                }
+                "GroupFile" => m.groups.last_mut()?.file = title(fields.next()?)?,
+                "Icon" => {
+                    m.groups.last_mut()?.items.last_mut()?.icon_kind =
+                        Some(resolve(fields.next()?)?)
+                }
+                "Hotkey" => {
+                    m.groups.last_mut()?.items.last_mut()?.hotkey =
+                        Some(HotKey::from_profile(fields.next()?)?)
+                }
+                "Directory" => {
+                    m.groups.last_mut()?.items.last_mut()?.working_dir = title(fields.next()?)?
+                }
+                _ => return None,
+            }
+            if fields.next().is_some() {
+                return None;
+            }
+        }
+        if m.groups.is_empty()
+            || m.stack.len() != m.groups.len()
+            || m.stack.iter().any(|&n| n >= m.groups.len())
+        {
+            return None;
+        }
+        Some(m)
+    }
+
+    fn store(&self) -> Result<(), String> {
+        let Some(p) = &self.profile else {
+            return Ok(());
+        };
+        let current = self.encode();
+        if current == p.initial {
+            return Ok(());
+        }
+        // Do not replace an externally changed profile or one we couldn't
+        // understand. The kernel checks file identity during atomic writes.
+        match &p.loaded {
+            None if p.path.try_exists().unwrap_or(true) => {
+                return Err("Settings already exist.".into());
+            }
+            Some(old) if read_file(&p.path, LIMIT)? != old.as_bytes() => {
+                return Err("Settings changed in another session.".into());
+            }
+            _ => {}
+        }
+        if let Some(parent) = p.path.parent() {
+            std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+        }
+        write_file(&p.path, current.as_bytes())
+    }
+}
+
+impl Drop for Manager {
+    fn drop(&mut self) {
+        if !std::thread::panicking()
+            && let Err(err) = self.store()
+        {
+            eprintln!("Could not save Program Manager settings. {err}")
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn layout_roundtrip_and_invalid_profiles() {
+        let mut shell = Manager::default();
+        shell.minimize(1);
+        let item = &mut shell.groups[3].items[0];
+        item.name = "Worksheets ①".into();
+        item.working_dir = "Ά".repeat(128);
+        item.hotkey = Some(HotKey(0x658));
+        item.icon_kind = Some(Kind::Calc);
+        shell.groups[3].file = "DRAFTS.GRP".into();
+        shell.arrange_groups(true, 504, 290);
+        shell.min_on_run = true;
+        let saved = shell.encode();
+        let restored = Manager::parse(&saved).unwrap();
+        assert_eq!(saved, restored.encode());
+        assert!(Manager::parse(&saved.replace("Order=1", "Order=99")).is_none());
+        assert!(Manager::parse(&saved.replace("WINFILE.EXE", "unknown")).is_none());
+        assert!(Manager::parse("unrecognized").is_none());
+    }
+    #[test]
+    fn host_profile_is_opt_in() {
+        let path = std::env::temp_dir().join(format!(
+            "plausible-profile-{}-{:?}.ini",
+            std::process::id(),
+            std::thread::current().id()
+        ));
+        assert!(!path.exists());
+        let bounds = Rect::new(30, 12, 512, 336);
+        {
+            let mut pm = Manager::with_settings(path.clone());
+            pm.save_placement(bounds, true);
+            pm.min_on_run = true;
+            pm.restore(2);
+        }
+        {
+            let mut pm = Manager::with_settings(path.clone());
+            assert!(pm.min_on_run);
+            assert_eq!(pm.placement(), Some((bounds, true)));
+            assert_eq!(pm.active(), 2);
+            pm.save_settings = false;
+            pm.save_placement(Rect::new(5, 4, 411, 294), false);
+            pm.restore(1);
+        }
+        let pm = Manager::with_settings(path.clone());
+        assert!(!pm.save_settings);
+        assert_eq!(pm.placement(), Some((bounds, true)));
+        assert_eq!(pm.active(), 2);
+        drop(pm);
+        std::fs::remove_file(path).unwrap();
+    }
+
+    #[test]
+    fn read_config_file_accepts_legacy_profile_and_rejects_bad_window_only() {
+        let mut pm = Manager::default();
+        pm.restore(2);
+        let old = pm.encode();
+        assert_eq!(Manager::parse(&old).unwrap().placement(), None);
+        pm.save_placement(Rect::new(68, 48, 512, 336), false);
+        assert!(pm.encode().contains("Window=68 48 580 384 1\n"));
+        for bad in [
+            "10 10 25 40 1",
+            "-90 0 544 325 3",
+            "99 32 440 400 3",
+            "40 40 559 340 0",
+            "400000 20 511 261 0",
+            "empty",
+        ] {
+            let damaged = old.replace("[Groups]", &format!("Window={bad}\n[Groups]"));
+            let restored = Manager::parse(&damaged).unwrap();
+            assert_eq!(restored.placement(), None);
+            assert_eq!(restored.active(), 2);
+        }
+    }
+}

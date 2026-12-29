@@ -1,0 +1,295 @@
+//! The CPL host and Clipboard Viewer. Paths below are relative to WIN31
+//! unless marked SONIC. The macOS boundary is deliberately narrow:
+//! clipboard access is user initiated, CPLs are statically dispatched,
+//! and only the production desktop opts in to an app-local settings file.
+mod clipboard;
+mod clp;
+mod color;
+mod desktop;
+mod dialog;
+mod panel;
+mod profile;
+mod widgets;
+
+pub use clipboard::Clipboard;
+pub use panel::Control;
+pub use profile::load_settings;
+
+use crate::gdi::{BLACK, Canvas, Color, WHITE, color_dither, nearest_color};
+use std::cell::Cell;
+
+// CPCOLOR.C InitColor reads resource #1 OEMBIN from the display driver.
+// RC_HIGH/CONFIG.BIN has nine WORD metrics and 19 COLORREF defaults.
+// InactiveTitleText and ButtonHilight are added by the applet.
+const DEFAULT_COLORS: [Color; 21] = {
+    let data = include_bytes!("../assets/control/CONFIG.BIN");
+    let mut values = [BLACK; 21];
+    let mut i = 0;
+    while i < 19 {
+        let k = 18 + i * 4;
+        values[i] = u32::from_be_bytes([0, data[k], data[k + 1], data[k + 2]]);
+        i += 1;
+    }
+    values[20] = WHITE;
+    values
+};
+
+/// Replaces Get/WriteProfileString and SystemParametersInfo. All GUI
+/// messages and painting run on the same thread. Each GUI thread
+/// (including a parallel test) gets its own settings.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct Settings {
+    sound: bool,
+    swap: bool,
+    interval: u64,
+    colors: [Color; 21],
+    pattern: [u8; 8],
+    spacing: i32,
+    wrap_titles: bool,
+    grid: i32,
+    blink: Option<u64>,
+    tile: bool,
+    timeout: i32,
+}
+
+impl Settings {
+    const DEFAULT: Self = Self {
+        // APPS/SETUP/WIN.SRC, [windows] DoubleClickSpeed.
+        sound: true,
+        swap: false,
+        interval: 452,
+        colors: DEFAULT_COLORS,
+        pattern: [0; 8],
+        spacing: 75,
+        wrap_titles: true,
+        grid: 0,
+        blink: None,
+        tile: true,
+        timeout: 2,
+    };
+}
+thread_local! {
+    static SETTINGS: Cell<Settings> = const { Cell::new(Settings::DEFAULT) };
+}
+
+pub fn sound_enabled() -> bool {
+    SETTINGS.get().sound
+}
+
+pub fn double_click_ms() -> u64 {
+    SETTINGS.get().interval
+}
+
+pub fn swap_mouse_buttons() -> bool {
+    SETTINGS.get().swap
+}
+
+pub fn icon_spacing() -> i32 {
+    SETTINGS.get().spacing
+}
+
+pub fn wrap_icon_titles() -> bool {
+    SETTINGS.get().wrap_titles
+}
+
+pub fn grid_granularity() -> i32 {
+    SETTINGS.get().grid
+}
+
+/// A new edit control starts with its caret visible. Keep USER's default
+/// half-second cadence until the Desktop applet calls SetCaretBlinkTime.
+pub fn caret_visible(elapsed: u64) -> bool {
+    let interval = SETTINGS.get().blink.unwrap_or(500);
+    elapsed % (2 * interval) < interval
+}
+
+/// Win16 GetSysColor, returned in the Canvas device palette.
+pub fn system_color(index: usize) -> Color {
+    nearest_color(SETTINGS.get().colors.get(index).copied().unwrap_or(BLACK))
+}
+
+/// CORE/SHELL/CONTROL/CPOTHER.C CreateBkPatBrush and PatternPaint.
+/// An original one-bit pattern has its leftmost pixel in the high bit
+/// of each row. The screen origin anchors the repeating 8 x 8 brush.
+pub fn paint_desktop(c: &mut Canvas) {
+    let settings = SETTINGS.get();
+    let mut brush = color_dither(settings.colors[1]);
+    let text = system_color(8);
+    for (i, px) in brush.iter_mut().enumerate() {
+        if settings.pattern[i / 8] & (0x80 >> (i & 7)) != 0 {
+            *px = text
+        }
+    }
+    if brush.iter().all(|&c| c == brush[0]) {
+        c.clear(brush[0]);
+    } else {
+        c.pattern_blt(
+            crate::gdi::Rect::new(0, 0, c.w, c.h),
+            &brush,
+            (0, 0),
+            crate::gdi::Rop3::PATCOPY,
+        );
+    }
+    desktop::paint_wallpaper(c, settings.tile);
+}
+
+// Both original apps use the same three WinHelp commands.
+fn help_menu(about: &'static str) -> crate::api::Menu {
+    use crate::api::Item;
+    (
+        "&Help",
+        vec![
+            Item::new("&Contents", "help"),
+            Item::new("&Search for Help On...", "search"),
+            Item::new("&How to Use Help", "usage"),
+            Item::sep(),
+            Item::new(about, "about"),
+        ],
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::gdi::GRAY;
+    use crate::{
+        api::{App, Event, Key, Mods},
+        gdi::Rect,
+    };
+
+    // FNV-1a of RGB triplets, row-major. Expected values were taken
+    // independently from the 640x480 VGA screen of the rebuilt programs
+    // (including CONTROL.RES linked into MAIN.CPL). Coordinates exclude
+    // the shell-owned caption, menu, frame and the mouse pointer.
+    pub(super) fn rgb_checksum(c: &Canvas, rect: Rect) -> u64 {
+        rgb_except(c, rect, Rect::default())
+    }
+
+    fn rgb_except(c: &Canvas, rect: Rect, omit: Rect) -> u64 {
+        let mut result = 0xcbf29ce484222325_u64;
+        for y in rect.y..rect.bottom() {
+            let offset = (y * c.w + rect.x) as usize;
+            for (x, color) in c.pixels[offset..offset + rect.w as usize]
+                .iter()
+                .enumerate()
+            {
+                if omit.contains(x as i32 + rect.x, y) {
+                    continue;
+                }
+                for &byte in &color.to_be_bytes()[1..] {
+                    result = (result ^ u64::from(byte)).wrapping_mul(0x100000001b3);
+                }
+            }
+        }
+        result
+    }
+
+    #[test]
+    fn vga_control_panel_and_clipboard_viewer() {
+        let mut c = Canvas::new(640, 480);
+        let panel = Control::default();
+        let viewer = Clipboard::default();
+        for (app, rect, expected) in [
+            (
+                &panel as &dyn App,
+                Rect::new(26, 64, 422, 194),
+                0x97f12a44f624ca51,
+            ),
+            (
+                &viewer as &dyn App,
+                Rect::new(32, 64, 312, 194),
+                0xe50865f47d7ba79a,
+            ),
+        ] {
+            c.clear(GRAY);
+            c.push_clip(rect);
+            app.draw(&mut c, rect, true, 0);
+            c.pop_clip();
+            assert_eq!(rgb_checksum(&c, rect), expected, "{}", app.title());
+        }
+    }
+
+    #[test]
+    fn vga_applet_dialogs() {
+        let mut c = Canvas::new(640, 480);
+        let client = Rect::new(26, 64, 422, 194);
+        for (cmd, rect, expected) in [
+            ("Sound", Rect::new(56, 73, 432, 200), 0x146e502f62d04dd2),
+            ("Color", Rect::new(24, 40, 274, 344), 0x19afc43601cf8cb5),
+        ] {
+            let mut panel = Control::default();
+            panel.event(Event::Command(cmd), client.w, client.h);
+            panel.overlay(&mut c, client, 0);
+            assert_eq!(rgb_checksum(&c, rect), expected, "{cmd}");
+        }
+    }
+
+    #[test]
+    fn vga_basic_custom_and_mixer_palettes() {
+        let mut c = Canvas::new(640, 480);
+        let client = Rect::new(26, 64, 422, 194);
+        let mut panel = Control::default();
+        panel.event(Event::Command("Color"), client.w, client.h);
+        for (tabs, expected) in [(1, 0x859a492caef8de4a), (3, 0x6a527f55c5489202)] {
+            for _ in 0..tabs {
+                panel.event(Event::Key(Key::Tab, Mods::default()), client.w, client.h);
+            }
+            panel.event(Event::Key(Key::Space, Mods::default()), client.w, client.h);
+            panel.overlay(&mut c, client, 0);
+            assert_eq!(rgb_checksum(&c, Rect::new(24, 40, 535, 344)), expected);
+        }
+    }
+
+    #[test]
+    fn vga_mouse_desktop_and_pattern_editor() {
+        let mut c = Canvas::new(640, 480);
+        let client = Rect::new(26, 64, 422, 194);
+        let dialog = Rect::new(32, 43, 360, 367);
+        // NOMOUSE.DRV disables the pattern editor. These captures use
+        // the mouse driver, so omit its stationary arrow at screen center.
+        let pointer = Rect::new(320, 240, 12, 20);
+        let mut mouse = Control::default();
+        mouse.event(Event::Command("Mouse"), client.w, client.h);
+        mouse.overlay(&mut c, client, 0);
+        assert_eq!(
+            rgb_except(&c, Rect::new(40, 56, 360, 205), pointer),
+            0xfd11b00377f4223b
+        );
+        let mut panel = Control::default();
+        panel.event(Event::Command("Desktop"), client.w, client.h);
+        panel.overlay(&mut c, client, 0);
+        assert_eq!(rgb_except(&c, dialog, pointer), 0x655774711a8b5262);
+        for event in [
+            Event::Key(Key::Tab, Mods::default()),
+            Event::Key(Key::Space, Mods::default()),
+            Event::Tick(550),
+        ] {
+            panel.event(event, client.w, client.h);
+        }
+        panel.overlay(&mut c, client, 550);
+        assert_eq!(rgb_except(&c, dialog, pointer), 0x174fb31f56f64cd8);
+    }
+
+    #[test]
+    fn desktop_bits_repeat_at_screen_origin() {
+        let original = SETTINGS.get();
+        let mut c = Canvas::new(17, 9);
+        paint_desktop(&mut c);
+        assert_eq!(c.pixels, vec![GRAY; 153]);
+        SETTINGS.set(Settings {
+            pattern: [128, 1, 0, 0, 0, 0, 0, 0],
+            ..original
+        });
+        paint_desktop(&mut c);
+        SETTINGS.set(original);
+        for y in 0..9 {
+            for x in 0..17 {
+                let expected = match (x % 8, y % 8) {
+                    (0, 0) | (7, 1) => BLACK,
+                    _ => GRAY,
+                };
+                assert_eq!(c.pixels[y * 17 + x], expected, "({x},{y})");
+            }
+        }
+    }
+}

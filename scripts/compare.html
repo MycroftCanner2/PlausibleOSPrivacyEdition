@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>PlausibleOS · VGA comparison</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg:#121417; --ink:#f5f3ec; --sub:#a7afba; --edge:#2e3239;
+  --blue:#1946db; --sky:#9fbaff; --panel:#1a1d22;
+  font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  color:var(--ink); background:var(--bg);
+}
+* {box-sizing:border-box}
+body {margin:0}
+button,select,input {color:inherit;font:inherit;border:1px solid var(--edge);background:var(--panel);border-radius:6px}
+button,select {cursor:pointer;min-height:34px;font-weight:500}
+button {padding:5px 11px}
+select {padding:4px 9px}
+button:enabled:hover,select:hover {background:#292e36}
+button:disabled {opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,#viewport:focus-visible {
+  outline:2px solid var(--sky); outline-offset:-2px
+}
+header,main,.row,.group,.summary,.inspect,.brand {display:flex;align-items:center}
+header {height:66px;padding:0 24px 0 16px;border-bottom:1px solid var(--edge);justify-content:space-between}
+.brand {gap:10px;letter-spacing:-.5px}
+.brand img {width:40px;height:54px;mix-blend-mode:screen;object-fit:contain}
+.brand strong {font-size:20px;font-weight:650}
+.brand span {border-left:1px solid var(--edge);padding-left:16px;margin-left:6px;color:var(--sub);letter-spacing:.1px}
+.summary {gap:15px;color:var(--sub);font-variant-numeric:tabular-nums;font-size:13px}
+.summary b {color:var(--ink);font-weight:550}
+main {height:calc(100vh - 66px);height:calc(100dvh - 66px);min-height:440px;align-items:stretch}
+aside {width:248px;display:flex;flex-direction:column;border-right:1px solid var(--edge);flex-shrink:0}
+#filter {padding:9px 12px;margin:18px 14px 8px;font-size:13px;min-width:0}
+#filter::placeholder {color:var(--sub)}
+#list {overflow-y:auto;scrollbar-width:thin;padding:0 10px 15px;scroll-padding:8px}
+h2,.eyebrow {color:var(--sub);font-size:11px;font-weight:550;letter-spacing:1.1px;text-transform:uppercase}
+h2 {margin:17px 10px 5px}
+#list button {display:flex;text-align:left;gap:12px;width:100%;align-items:baseline;border:none;font-size:13px;
+  min-height:32px;padding:7px 10px;background:none;font-weight:400}
+#list button span {font:11px ui-monospace,Menlo,monospace;color:var(--sub)}
+#list button:hover {background:var(--panel)}
+#list [aria-current="true"],#list [aria-current="true"]:hover {background:#203360;color:#fff}
+#list [aria-current="true"] span {color:#b5cbff}
+#list p {margin:16px 12px;color:var(--sub)}
+article {flex:1;min-width:0;display:flex;flex-direction:column;padding:20px 26px 15px;max-width:1580px;margin:auto;height:100%}
+.row {justify-content:space-between;gap:12px}
+h1 {font-size:clamp(20px,2vw,28px);font-weight:600;letter-spacing:-.75px;line-height:1.15;margin:5px 0}
+.eyebrow {color:var(--sky);margin:0}
+.group {gap:6px}
+#position {margin-right:8px;color:var(--sub);font:12px ui-monospace,Menlo,monospace}
+#prev,#next {font-size:18px;width:36px;line-height:1;padding:0}
+#mobile {display:none}
+#toolbar {margin:15px 0 12px;font-size:13px}
+#modes {border:1px solid var(--edge);border-radius:8px;padding:3px;background:#0c0e11;gap:2px}
+#modes button {background:none;color:var(--sub);border:0;min-height:30px;border-radius:5px}
+#modes button:hover {color:var(--ink)}
+#modes button[aria-pressed="true"] {color:white;background:var(--blue);box-shadow:inset 0 1px 0 #ffffff29}
+kbd {display:inline-block;font:11px ui-monospace,Menlo,monospace;margin-left:5px;opacity:.7}
+#zoom {min-width:72px}
+#viewport {position:relative;flex:1;overflow:auto;min-height:0;border:1px solid var(--edge);border-radius:8px;
+ background:#0b0d10;scrollbar-width:thin}
+#stage {display:flex;min-width:100%;min-height:100%;width:max-content;height:max-content;align-items:center;justify-content:center}
+canvas {display:block;flex:none;image-rendering:pixelated;box-shadow:0 0 0 1px #414652;cursor:crosshair}
+[hidden]{display:none!important}
+#error {max-width:280px;color:#ffb9a7;text-align:center}
+footer {font-size:13px;color:var(--sub);padding-top:13px;font-variant-numeric:tabular-nums}
+#result {color:var(--ink);font-weight:550}
+#result::before {display:inline-block;content:"";background:#759cff;width:7px;height:7px;border-radius:50%;margin-right:8px;vertical-align:1px}
+#result.bad::before {background:#ee7460}
+.inspect {font:12px ui-monospace,Menlo,monospace;text-align:right;white-space:pre}
+#hint {font:12px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+@media (max-width:960px) {
+  aside {width:210px}
+  article {padding:16px}
+  kbd,#checked {display:none}
+}
+@media (max-width:790px) {
+  header {height:56px;padding:0 14px 0 8px}
+  .brand img {width:33px;height:46px}
+  .brand strong {font-size:18px}
+  .brand span,aside,#heading,#position {display:none}
+  main {height:calc(100vh - 56px);height:calc(100dvh - 56px)}
+  article {padding:14px}
+  #mobile {display:block;flex:1;min-width:0}
+  #toolbar {margin:12px 0}
+  #modes button {padding:4px 9px}
+  footer.row {flex-direction:column;gap:7px;align-items:flex-start}
+  #checked {display:inline}
+  #hint {display:none}
+  .inspect {font-size:11px}
+}
+@media (max-width:500px) {
+  .summary span,#minus,#plus {display:none}
+  #toolbar {gap:4px;font-size:12px}
+  #modes button {padding:4px 7px}
+  #zoom {min-width:58px;padding:2px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><img alt="" src="{{JANUS}}"><strong>PlausibleOS</strong><span>Windows 3.1 VGA comparison</span></div>
+  <div class="summary"><span>640 × 480</span><b id="total"></b></div>
+</header>
+<main>
+  <aside>
+    <input id="filter" type="search" aria-label="Find a capture" placeholder="Find a capture" autocomplete="off">
+    <nav id="list" aria-label="Captures"></nav>
+  </aside>
+  <article>
+    <div class="row">
+      <div id="heading"><p class="eyebrow" id="category"></p><h1 id="title"></h1></div>
+      <select id="mobile" aria-label="Choose capture"></select>
+      <div class="group">
+        <span id="position"></span>
+        <button id="prev" title="Previous capture (Left arrow)" aria-label="Previous capture">←</button>
+        <button id="next" title="Next capture (Right arrow)" aria-label="Next capture">→</button>
+      </div>
+    </div>
+    <div class="row" id="toolbar">
+      <div class="group" role="group" aria-label="Image source" id="modes">
+        <button title="Original Windows 3.1" aria-pressed="true">Original <kbd>1</kbd></button>
+        <button title="PlausibleOS Rust render" aria-pressed="false">Rust <kbd>2</kbd></button>
+        <button title="White marks a differing pixel. Black marks a match." aria-pressed="false">Difference <kbd>3</kbd></button>
+      </div>
+      <div class="group">
+        <button id="minus" title="Zoom out (−)" aria-label="Zoom out">−</button>
+        <select id="zoom" aria-label="Zoom">
+          <option value="0">Fit</option><option value="1">1×</option><option value="2">2×</option>
+          <option value="4">4×</option><option value="8">8×</option>
+        </select>
+        <button id="plus" title="Zoom in (+)" aria-label="Zoom in">+</button>
+      </div>
+    </div>
+    <div id="viewport" tabindex="0" aria-label="Image viewer">
+      <div id="stage">
+        <canvas width="640" height="480" id="frame" hidden></canvas>
+        <p id="error" role="alert" hidden></p>
+        <noscript>Enable JavaScript to compare the embedded PNGs.</noscript>
+      </div>
+    </div>
+    <footer class="row">
+      <div><span id="result" role="status"></span> <span id="checked"></span></div>
+      <span id="hint">Point at the image to inspect pixels</span>
+      <span id="inspect" class="inspect" hidden></span>
+    </footer>
+  </article>
+</main>
+<script id="captures" type="application/json">{{FRAMES}}</script>
+<script>
+"use strict";
+const frames = JSON.parse(document.getElementById("captures").textContent);
+const byId = id => document.getElementById(id);
+const list = byId("list"), mobile = byId("mobile"), filter = byId("filter");
+const viewport = byId("viewport"), canvas = byId("frame"), zoom = byId("zoom");
+const ctx = canvas.getContext("2d", {willReadFrequently:true});
+const modes = [...byId("modes").children];
+const number = n => n.toLocaleString("en-US");
+const indexLabel = n => String(n + 1).padStart(2,"0");
+const W = canvas.width, H = canvas.height;
+let active = 0, mode = 0, images = null, generation = 0, visible = [];
+byId("total").textContent = number(frames.length) + " captures";
+for (const [i, item] of frames.entries()) {
+  if (!mobile.lastElementChild || mobile.lastElementChild.label !== item.group) {
+    const section = document.createElement("optgroup");
+    section.label = item.group;
+    mobile.append(section);
+  }
+  mobile.lastElementChild.append(new Option(indexLabel(i) + "  " + item.title, i));
+}
+
+function markCurrent(reveal) {
+  mobile.value = String(active);
+  for (const button of list.querySelectorAll("button")) {
+    const current = +button.value === active;
+    button.setAttribute("aria-current", String(current));
+    if (current && reveal && list.offsetWidth) button.scrollIntoView({block:"nearest"});
+  }
+  byId("position").textContent = indexLabel(active) + " / " + frames.length;
+  byId("prev").disabled = byId("next").disabled = visible.length < 2;
+}
+function populate() {
+  const search = filter.value.trim().toLowerCase();
+  list.replaceChildren();
+  visible = [];
+  let group;
+  for (const [i, item] of frames.entries()) {
+    if (![item.group,item.title,item.key].join(" ").toLowerCase().includes(search)) continue;
+    visible.push(i);
+    if (group !== item.group) {
+      group = item.group;
+      const header = document.createElement("h2");
+      header.textContent = group;
+      list.append(header);
+    }
+    const button = document.createElement("button"), label = document.createElement("span");
+    label.textContent = indexLabel(i);
+    button.value = i;
+    button.title = item.key;
+    button.append(label, item.title);
+    button.onclick = () => choose(i);
+    list.append(button);
+  }
+  if (!visible.length) {
+    const note = document.createElement("p");
+    note.textContent = "No matching captures";
+    list.append(note);
+  }
+  if (visible.length && !visible.includes(active)) choose(visible[0]);
+  else markCurrent(true);
+}
+function step(delta) {
+  if (!visible.length) return;
+  const i = visible.indexOf(active);
+  choose(visible[(i + delta + visible.length) % visible.length]);
+}
+filter.addEventListener("input", populate);
+mobile.onchange = () => {
+  const index = +mobile.value;
+  if (filter.value) { filter.value = ""; populate(); }
+  choose(index);
+};
+byId("prev").onclick = () => step(-1);
+byId("next").onclick = () => step(1);
+
+function load(src) {
+  return new Promise((resolve,reject) => {
+    const img = new Image();
+    img.onload = () => img.naturalWidth === W && img.naturalHeight === H ? resolve(img) : reject();
+    img.onerror = reject;
+    img.src = src;
+  });
+}
+function pixels(img) {
+  ctx.drawImage(img, 0, 0);
+  return ctx.getImageData(0, 0, W, H);
+}
+function compare(original, rust) {
+  const mask = ctx.createImageData(W,H), a = original.data, b = rust.data;
+  let changed = 0;
+  for (let p = 0; p < a.length; p += 4) {
+    const differs = a[p] !== b[p] || a[p+1] !== b[p+1] || a[p+2] !== b[p+2] || a[p+3] !== b[p+3];
+    if (differs) changed++;
+    mask.data[p] = mask.data[p+1] = mask.data[p+2] = differs ? 255 : 0;
+    mask.data[p+3] = 255;
+  }
+  return {mask,changed};
+}
+function view(n) {
+  mode = n;
+  modes.forEach((button,i) => button.setAttribute("aria-pressed",String(i === n)));
+  canvas.setAttribute("aria-label", frames[active].title + ", " + ["Windows 3.1","Rust","pixel difference"][n]);
+  if (images) ctx.putImageData(images[mode],0,0);
+  byId("hint").textContent = mode === 2 ? "Black matches. White differs." : "Point at the image to inspect pixels";
+}
+modes.forEach((button,i) => button.onclick = () => view(i));
+function hideInspector() {
+  byId("inspect").hidden = true;
+  byId("hint").hidden = false;
+}
+function inspect(event) {
+  if (!images) return;
+  const r = canvas.getBoundingClientRect();
+  const x = Math.floor((event.clientX - r.left) * W / r.width);
+  const y = Math.floor((event.clientY - r.top) * H / r.height);
+  if (x < 0 || x >= W || y < 0 || y >= H) return hideInspector();
+  const p = (y * W + x) * 4;
+  const hex = img => "#" + Array.from(img.data.subarray(p,p+3),
+      channel => channel.toString(16).padStart(2,"0")).join("").toUpperCase();
+  byId("inspect").textContent = x + ", " + y + "   Original " + hex(images[0]) + "   Rust " + hex(images[1]);
+  byId("inspect").hidden = false;
+  byId("hint").hidden = true;
+}
+canvas.onpointermove = inspect;
+canvas.onpointerleave = hideInspector;
+viewport.onscroll = hideInspector;
+
+function size(reset = false) {
+  const x = reset ? .5 : (viewport.scrollLeft + viewport.clientWidth/2) / viewport.scrollWidth;
+  const y = reset ? .5 : (viewport.scrollTop + viewport.clientHeight/2) / viewport.scrollHeight;
+  const fit = Math.min(1, (viewport.offsetWidth - 4) / W, (viewport.offsetHeight - 4) / H);
+  const scale = +zoom.value || fit;
+  canvas.style.width = W * scale + "px";
+  canvas.style.height = H * scale + "px";
+  viewport.scrollLeft = viewport.scrollWidth * x - viewport.clientWidth/2;
+  viewport.scrollTop = viewport.scrollHeight * y - viewport.clientHeight/2;
+  byId("minus").disabled = zoom.selectedIndex === 0;
+  byId("plus").disabled = zoom.selectedIndex === zoom.length - 1;
+  hideInspector();
+}
+function magnify(delta) {
+  const nativeFit = zoom.selectedIndex === 0 && viewport.offsetWidth >= W+4 && viewport.offsetHeight >= H+4;
+  const i = nativeFit && delta > 0 ? 2 : zoom.selectedIndex + delta;
+  zoom.selectedIndex = Math.max(0, Math.min(zoom.length-1,i));
+  size();
+}
+zoom.onchange = () => size();
+byId("minus").onclick = () => magnify(-1);
+byId("plus").onclick = () => magnify(1);
+new ResizeObserver(() => size()).observe(viewport);
+
+async function choose(i) {
+  const current = ++generation;
+  active = i;
+  const item = frames[i];
+  byId("category").textContent = item.group;
+  byId("title").textContent = item.title;
+  markCurrent(true);
+  images = null;
+  canvas.hidden = true;
+  hideInspector();
+  byId("error").hidden = true;
+  const result = byId("result");
+  result.textContent = "Comparing…";
+  result.classList.remove("bad");
+  byId("checked").textContent = "";
+  try {
+    const pair = await Promise.all([load(item.original), load(item.rust)]);
+    if (current !== generation) return;
+    const a = pixels(pair[0]), b = pixels(pair[1]);
+    const {mask,changed} = compare(a,b);
+    images = [a,b,mask];
+    view(mode);
+    canvas.hidden = false;
+    size(true);
+    result.classList.toggle("bad",changed !== 0);
+    result.textContent = number(changed) + (changed === 1 ? " differing pixel" : " differing pixels");
+    byId("checked").textContent = " of " + number(W*H);
+  } catch {
+    if (current !== generation) return;
+    byId("error").textContent = "This pair could not be decoded.";
+    byId("error").hidden = false;
+    result.classList.add("bad");
+    result.textContent = "Comparison unavailable";
+  }
+}
+document.addEventListener("keydown", event => {
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.target === filter) {
+    if (event.key === "Escape") { filter.value = ""; populate(); filter.blur(); }
+    if (event.key === "Enter") { filter.blur(); viewport.focus(); }
+    return;
+  }
+  if (event.target.tagName === "SELECT" && event.key.startsWith("Arrow")) return;
+  switch (event.key) {
+    case "ArrowLeft": step(-1); break;
+    case "ArrowRight": step(1); break;
+    case "1": case "2": case "3": view(+event.key - 1); break;
+    case "+": case "=": magnify(1); break;
+    case "-": magnify(-1); break;
+    case "0": zoom.selectedIndex = 0; size(); break;
+    case "/": if (filter.offsetWidth) { filter.focus(); filter.select(); } break;
+    default: return;
+  }
+  event.preventDefault();
+});
+populate();
+choose(0);
+</script>
+</body>
+</html>

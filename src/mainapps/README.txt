@@ -1,0 +1,39 @@
+# Getting started with PlausibleOS
+
+Double-click a program in Main or Accessories. To launch an accessory by name, choose File > Run in Program Manager. Try NOTEPAD, PBRUSH, CALC or WRITE.
+
+## The window controls
+
+The small box at the left end of a title bar opens the system menu. Double-click that box to close the window. The down arrow minimizes an application to an icon on the desktop. Double-click the icon to restore it.
+
+Drag a title bar to move the window. Double-click the bar to maximize or restore a resizable window. Drag a border to change its size.
+
+## Keyboard shortcuts
+
+Press the left Option key with an underlined menu letter to open that menu. Use the arrow keys and Return to select a command. Escape closes the menu.
+
+Press Control+F6 to cycle through program groups. Command+W closes the active window. Command+Q quits PlausibleOS.
+
+## The Mac View menu
+
+Choose VGA Desktop for the original 640 by 480 desktop. Choose Resizable Desktop for more room. Command+1 and Command+2 switch between these modes. Command+0 resets the zoom.
+
+## Working with your files
+
+Open and Save As use the Windows file dialog. Choose Mac to switch to the native file picker. The files you save are real Mac files. To keep an original untouched, choose Save As and give the copy a new name.
+
+Try opening a text file in Notepad. Paintbrush reads BMP, PNG and JPEG pictures and saves BMP and PNG files. Write can open and save Write documents.
+
+## Tools in Main
+
+Windows Setup shows the original driver names. Choose Options > Show Native Devices to see the current desktop size, keyboard layout and mouse settings. Press F5 to refresh the layout.
+
+Print Manager shows your Mac printer queues. Press F5 to refresh. Use Print Center on the Mac to pause, resume or cancel a job.
+
+MS-DOS Prompt supports a small set of read-only commands. Type HELP for the list. Try DIR *.TXT or CD .. and use Page Up to review a long listing.
+
+PIF Editor opens and saves DOS program settings. Choose Mode to edit standard or 386 enhanced options. Choose Advanced to set keyboard shortcuts and priorities. Saving a PIF does not launch the program.
+
+## About this port
+
+PlausibleOS runs on Apple Silicon. The programs in its groups are Rust ports. Some commands and hardware features are unavailable. Original DOS and Windows executables require a separate x86 runtime.
