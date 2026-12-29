@@ -1,70 +1,110 @@
-# PlausibleOS Live
+# PlausibleOS Live: Privacy Edition
 
-The live image starts a Debian Linux kernel and the PlausibleOS desktop
-directly from an initial RAM filesystem. It is **not** a Windows kernel
-or emulator. The programs run as Rust ports inside the same desktop core
-as the Mac app. The live user is unprivileged. The init script does not mount
-disks or configure networking, and the image includes no installer. Files
-and settings in the live session are lost at shutdown.
+The live image starts a Debian Linux kernel and the PlausibleOS desktop from
+RAM. It is not a Windows kernel or emulator. The desktop and the original
+programs run as Rust ports. There is no installer. The init script does not
+mount internal drives, and files and settings are discarded at shutdown.
 
 ## Build
 
-Use an x86-64 Debian 13 host, with current APT package lists, and a recent
-Rust toolchain with its static Linux target:
+Use an x86-64 Debian 13 host with current authenticated APT indexes,
+unprivileged user namespaces for `mmdebstrap`, and a recent Rust toolchain:
 
 ```sh
 sudo apt update
 sudo apt install build-essential grub-common grub-pc-bin grub-efi-amd64-bin \
-  cpio gzip xz-utils zstd kmod mtools xorriso python3 binutils
+  cpio gzip xz-utils zstd kmod mtools xorriso python3 binutils \
+  mmdebstrap uidmap gnupg gpgv curl
 rustup target add x86_64-unknown-linux-musl
-./build.sh
 ```
 
-The build itself needs no root privileges. It downloads the amd64 kernel and
-BusyBox from the host's authenticated APT repositories and compiles the app
-from the locked Rust dependencies. It does not execute Debian package
-installation scripts or require host chroot, loop, or mount access.
-To reuse already downloaded, trusted packages, set `LIVE_KERNEL_DEB` and
-`LIVE_BUSYBOX_DEB` to their absolute paths. Set `GRUB_LIBDIR` and
-`GRUB_FONT` only if GRUB lives in nonstandard directories. Use
-`./build.sh path/to/name.iso` to name a different output.
-
-Default output: `dist/PlausibleOS-live-amd64.iso` and its `.sha256` file.
-The ISO has a BIOS CD boot entry and an x86-64 UEFI boot image.
-Check the hash before using the image:
+Download the **current Linux x86-64 Tor Browser** and matching **Signature**
+from the [Tor Project](https://www.torproject.org/download/). Put the
+`.tar.xz.asc` next to the archive, then run:
 
 ```sh
-(cd dist && sha256sum -c PlausibleOS-live-amd64.iso.sha256)
+LIVE_TOR_BROWSER_ARCHIVE=/path/to/tor-browser-linux-x86_64-VERSION.tar.xz ./build.sh
 ```
 
-## Boot
+The build authenticates the bundle before unpacking it. It checks the
+[official signer fingerprint](https://support.torproject.org/tor-browser/getting-started/verifying-tor-browser/)
+and invokes GnuPG for verification. You can provide a local signing key or
+a signature at a different path with `LIVE_TOR_BROWSER_KEY` and
+`LIVE_TOR_BROWSER_SIGNATURE`. Use only a currently supported Tor Browser
+version. You cannot substitute a generic Firefox package for it.
 
-Try a VM first. This example does not attach a disk or a network:
+The build does not install on the host or write to block devices. It uses
+authenticated Debian packages and the locked Rust dependencies. Set
+`LIVE_KERNEL_DEB` and `LIVE_BUSYBOX_DEB` to paths to trusted amd64
+packages to reuse them. `GRUB_LIBDIR` and `GRUB_FONT` override standard
+GRUB paths. The output is `dist/PlausibleOS-live-amd64.iso` and its checksum,
+or an alternate path passed to `./build.sh`.
 
-```sh
-qemu-system-x86_64 -m 768 -vga std -nic none -boot d \
-  -cdrom dist/PlausibleOS-live-amd64.iso
-```
+The original offline framebuffer session remains available with
+`LIVE_PRIVACY=0 ./build.sh`; this does not include network tooling or the
+external browsers. The Apple Silicon app still builds with
+`./scripts/build-app.sh`. It does not install this Linux firewall or these
+browsers on the Mac.
 
-Use x86-64 BIOS or x86-64 UEFI firmware with Secure Boot off. This image
-is not signed for Secure Boot. Use a compatible VM or a PC with a supported
-Linux framebuffer, keyboard and mouse. If the default entry does not
-display, try **firmware graphics**. It is not a native boot image for
-Apple Silicon, and the i386/16-bit Windows binaries do not run on it.
+## Boot and browse
 
-The Linux host uses a packed-RGB framebuffer, a US keyboard layout,
-and a relative mouse. For QEMU, use the default PS/2 mouse rather than a
-USB tablet. Native Linux audio, printers, file pickers, system clipboard
-and model providers are not configured in the live image. The app's
-built-in dialogs and internal clipboard still work. Exit Program Manager
-to power off the session. The Mac app still uses `./scripts/build-app.sh`.
+Use x86-64 BIOS or UEFI with Secure Boot off. A VM with a wired virtual NIC,
+standard VGA, a PS/2 mouse, and at least 4 GiB RAM is a practical starting
+point. Native Apple Silicon boot, Wi-Fi provisioning, and physical PC
+compatibility are not verified. If default graphics fail, try the firmware
+graphics menu entry. There is no disk persistence.
 
-For a repeatable headless boot check, install QEMU and use:
+Program Manager includes retro-style manager and browser shortcuts. The managers show status and can start, stop, or restart their own router without changing the firewall:
 
-```sh
-python3 scripts/live/smoke.py dist/PlausibleOS-live-amd64.iso
-```
+- **Tor Manager** shows the system Tor state. **Tor Browser** starts the
+  verified Tor Project browser on a separate graphical console, with its
+  own process account and RAM profile. Its only network socket route is
+  loopback SOCKS on `127.0.0.1:9050`. Use it for onion services and for
+  clearnet sites through Tor exits.
+- **I2P Manager** shows the local i2pd state. **I2P Browser** is a separate
+  Firefox ESR session locked to the loopback HTTP proxy at
+  `127.0.0.1:4444`. I2P outproxies are disabled. Use I2P for I2P sites,
+  not as a second route to the clearnet. A listening proxy does not prove
+  that I2P tunnels have formed.
 
-The test waits for a successfully written desktop frame, then checks mouse
-movement and the Help key. With OVMF installed, pass
-`--firmware /path/to/OVMF.fd` to check UEFI.
+Close the browser window to return to the desktop. Only one browser
+console runs at a time. Tor Browser uses an external Tor daemon; its
+built-in connection or identity controls can be unavailable without a
+control port. There is no browser-to-router control port, shared profile,
+stock Firefox fallback for Tor, or native Janus route to the Internet.
+
+## What the firewall covers
+
+The early supervisor applies and checks an nftables default-deny table
+**before** configuring the first eligible wired link. If validation fails
+there is no supported direct-network fallback. The desktop account
+cannot use either browser proxy. Each browser UID may connect only to its
+assigned loopback port. No browser may query LAN DNS, connect directly
+to another host, forward packets, or use IPv6 networking.
+
+Tor itself must contact relays. i2pd itself must contact I2P peers and may
+resolve its reseed hosts through the DHCP-provided DNS resolver. Wired
+DHCP and link-layer traffic are required to get online. These are
+infrastructure exceptions, not app traffic or a promise of anonymity. A
+locally administered MAC address is chosen per boot. Networks that require a
+registered MAC will not connect; correct system time is needed for bootstrap.
+Do not confuse “Tor and I2P only” with running a Tor exit relay; this
+image does not run one.
+
+The structure follows [PrestiumOS](https://github.com/MycroftCanner2/PrestiumOS/tree/55552de3dae84bf4daf141a365dcb36a3aeae8a7):
+early filtering (see the [PrestiumOS license](PRESTIUM-LICENSE.txt)), a system Tor daemon rather than a separate bundled Tor
+process, and distinct browser profiles. PlausibleOS supplies a separate
+initramfs supervisor and firewall suited to its RAM-only environment.
+
+## Verification
+
+`python3 -B scripts/live/privacy/test-build.py` checks build prerequisites,
+the firewall marker gate, and the bundle extractor without creating an ISO.
+Run `python3 -B tests/test_live_privacy_network.py` and
+`python3 -B scripts/live/privacy/browser/test_broker.py` for offline
+firewall/control and browser broker fixtures.
+`python3 scripts/live/smoke.py dist/PlausibleOS-live-amd64.iso` checks
+desktop presentation, mouse movement and Help in a VM with networking
+disconnected. To test network reachability and leak resistance, exercise
+both browsers inside the newly built image on an isolated test network
+before relying on it. An offline VM smoke test is not a network leak test.

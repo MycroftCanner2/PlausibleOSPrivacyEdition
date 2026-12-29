@@ -62,6 +62,10 @@ const PROGRAMS: &[Program] = &[
     app(Kind::Help, "Windows Help", "WINHELP.EXE"),
     app(Kind::Pi, "Pi", "PI.EXE"),
     app(Kind::Browser, "Janus Navigator", "JANUS.EXE"),
+    app(Kind::TorManager, "Tor Manager", "TORMGR.EXE"),
+    app(Kind::I2pManager, "I2P Manager", "I2PMGR.EXE"),
+    app(Kind::TorBrowser, "Tor Browser", "TORWEB.EXE"),
+    app(Kind::I2pBrowser, "I2P Browser", "I2PWEB.EXE"),
 ];
 
 fn program(kind: Kind) -> &'static Program {

@@ -1,0 +1,228 @@
+#!/bin/sh
+# Live-only wired network supervisor. Do not run on a regular host.
+set -eu
+export LC_ALL=C
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
+bb=/bin/busybox
+conf=/etc/plausible-privacy
+state=/run/plausible-privacy
+private="$state/private"
+iface=
+dhcp=
+tor_pid=
+i2p_pid=
+control_pid=
+want_tor=1
+want_i2p=1
+
+[ "$("$bb" id -u)" = 0 ] || exit 1
+case " $("$bb" cat /proc/cmdline) " in *" plausible.privacy=1 "*) ;; *) exit 1 ;; esac
+
+umask 022
+mkdir -p "$state" "$private"
+chown 0:0 "$state" "$private"
+chmod 0755 "$state"
+chmod 0700 "$private"
+
+status() {
+    file="$state/$1"
+    [ -r "$file" ] && [ "$(cat "$file")" = "$2" ] && return 0
+    printf '%s\n' "$2" > "$private/$1.tmp"
+    chmod 0644 "$private/$1.tmp"
+    mv -fT "$private/$1.tmp" "$file"
+}
+
+stop_router() {
+    case "$1" in
+        tor) proc="$tor_pid"; tor_pid= ;;
+        i2p) proc="$i2p_pid"; i2p_pid= ;;
+        *) exit 1 ;;
+    esac
+    if [ -n "$proc" ]; then
+        kill "$proc" 2>/dev/null || :
+        wait "$proc" 2>/dev/null || :
+    fi
+}
+
+stop_routers() {
+    stop_router tor
+    stop_router i2p
+}
+
+cleanup() {
+    trap - EXIT INT TERM
+    # Take the link down before tearing down either router or DHCP.
+    [ -z "$iface" ] || ip link set dev "$iface" down 2>/dev/null || :
+    if [ -n "$dhcp" ]; then
+        kill "$dhcp" 2>/dev/null || :
+        wait "$dhcp" 2>/dev/null || :
+    fi
+    stop_routers
+    if [ -n "$control_pid" ]; then
+        kill "$control_pid" 2>/dev/null || :
+        wait "$control_pid" 2>/dev/null || :
+    fi
+    rm -f "$state/router-control.sock" "$state/firewall-ready" "$private/leased"
+    status tor "$1"
+    status i2p "$1"
+    # Deliberately retain the loaded default-deny table.
+}
+trap 'cleanup failed' EXIT
+trap 'cleanup stopped; exit 0' INT TERM
+rm -f "$state/firewall-ready"
+status tor starting
+status i2p starting
+
+for binary in nft ip setpriv tor i2pd python3; do
+    command -v "$binary" >/dev/null || exit 1
+done
+[ -s "$conf/firewall.nft" ] && [ -s "$conf/torrc" ] && [ -s "$conf/i2pd.conf" ] &&
+    [ -f "$conf/tunnels.conf" ] && [ -f "$conf/router-control.py" ] && [ -x "$conf/dhcp-hook" ] || exit 1
+
+# A dedicated initramfs starts without configured links. Defensively down any
+# discovered interface before firewall validation (never up on error).
+for node in /sys/class/net/*; do
+    [ -e "$node" ] || continue
+    name=${node##*/}
+    [ "$name" != lo ] || continue
+    ip link set dev "$name" down || exit 1
+    ip -4 addr flush dev "$name" scope global || exit 1
+done
+"$bb" sysctl -w net.ipv4.ip_forward=0 >/dev/null
+[ ! -e /proc/sys/net/ipv6/conf/all/disable_ipv6 ] ||
+    "$bb" sysctl -w net.ipv6.conf.all.disable_ipv6=1 net.ipv6.conf.default.disable_ipv6=1 >/dev/null
+nft -c -f "$conf/firewall.nft"
+nft -f "$conf/firewall.nft"
+for chain in input output forward; do
+    nft list chain inet plausible_privacy "$chain" | grep -q 'policy drop;' || exit 1
+done
+status firewall-ready ready
+ip link set dev lo up
+
+mkdir -p "$conf/empty" /run/plausible-tor /run/plausible-i2p
+chown 1101:1101 /run/plausible-tor
+chown 1102:1102 /run/plausible-i2p
+chmod 0700 /run/plausible-tor /run/plausible-i2p
+[ -d /usr/share/i2pd/certificates/reseed ] || exit 1
+
+python3 -I -B "$conf/router-control.py" > "$private/control.log" 2>&1 &
+control_pid=$!
+
+# Only wired devices are eligible. No Wi-Fi setup, raw sockets for routers,
+# IPv6 autoconfiguration, hostname or persistent DHCP client identifier.
+while [ -z "$iface" ]; do
+    for node in /sys/class/net/*; do
+        name=${node##*/}
+        case "$name" in lo|""|*[!A-Za-z0-9_.-]*) continue ;; esac
+        [ "${#name}" -le 15 ] && [ -e "$node/device" ] && [ -r "$node/type" ] &&
+            [ "$(cat "$node/type")" = 1 ] &&
+            [ ! -e "$node/wireless" ] && [ ! -e "$node/phy80211" ] || continue
+        iface=$name
+        break
+    done
+    [ -n "$iface" ] || sleep 2
+done
+
+# Change the MAC before link up (locally administered, unicast, per boot).
+tail=$("$bb" od -An -N5 -tx1 /dev/urandom | tr -d ' \n')
+case "$tail" in *[!0-9a-f]*) exit 1 ;; esac
+[ "${#tail}" -eq 10 ] || exit 1
+mac=$(printf '%s\n' "$tail" | sed 's/^\(..\)\(..\)\(..\)\(..\)\(..\)$/02:\1:\2:\3:\4:\5/')
+ip link set dev "$iface" address "$mac"
+
+printf '%s\n' "$iface" > "$private/interface"
+printf 'add element inet plausible_privacy uplinks { "%s" }\n' "$iface" | nft -f -
+ip link set dev "$iface" up
+# Retain link-layer DHCP needed for boot; send no hostname/saved client ID.
+"$bb" udhcpc -C -V '' -o -O subnet -O router -O dns -f -t 3 -T 3 -A 5 \
+    -i "$iface" -s "$conf/dhcp-hook" > "$private/dhcp.log" 2>&1 &
+dhcp=$!
+
+launch_router() {
+    # Root keeps the log descriptors; no untrusted file paths are evaluated.
+    case "$1" in
+    tor)
+    (umask 077
+        export HOME=/run/plausible-tor
+        exec setpriv --reuid=1101 --regid=1101 --clear-groups --no-new-privs --bounding-set=-all --inh-caps=-all --ambient-caps=-all \
+            tor -f "$conf/torrc"
+    ) > "$private/tor.log" 2>&1 &
+    tor_pid=$!
+    ;;
+    i2p)
+    (umask 077
+        export HOME=/run/plausible-i2p
+        exec setpriv --reuid=1102 --regid=1102 --clear-groups --no-new-privs --bounding-set=-all --inh-caps=-all --ambient-caps=-all \
+            i2pd --conf="$conf/i2pd.conf" --datadir=/run/plausible-i2p
+    ) > "$private/i2p.log" 2>&1 &
+    i2p_pid=$!
+    ;;
+    *) exit 1 ;;
+    esac
+}
+
+apply_control() {
+    service="$1"
+    # The broker only writes a root-private file after checking peer UID, the
+    # complete request and the exact service/action allowlist.
+    if ! mv -fT "$private/$service.control" "$private/$service.read" 2>/dev/null; then
+        return 0
+    fi
+    read -r action < "$private/$service.read"
+    rm -f "$private/$service.read"
+    case "$service:$action" in
+        tor:start|tor:restart) want_tor=1 ;;
+        i2p:start|i2p:restart) want_i2p=1 ;;
+        tor:stop) want_tor=0 ;;
+        i2p:stop) want_i2p=0 ;;
+        *) return 0 ;;
+    esac
+    case "$action" in stop|restart) stop_router "$service" ;; esac
+}
+
+proxy_listens() {
+    # /proc/net/tcp is read as root; only check exactly the configured
+    # loopback sockets and their expected UID, never probe the Internet.
+    awk -v port="$1" -v uid="$2" '
+        $2 == "0100007F:" port && $4 == "0A" && $8 == uid { found=1 }
+        END { exit !found }' /proc/net/tcp
+}
+
+while kill -0 "$dhcp" 2>/dev/null; do
+    apply_control tor
+    apply_control i2p
+    if [ -f "$private/leased" ]; then
+        if [ "$want_tor" -eq 0 ]; then
+            status tor stopped
+        else
+            [ -n "$tor_pid" ] || launch_router tor
+            if ! kill -0 "$tor_pid" 2>/dev/null; then
+                status tor failed
+            elif proxy_listens 235A 1101; then # 9050
+                if grep -q 'Bootstrapped 100%' "$private/tor.log"; then status tor ready
+                else status tor running; fi
+            else
+                status tor starting
+            fi
+        fi
+        if [ "$want_i2p" -eq 0 ]; then
+            status i2p stopped
+        else
+            [ -n "$i2p_pid" ] || launch_router i2p
+            if ! kill -0 "$i2p_pid" 2>/dev/null; then
+                status i2p failed
+            elif proxy_listens 115C 1102; then # 4444
+                status i2p running
+            else
+                status i2p starting
+            fi
+        fi
+    else
+        stop_routers
+        if [ "$want_tor" -eq 1 ]; then status tor starting; else status tor stopped; fi
+        if [ "$want_i2p" -eq 1 ]; then status i2p starting; else status i2p stopped; fi
+    fi
+    sleep 1
+done
+exit 1

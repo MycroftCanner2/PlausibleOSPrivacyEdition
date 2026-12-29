@@ -61,8 +61,17 @@ pub struct Desktop {
 }
 impl Desktop {
     pub fn new(w: i32, h: i32) -> Self {
-        Self::start(w, h, None)
+        Self::start(w, h, None, false)
     }
+    /// Keep the Linux live session out of the macOS profile and VGA fixtures.
+    pub fn live(w: i32, h: i32) -> Self {
+        Self::start(w, h, None, true)
+    }
+
+    pub(crate) fn privacy_error(&mut self, error: String) {
+        self.message("Privacy".into(), error)
+    }
+
     /// The reference VGA installation has no printer driver. A live Mac
     /// session attaches the PDF printer even when no physical queue exists.
     pub fn attach_printer(&mut self) {
@@ -81,7 +90,7 @@ impl Desktop {
         } else {
             crate::control::use_brand();
         }
-        Self::start(w, h, profile)
+        Self::start(w, h, profile, false)
     }
     /// The host calls this only on ordinary launches, after file-open
     /// arguments have been checked. Headless desktops have no profile.
@@ -93,12 +102,16 @@ impl Desktop {
             self.launch(Kind::Browser);
         }
     }
-    fn start(w: i32, h: i32, profile: Option<PathBuf>) -> Self {
+    fn start(w: i32, h: i32, profile: Option<PathBuf>, live: bool) -> Self {
         let (w, h) = (w.max(640), h.max(480));
         let mut windows = HandleTable::default();
         let manager = windows.insert(Window::new(
             Kind::Manager,
-            create_app(Kind::Manager, profile.clone()),
+            if live {
+                Box::new(crate::manager::Manager::live())
+            } else {
+                create_app(Kind::Manager, profile.clone())
+            },
             w,
             h,
         ));
@@ -454,6 +467,12 @@ impl Desktop {
         match action {
             Action::None => {}
             Action::Launch(k) | Action::LaunchMinimized(k) => {
+                if let Some(network) = crate::privacy::browser_kind(k) {
+                    if !tick && self.active() == Some(id) {
+                        self.host.push(HostAction::PrivacyBrowser(network));
+                    }
+                    return;
+                }
                 let minimize = matches!(action, Action::LaunchMinimized(_));
                 if !minimize && self.win(id).app.minimize_on_use() {
                     self.minimize(id)
@@ -499,6 +518,22 @@ impl Desktop {
             Action::Open => self.before(id, Continuation::Open),
             Action::Save | Action::SaveAs => {
                 self.save(id, matches!(action, Action::SaveAs), Continuation::Nothing)
+            }
+            Action::PrivacyBrowser(network) => {
+                if !tick
+                    && self.active() == Some(id)
+                    && crate::privacy::manager_kind(self.win(id).kind) == Some(network)
+                {
+                    self.host.push(HostAction::PrivacyBrowser(network));
+                }
+            }
+            Action::PrivacyRouter(network, command) => {
+                if !tick
+                    && self.active() == Some(id)
+                    && crate::privacy::manager_kind(self.win(id).kind) == Some(network)
+                {
+                    self.host.push(HostAction::PrivacyRouter(network, command));
+                }
             }
             Action::Browse(address) => {
                 if !tick

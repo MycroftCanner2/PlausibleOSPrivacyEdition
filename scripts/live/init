@@ -1,6 +1,6 @@
 #!/bin/busybox sh
 # PID 1 of the RAM-only live system. Never mount local block devices.
-export PATH=/bin:/sbin
+export PATH=/usr/bin:/usr/sbin:/bin:/sbin
 bb=/bin/busybox
 $bb mkdir -p /proc /sys /dev /tmp /home/live
 $bb mount -t proc -o nosuid,nodev,noexec proc /proc || exit 1
@@ -28,6 +28,26 @@ while [ ! -c /dev/fb0 ] && [ "$n" -lt 5 ]; do
 done
 [ -c /dev/fb0 ] || fail 'No framebuffer. Try firmware framebuffer mode or a supported VM.'
 [ -c /dev/tty1 ] || fail 'No Linux virtual console.'
+
+network=
+broker=
+if [ -x /etc/plausible-privacy/net-init ]; then
+    # Only net-init can bring up an interface, and only after installing nft.
+    /etc/plausible-privacy/net-init &
+    network=$!
+    n=0
+    while [ ! -f /run/plausible-privacy/firewall-ready ] && [ "$n" -lt 8 ]; do
+        kill -0 "$network" 2>/dev/null || break
+        $bb sleep 1
+        n=$((n+1))
+    done
+    if [ -f /run/plausible-privacy/firewall-ready ]; then
+        /usr/bin/python3 -I -B /etc/plausible-privacy/browser/broker.py &
+        broker=$!
+    else
+        printf 'PlausibleOS: the privacy firewall did not start; browser launcher remains unavailable.\n' >&2
+    fi
+fi
 # Don't give the desktop access to storage devices or to the root account.
 for node in /dev/fb0 /dev/tty1 /dev/input/event*; do
     [ -c "$node" ] || continue
@@ -45,9 +65,15 @@ cd /home/live || fail 'Could not open the RAM home directory.'
 # stdout/stderr stay on the boot console (serial in a VM). stdin is the VT.
 $bb setsid $bb su -p -s /bin/sh live -c 'exec /bin/busybox setpriv --nnp /bin/plausibleos --live' < /dev/tty1 &
 desktop=$!
-trap 'kill "$desktop" 2>/dev/null || :' TERM INT
+stop_children() {
+    [ -z "$broker" ] || kill "$broker" 2>/dev/null || :
+    [ -z "$network" ] || kill "$network" 2>/dev/null || :
+    kill "$desktop" 2>/dev/null || :
+}
+trap stop_children TERM INT
 wait "$desktop"
 result=$?
+stop_children
 if [ "$result" -ne 0 ]; then
     fail 'Desktop stopped. See the boot console for details.'
 fi

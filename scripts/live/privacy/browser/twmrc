@@ -1,0 +1,31 @@
+NoGrabServer
+RestartPreviousState
+BorderWidth 3
+ButtonIndent 2
+FramePadding 2
+TitlePadding 4
+OpaqueMove
+RandomPlacement
+TitleFont "-misc-fixed-bold-r-normal--14-130-75-75-c-70-iso8859-1"
+MenuFont "fixed"
+IconFont "fixed"
+Color {
+    BorderColor "#183880"
+    BorderTileForeground "#a8a8a8"
+    BorderTileBackground "#e0e0e0"
+    TitleForeground "white"
+    TitleBackground "#183880"
+    MenuForeground "black"
+    MenuBackground "#c0c0c0"
+    MenuTitleForeground "white"
+    MenuTitleBackground "#183880"
+}
+LeftTitleButton ":menu" = f.menu "Window"
+RightTitleButton ":xlogo" = f.delete
+Button1 = : title : f.move
+Button1 = : frame : f.resize
+Button3 = : root : f.menu "Window"
+menu "Window" {
+    "Browser session" f.title
+    "Close window" f.delete
+}

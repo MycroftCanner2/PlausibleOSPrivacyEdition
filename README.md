@@ -38,9 +38,12 @@ On first launch, Janus Navigator opens [win.pdl.wtf](https://win.pdl.wtf/) insid
 ## Boot PlausibleOS Live
 
 On x86-64 Debian Linux, run `./build.sh` to make a bootable BIOS/UEFI ISO.
-It boots the PlausibleOS desktop from RAM without an installer. The desktop
-and programs use the same Rust core as the Mac app. See [Live build and boot
-instructions](docs/LIVE.md) for dependencies, VM setup, and hardware limits.
+It boots the PlausibleOS desktop from RAM without an installer. Find **Tor
+Manager**, **I2P Manager**, **Tor Browser**, and **I2P Browser** in Program
+Manager. The wired Privacy Edition allows browser traffic only through its
+assigned router. The desktop and programs use the same Rust core as the Mac
+app. See [Live build and boot instructions](docs/LIVE.md) for the required
+signed Tor Browser bundle, setup, and limitations.
 
 ## Try it on macOS
 

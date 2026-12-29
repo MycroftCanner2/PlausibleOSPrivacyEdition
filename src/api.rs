@@ -64,6 +64,8 @@ pub enum Input {
 }
 #[derive(Debug, Clone)]
 pub enum HostAction {
+    PrivacyBrowser(PrivacyKind),
+    PrivacyRouter(PrivacyKind, PrivacyCommand),
     Print(crate::printing::PrintDocument),
     PrintSetup,
     Quit,
@@ -77,6 +79,19 @@ pub enum HostAction {
     Open(Vec<&'static str>),
     Save(String, Vec<&'static str>), // filename, extensions without dot
     Redraw,                          // desktop changed, if app uses this for ticks
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PrivacyKind {
+    Tor,
+    I2p,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PrivacyCommand {
+    Start,
+    Stop,
+    Restart,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -106,9 +121,15 @@ pub enum Kind {
     Help,
     Pi,
     Browser,
+    TorManager,
+    I2pManager,
+    TorBrowser,
+    I2pBrowser,
 }
 #[derive(Debug, Clone)]
 pub enum Action {
+    PrivacyBrowser(PrivacyKind),
+    PrivacyRouter(PrivacyKind, PrivacyCommand),
     None,
     Close,
     Import(&'static str),

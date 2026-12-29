@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+"""Install only an official, authenticated Linux x86-64 Tor Browser bundle."""
+import argparse
+import os
+from pathlib import Path, PurePosixPath
+import shutil
+import subprocess
+import tarfile
+import tempfile
+
+SIGNER = "EF6E286DDA85EA2A4BA7DE684E2C6E8793298290"
+KEY_URL = "https://keys.openpgp.org/vks/v1/by-fingerprint/" + SIGNER
+
+
+def unpack(archive: Path, destination: Path) -> None:
+    """Reject unexpected archive roots/paths before copying an authenticated bundle."""
+    destination.mkdir(mode=0o755, parents=True, exist_ok=False)
+    with tarfile.open(archive, "r:xz") as package:
+        contents = package.getmembers()
+        if not contents or len(contents) > 50000:
+            raise ValueError("Unexpected Tor Browser archive size")
+        for member in contents:
+            name = PurePosixPath(member.name)
+            if (not name.parts or name.parts[0] != "tor-browser" or ".." in name.parts
+                or any(ord(c) < 32 for c in member.name) or chr(92) in member.name):
+                raise ValueError(f"Unexpected Tor Browser archive path: {member.name!r}")
+        # Python's data filter rejects special files and links escaping the target.
+        package.extractall(destination, members=contents, filter="data")
+    browser = destination / "tor-browser" / "Browser"
+    if not os.access(browser / "start-tor-browser", os.X_OK):
+        raise ValueError("Missing Tor Browser entry point")
+    # Confirm the recorded architecture of the signed executable, not its name.
+    executable = browser / "firefox.real"
+    if not executable.is_file():
+        executable = browser / "firefox"
+    if not executable.is_file() or not os.access(executable, os.X_OK):
+        raise ValueError("Missing Tor Browser executable")
+    with executable.open("rb") as binary:
+        header = binary.read(20)
+    if header[:6] != b"\x7fELF\x02\x01" or header[18:20] != b"\x3e\x00":
+        raise ValueError("Tor Browser must be the Linux x86-64 bundle")
+
+
+def install(archive: Path, signature: Path, root: Path, key: Path | None) -> None:
+    archive = archive.resolve(strict=True)
+    signature = signature.resolve(strict=True)
+    opt = root / "opt"
+    opt.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="plausible-tbb.") as scratch:
+        work = Path(scratch)
+        home = work / "gnupg"
+        home.mkdir(mode=0o700)
+        ring = work / "tor-browser.gpg"
+        if key is None:
+            key = work / "torbrowser.asc"
+            subprocess.run(["curl", "--fail", "--silent", "--show-error", "--proto", "=https",
+                            "--max-time", "30", "--output", os.fspath(key), KEY_URL], check=True)
+        gnupg = ["gpg", "--no-options", "--homedir", os.fspath(home), "--batch", "--no-auto-key-retrieve"]
+        subprocess.run([*gnupg, "--import", os.fspath(key.resolve(strict=True))], check=True)
+        with ring.open("wb") as selected:
+            subprocess.run([*gnupg, "--export", SIGNER], stdout=selected, check=True)
+        if ring.stat().st_size == 0:
+            raise ValueError("The Tor Browser signing key fingerprint did not match")
+        # Supply only the pinned primary key and its verified signing subkeys.
+        subprocess.run(["gpgv", "--homedir", os.fspath(home), "--keyring", os.fspath(ring), os.fspath(signature), os.fspath(archive)], check=True)
+        temp = Path(tempfile.mkdtemp(prefix=".plausible-tbb.", dir=opt))
+        try:
+            unpack(archive, temp / "payload")
+            bundle = temp / "payload" / "tor-browser"
+            # Upstream wrapper switches to package mode for a read-only install.
+            (bundle / "Browser" / "is-packaged-app").touch(exist_ok=True)
+            bundle.rename(opt / "tor-browser")
+        finally:
+            shutil.rmtree(temp)
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("archive", type=Path)
+    p.add_argument("signature", type=Path)
+    p.add_argument("root", type=Path)
+    p.add_argument("--key", type=Path)
+    a = p.parse_args()
+    install(a.archive, a.signature, a.root, a.key)
+
+
+if __name__ == "__main__":
+    main()

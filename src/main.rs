@@ -17,7 +17,7 @@ const USAGE: &str = "PlausibleOS
   PlausibleOS --metal-test
   PlausibleOS --host-test
 
-Views: browser, pi, providers, desktop, wallpaper, max, accessories, about, janus, help, notepad, write, paint, calc, scientific.
+Views: privacy, tor, i2p, browser, pi, providers, desktop, wallpaper, max, accessories, about, janus, help, notepad, write, paint, calc, scientific.
 Prefix a view with dark- to preview PlausibleOS Dark.
 Snapshots draw the live desktop without opening a window or reading saved settings.
 PDF export accepts text, Write and Paintbrush files. Existing files are never replaced.";
@@ -29,7 +29,11 @@ fn snapshot(view: &str, path: &Path) -> Result<(), String> {
     } else {
         view
     };
-    let mut desktop = Desktop::new(640, 480);
+    let mut desktop = if view == "privacy" {
+        Desktop::live(640, 480)
+    } else {
+        Desktop::new(640, 480)
+    };
     let (key, mods) = (
         Key::Char('w'),
         Mods {
@@ -41,7 +45,9 @@ fn snapshot(view: &str, path: &Path) -> Result<(), String> {
         "about" => {
             desktop.event(Input::About);
         }
-        "desktop" => {}
+        "desktop" | "privacy" => {}
+        "tor" => desktop.launch(Kind::TorManager),
+        "i2p" => desktop.launch(Kind::I2pManager),
         "browser" => desktop.launch(Kind::Browser),
         "pi" | "providers" => {
             desktop.launch(Kind::Pi);

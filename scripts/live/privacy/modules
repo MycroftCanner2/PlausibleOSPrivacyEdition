@@ -1,0 +1,15 @@
+
+# nftables and supported wired NICs. No Wi-Fi setup or kernel boot-time IP.
+nf_tables
+nf_conntrack
+nft_ct
+nft_counter
+usbnet
+cdc_ether
+r8152
+virtio_net
+e1000
+e1000e
+igb
+r8169
+tg3

@@ -1,0 +1,93 @@
+#!/bin/sh
+# Minimal, non-persistent DHCPv4 hook. Never sources lease-supplied data.
+set -eu
+set -f
+export LC_ALL=C
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+state=/run/plausible-privacy/private
+[ -r "$state/interface" ] || exit 1
+read -r chosen < "$state/interface"
+[ "${interface-}" = "$chosen" ] || exit 1
+
+remove_lease() {
+    rm -f "$state/leased"
+    # Even if the DNS set cannot be cleared, do clear IP state.
+    result=0
+    printf '%s\n' 'flush set inet plausible_privacy reseed_dns' | nft -f - || result=1
+    # Clear addresses/routes managed by this lease; IPv6 is off globally.
+    ip -4 route flush dev "$chosen" scope global 2>/dev/null || :
+    ip -4 addr flush dev "$chosen" scope global 2>/dev/null || :
+    return "$result"
+}
+
+# Require genuine decimal dotted quads (no signs, suffixes or inet_aton forms).
+valid_ip() {
+    printf '%s\n' "$1" | awk -F. '
+        NR != 1 || NF != 4 { bad = 1; next }
+        { for (i = 1; i < 5; i++)
+            if ($i !~ /^[0-9]+$/ || length($i) > 3 ||
+                ($i ~ /^0./) || $i > 255) bad = 1
+        }
+        END { exit bad || NR != 1 }'
+}
+prefix() {
+    printf '%s\n' "$1" | awk -F. '
+        BEGIN { bits[255]=8; bits[254]=7; bits[252]=6; bits[248]=5;
+                bits[240]=4; bits[224]=3; bits[192]=2;
+                bits[128]=1; bits[0]=0 }
+        NR != 1 || NF != 4 { exit 1 }
+        { for (i = 1; i < 5; i++) {
+            k = $i
+            if (!(k in bits) || (trailing && k != "0")) exit 1
+            p += bits[k]
+            if (k != "255") trailing = 1
+        }
+        if (p < 1 || p > 30) exit 1
+        print p }'
+}
+
+case "${1-}" in
+    deconfig|nak|leasefail)
+        remove_lease
+        ;;
+    bound|renew)
+        # Validate the complete protocol subset before modifying addresses.
+        valid_ip "${ip-}" || { remove_lease; exit 1; }
+        length=$(prefix "${subnet-}") || { remove_lease; exit 1; }
+        # Wanted: one router, no pushed routes/domains/shell text.
+        set -- ${router-}
+        [ "$#" -gt 0 ] && valid_ip "$1" || { remove_lease; exit 1; }
+        gateway=$1
+        dns_elements=
+        resolver="$state/resolv.tmp"
+        firewall="$state/dns.tmp"
+        : > "$resolver"
+        printf '%s\n' 'flush set inet plausible_privacy reseed_dns' > "$firewall"
+        count=0
+        for address in ${dns-}; do
+            if valid_ip "$address"; then
+                # Ignore duplicates so nft activation cannot reject the set.
+                case " $dns_elements " in *" $address "*) continue ;; esac
+                dns_elements="$dns_elements $address"
+                printf 'nameserver %s\n' "$address" >> "$resolver"
+                printf 'add element inet plausible_privacy reseed_dns { %s }\n' "$address" >> "$firewall"
+                count=$((count + 1))
+                [ "$count" -lt 3 ] || break
+            fi
+        done
+        # Replace the root-owned resolver file, not a staging-time symlink.
+        remove_lease
+        if ip -4 addr add "$ip/$length" dev "$chosen" &&
+            ip -4 route replace default via "$gateway" dev "$chosen" &&
+            nft -f "$firewall" &&
+            cp "$resolver" /etc/.plausible-resolv.tmp &&
+            chmod 0644 /etc/.plausible-resolv.tmp &&
+            mv -fT /etc/.plausible-resolv.tmp /etc/resolv.conf; then
+            : > "$state/leased"
+        else
+            remove_lease
+            exit 1
+        fi
+        ;;
+    *) exit 0 ;;
+esac

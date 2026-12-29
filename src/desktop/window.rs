@@ -2,7 +2,7 @@
 //! itself. Keeping the normal rectangle intact while maximized also preserves
 //! fWasMaximizedBeforeMinimized without a second set of position flags.
 use super::*;
-use crate::api::Kind::*;
+use crate::api::{Kind::*, PrivacyKind};
 
 pub fn create_app(kind: Kind, profile: Option<PathBuf>) -> Box<dyn App> {
     match kind {
@@ -13,6 +13,8 @@ pub fn create_app(kind: Kind, profile: Option<PathBuf>) -> Box<dyn App> {
         }),
         Browser => Box::new(crate::browser::Browser::new(profile.is_some())),
         Pi => Box::new(crate::pi::Pi::new(profile.is_some())),
+        TorManager | TorBrowser => Box::new(crate::privacy::Manager::new(PrivacyKind::Tor)),
+        I2pManager | I2pBrowser => Box::new(crate::privacy::Manager::new(PrivacyKind::I2p)),
         Calc => Box::new(crate::calc::Calc::default()),
         Notepad => Box::new(crate::notepad::Notepad::default()),
         Paint => Box::new(crate::paint::Paint::default()),
@@ -71,6 +73,7 @@ impl Window {
                 321,
             ),
             Pi => (16, 32, 608, 406, 538, 361),
+            TorManager | I2pManager | TorBrowser | I2pBrowser => (92, 89, 456, 270, 420, 258),
             Calc => (154, 110, 261, 269, 261, 269),
             Notepad => (28, 22, 608, 386, 224, 156),
             Paint => (22, 22, 614, 386, 308, 262),

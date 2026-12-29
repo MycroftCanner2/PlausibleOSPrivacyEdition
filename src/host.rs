@@ -250,6 +250,14 @@ impl Session {
                     }
                     continue;
                 }
+                HostAction::PrivacyBrowser(_) | HostAction::PrivacyRouter(..) => {
+                    self.desktop.privacy_error(
+                        "These privacy services are available only in the Linux live session."
+                            .into(),
+                    );
+                    changed = true;
+                    continue;
+                }
                 HostAction::Browse(url) => {
                     if !self.probe && !appkit::browse(&url) {
                         appkit::beep();

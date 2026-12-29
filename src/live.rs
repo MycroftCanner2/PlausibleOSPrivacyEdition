@@ -1,6 +1,6 @@
 //! The Linux live session presents the original VGA desktop through fbdev.
 use crate::{
-    api::{HostAction, Input, Key, Mods, Mouse},
+    api::{HostAction, Input, Key, Mods, Mouse, PrivacyCommand, PrivacyKind},
     desktop::Desktop,
     gdi::Canvas,
     pointer,
@@ -8,10 +8,14 @@ use crate::{
 use std::{
     collections::VecDeque,
     fs::{self, File, OpenOptions},
-    io::{self, Read},
+    io::{self, BufRead, BufReader, Read, Write},
+    net::Shutdown,
     os::{
         fd::AsRawFd,
-        unix::fs::{FileExt, OpenOptionsExt},
+        unix::{
+            fs::{FileExt, OpenOptionsExt},
+            net::UnixStream,
+        },
     },
     path::PathBuf,
     thread,
@@ -341,6 +345,7 @@ struct Session {
     bitmap: Option<Canvas>,
     dirty: bool,
     quit: bool,
+    privacy_request: Option<PrivacyKind>,
 }
 
 impl Session {
@@ -349,6 +354,17 @@ impl Session {
         let mut todo = VecDeque::from(self.desktop.event(input));
         while let Some(action) = todo.pop_front() {
             let reply = match action {
+                HostAction::PrivacyBrowser(network) => {
+                    self.privacy_request.get_or_insert(network);
+                    None
+                }
+                HostAction::PrivacyRouter(network, command) => {
+                    if let Err(error) = privacy_router(network, command) {
+                        self.desktop.privacy_error(error);
+                    }
+                    self.dirty = true;
+                    None
+                }
                 HostAction::Quit => {
                     self.quit = true;
                     return;
@@ -481,11 +497,115 @@ impl Session {
     }
 }
 
+const VT: &str = "/sys/class/tty/tty0/active";
+
+fn live_vt() -> Option<bool> {
+    fs::read_to_string(VT).ok().map(|tty| tty.trim() == "tty1")
+}
+
+fn root_peer(path: &str) -> io::Result<UnixStream> {
+    let stream = UnixStream::connect(path)?;
+    // The server checks the client UID; verify root ownership of the actual
+    // peer as well before sending a request, regardless of pathname metadata.
+    let mut cred = libc::ucred {
+        pid: 0,
+        uid: u32::MAX,
+        gid: u32::MAX,
+    };
+    let mut len = std::mem::size_of::<libc::ucred>() as libc::socklen_t;
+    // SAFETY: SO_PEERCRED fills exactly one ucred and a socklen_t.
+    if unsafe {
+        libc::getsockopt(
+            stream.as_raw_fd(),
+            libc::SOL_SOCKET,
+            libc::SO_PEERCRED,
+            (&mut cred as *mut libc::ucred).cast(),
+            &mut len,
+        )
+    } != 0
+        || len as usize != std::mem::size_of::<libc::ucred>()
+        || cred.uid != 0
+    {
+        return Err(io::Error::other("privacy service is not owned by root"));
+    }
+    Ok(stream)
+}
+
+fn privacy_router(network: PrivacyKind, command: PrivacyCommand) -> Result<(), String> {
+    use PrivacyCommand::*;
+    use PrivacyKind::*;
+    const DEADLINE: Duration = Duration::from_millis(150);
+    let message = match (network, command) {
+        (Tor, Start) => b"start tor\n".as_slice(),
+        (Tor, Stop) => b"stop tor\n",
+        (Tor, Restart) => b"restart tor\n",
+        (I2p, Start) => b"start i2p\n",
+        (I2p, Stop) => b"stop i2p\n",
+        (I2p, Restart) => b"restart i2p\n",
+    };
+    let unavailable = || "The router control service is unavailable.".to_owned();
+    let uncertain =
+        || "No router control reply. Check the service status before trying again.".to_owned();
+    let mut stream =
+        root_peer("/run/plausible-privacy/router-control.sock").map_err(|_| unavailable())?;
+    stream
+        .set_read_timeout(Some(DEADLINE))
+        .map_err(|_| unavailable())?;
+    stream
+        .set_write_timeout(Some(DEADLINE))
+        .map_err(|_| unavailable())?;
+    stream.write_all(message).map_err(|_| uncertain())?;
+    stream.shutdown(Shutdown::Write).map_err(|_| uncertain())?;
+    let mut line = Vec::new();
+    BufReader::new(stream.take(16))
+        .read_until(b'\n', &mut line)
+        .map_err(|_| uncertain())?;
+    match line.as_slice() {
+        b"queued\n" => Ok(()),
+        b"denied\n" => Err("The router control service denied the request.".into()),
+        _ => Err(uncertain()),
+    }
+}
+
+fn privacy_browser(network: PrivacyKind) -> Result<(), String> {
+    if live_vt() != Some(true) {
+        return Err("The live console is not ready to hand off the display.".into());
+    }
+    let unavailable =
+        || "The private browser service is not available. No other browser was opened.".to_owned();
+    let mut stream =
+        root_peer("/run/plausible-privacy/browser-request").map_err(|_| unavailable())?;
+    stream
+        .set_read_timeout(Some(Duration::from_secs(15)))
+        .map_err(|_| unavailable())?;
+    stream
+        .set_write_timeout(Some(Duration::from_secs(1)))
+        .map_err(|_| unavailable())?;
+    stream
+        .write_all(network.broker_message())
+        .map_err(|_| unavailable())?;
+    stream
+        .shutdown(Shutdown::Write)
+        .map_err(|_| unavailable())?;
+    let mut line = Vec::new();
+    BufReader::new(stream.take(32))
+        .read_until(b'\n', &mut line)
+        .map_err(|_| unavailable())?;
+    match line.as_slice() {
+        b"OK\n" => Ok(()),
+        b"ERR busy\n" => Err("A private browser is already open.".into()),
+        b"ERR launch\n" => {
+            Err("The private browser could not start. No other browser was opened.".into())
+        }
+        _ => Err(unavailable()),
+    }
+}
+
 pub fn run() -> Result<(), String> {
     let mut display = Display::open().map_err(|e| format!("live display /dev/fb0: {e}"))?;
     crate::control::use_brand();
     let mut session = Session {
-        desktop: Desktop::new(DESKTOP_W as i32, DESKTOP_H as i32),
+        desktop: Desktop::live(DESKTOP_W as i32, DESKTOP_H as i32),
         pos: (display.width as i32 / 2, display.height as i32 / 2),
         buttons: [false; 3],
         mods: [false; 8],
@@ -494,16 +614,41 @@ pub fn run() -> Result<(), String> {
         bitmap: None,
         dirty: true,
         quit: false,
+        privacy_request: None,
     };
     let mut input = Vec::new();
     let start = Instant::now();
     let mut scan_at = start;
     let mut announced = false;
+    let mut display_suspended = false;
     // Linux input_event starts with native timeval, then type, code and value.
     const HEADER: usize = std::mem::size_of::<libc::timeval>();
     let mut data = [0_u8; HEADER + 8];
     while !session.quit {
         let now = Instant::now();
+        if live_vt() == Some(false) {
+            if !display_suspended {
+                input.clear();
+                session.reset_input(display.fit);
+                display_suspended = true;
+            }
+            thread::sleep(Duration::from_millis(60));
+            continue;
+        }
+        if display_suspended {
+            match Display::open() {
+                Ok(next) => display = next,
+                Err(_) => {
+                    thread::sleep(Duration::from_millis(60));
+                    continue;
+                }
+            }
+            session.pos.0 = session.pos.0.clamp(0, display.width as i32 - 1);
+            session.pos.1 = session.pos.1.clamp(0, display.height as i32 - 1);
+            session.dirty = true;
+            scan_at = now;
+            display_suspended = false;
+        }
         if now >= scan_at {
             devices(&mut input);
             scan_at = now + Duration::from_secs(1);
@@ -538,7 +683,18 @@ pub fn run() -> Result<(), String> {
             true
         });
         session.post(Input::Tick(start.elapsed().as_millis() as u64));
-        if session.dirty && !session.quit {
+        if let Some(network) = session.privacy_request.take() {
+            // Closing evdev handles releases every grab before X starts.
+            // Nothing is drawn until the broker has replied and tty1 returns.
+            input.clear();
+            session.reset_input(display.fit);
+            display_suspended = true;
+            if let Err(error) = privacy_browser(network) {
+                session.desktop.privacy_error(error);
+            }
+            continue;
+        }
+        if session.dirty && !session.quit && live_vt() != Some(false) {
             let (x, y) = display.fit.point(session.pos.0, session.pos.1);
             let cursor = session.desktop.cursor(x, y);
             let frame = session.desktop.render();

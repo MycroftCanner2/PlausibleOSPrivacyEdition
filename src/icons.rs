@@ -89,6 +89,58 @@ fn program(kind: Kind) -> &'static Icon {
         Kind::Help => icon!("winhelp"),
         Kind::Pi => icon!("pi"),
         Kind::Browser => icon!("janus"),
+        Kind::TorManager => privacy_icon(false, false),
+        Kind::I2pManager => privacy_icon(true, false),
+        Kind::TorBrowser => privacy_icon(false, true),
+        Kind::I2pBrowser => privacy_icon(true, true),
+    }
+}
+
+fn privacy_icon(i2p: bool, browser: bool) -> &'static Icon {
+    fn render(theme: bool, browser: bool) -> Icon {
+        let mut icon = [TRANSPARENT; 1024];
+        let (dark, light) = if theme {
+            (0x008000, 0x55ff55)
+        } else {
+            (0x800080, 0xff55ff)
+        };
+        let mut fill = |x: usize, y: usize, w: usize, h: usize, color| {
+            for row in y..y + h {
+                for col in x..x + w {
+                    icon[row * 32 + col] = color;
+                }
+            }
+        };
+        fill(4, 6, 26, 21, 0x000000);
+        fill(3, 5, 25, 20, 0x808080);
+        fill(4, 6, 23, 18, 0xffffff);
+        fill(5, 7, 21, 16, dark);
+        if browser {
+            fill(6, 8, 19, 3, 0xffffff);
+            fill(7, 9, 2, 1, 0x000000);
+            fill(11, 13, 10, 8, light);
+            fill(13, 12, 6, 10, light);
+            fill(15, 13, 2, 8, dark);
+            fill(11, 16, 10, 1, dark);
+        } else {
+            fill(7, 10, 17, 2, light);
+            fill(7, 15, 17, 2, light);
+            fill(7, 20, 17, 1, light);
+            fill(20, 9, 3, 3, 0xffffff);
+            fill(20, 14, 3, 3, 0xffffff);
+            fill(20, 19, 3, 2, 0xffffff);
+        }
+        icon
+    }
+    static ROUTER_TOR: LazyLock<Icon> = LazyLock::new(|| render(false, false));
+    static ROUTER_I2P: LazyLock<Icon> = LazyLock::new(|| render(true, false));
+    static BROWSER_TOR: LazyLock<Icon> = LazyLock::new(|| render(false, true));
+    static BROWSER_I2P: LazyLock<Icon> = LazyLock::new(|| render(true, true));
+    match (i2p, browser) {
+        (false, false) => &ROUTER_TOR,
+        (true, false) => &ROUTER_I2P,
+        (false, true) => &BROWSER_TOR,
+        (true, true) => &BROWSER_I2P,
     }
 }
 

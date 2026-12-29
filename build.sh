@@ -8,8 +8,11 @@ usage() {
     cat <<'TXT'
 Usage: ./build.sh [OUTPUT.iso]
 Default: dist/PlausibleOS-live-amd64.iso
-Runs on x86-64 Debian Linux. No sudo, chroot, mount, or device writes.
-Optional: LIVE_KERNEL_DEB and LIVE_BUSYBOX_DEB select local Debian packages;
+Runs on x86-64 Debian Linux; never writes to block devices.
+Default privacy build: set LIVE_TOR_BROWSER_ARCHIVE to the official signed
+Linux x86-64 Tor Browser .tar.xz and keep its .asc next to it.
+LIVE_PRIVACY=0 keeps the original offline-only image without browsers.
+Optional: LIVE_TOR_BROWSER_SIGNATURE, LIVE_TOR_BROWSER_KEY, LIVE_KERNEL_DEB and LIVE_BUSYBOX_DEB override build inputs;
           GRUB_LIBDIR and GRUB_FONT override GRUB module/font locations.
 TXT
 }
@@ -17,6 +20,11 @@ if [[ "${1-}" == --help || "${1-}" == -h ]]; then usage; exit 0; fi
 if [[ $# -gt 1 ]]; then usage >&2; exit 2; fi
 die() { printf 'build.sh: %s\n' "$*" >&2; exit 1; }
 [[ "$(uname -sm)" == 'Linux x86_64' ]] || die 'Use an x86-64 Linux build host. The Mac app still uses scripts/build-app.sh.'
+privacy="${LIVE_PRIVACY:-1}"
+[[ "$privacy" == 0 || "$privacy" == 1 ]] || die 'LIVE_PRIVACY must be 0 or 1.'
+if [[ "$privacy" == 1 && -z "${LIVE_TOR_BROWSER_ARCHIVE:-}" ]]; then
+    die 'Set LIVE_TOR_BROWSER_ARCHIVE to the official Linux x86-64 .tar.xz and its corresponding .asc, or set LIVE_PRIVACY=0 for an offline image.'
+fi
 for tool in cargo rustc dpkg-deb grub-mkimage mformat mmd mcopy xorriso cpio gzip python3 depmod modprobe xz zstd readelf sha256sum; do
     command -v "$tool" >/dev/null || die "Missing tool: $tool. See docs/LIVE.md."
 done
@@ -28,8 +36,11 @@ temporary="$(mktemp -- "$(dirname "$output")/.PlausibleOS-iso.XXXXXXXX")"
 cleanup() { rm -rf -- "$work"; rm -f -- "$temporary"; }
 trap cleanup EXIT
 export LC_ALL=C
-mkdir -p "$work/kernel" "$work/busybox" "$work/root/"{bin,etc,proc,sys,dev,tmp,home}
-mkdir -p "$work/iso/boot/grub" "$work/debs"
+mkdir -p "$work/kernel" "$work/busybox" "$work/root" "$work/iso/boot/grub" "$work/debs"
+if [[ "$privacy" == 1 ]]; then
+    scripts/live/privacy/stage-root.sh "$work/root" "$work" "$work/iso/Privacy-packages.txt"
+fi
+mkdir -p "$work/root/"{bin,etc,proc,sys,dev,tmp,home,run}
 grub_lib="${GRUB_LIBDIR:-/usr/lib/grub}"
 grub_font="${GRUB_FONT:-/usr/share/grub/unicode.pf2}"
 [[ -s "$grub_font" ]] || die "No GRUB font at $grub_font."
@@ -91,7 +102,11 @@ install -m 0755 "$busybox" "$work/root/bin/busybox"
 for applet in mount modprobe setsid su setpriv stty poweroff; do
     "$work/root/bin/busybox" --list | grep -Fx "$applet" >/dev/null || die "BusyBox lacks the $applet applet."
 done
-ln -s busybox "$work/root/bin/sh"
+if [[ "$privacy" == 1 ]]; then
+    "$work/root/bin/busybox" --list | grep -Fx udhcpc >/dev/null || die 'BusyBox lacks udhcpc.'
+else
+    ln -s busybox "$work/root/bin/sh"
+fi
 
 target="${CARGO_TARGET_DIR:-$repo/target/live}"
 target="$(realpath -m -- "$target")"
@@ -103,15 +118,31 @@ if readelf -l "$app" | grep 'Requesting program interpreter' >/dev/null; then di
 install -m 0755 "$app" "$work/root/bin/plausibleos"
 install -m 0755 scripts/live/init "$work/root/init"
 install -m 0644 scripts/live/modules "$work/root/etc/live-modules"
-printf '%s\n' 'root:x:0:0:root:/root:/bin/false' 'live:x:1000:1000:PlausibleOS:/home/live:/bin/false' > "$work/root/etc/passwd"
-printf '%s\n' 'root:x:0:' 'live:x:1000:' > "$work/root/etc/group"
-python3 scripts/live/copy-modules.py "$work/kernel" "$kernel_release" "$work/root" scripts/live/modules
+if [[ "$privacy" == 1 ]]; then
+    for account in live:1000 plausibletor:1101 plausiblei2p:1102 torbrowser:1103 i2pbrowser:1104; do
+        name="${account%:*}"; id="${account#*:}"
+        if awk -F: -v name="$name" -v id="$id" '$1==name || $3==id {found=1} END {exit !found}' \
+            "$work/root/etc/passwd" "$work/root/etc/group"; then
+            die "Account or numeric ID already in use: $account"
+        fi
+        printf '%s:x:%s:%s:PlausibleOS:/home/%s:/bin/false\n' "$name" "$id" "$id" "$name" >> "$work/root/etc/passwd"
+        printf '%s:x:%s:\n' "$name" "$id" >> "$work/root/etc/group"
+    done
+    install -m 0644 scripts/live/privacy/modules "$work/root/etc/plausible-privacy/modules"
+    cat scripts/live/privacy/modules >> "$work/root/etc/live-modules"
+else
+    printf '%s\n' 'root:x:0:0:root:/root:/bin/false' 'live:x:1000:1000:PlausibleOS:/home/live:/bin/false' > "$work/root/etc/passwd"
+    printf '%s\n' 'root:x:0:' 'live:x:1000:' > "$work/root/etc/group"
+fi
+python3 scripts/live/copy-modules.py "$work/kernel" "$kernel_release" "$work/root" "$work/root/etc/live-modules"
 (
     cd "$work/root"
     find . -print0 | sort -z | cpio --null -o -H newc --owner=0:0 --quiet
 ) | gzip -n -7 > "$work/iso/boot/initramfs"
 
-install -m 0644 scripts/live/grub.cfg "$work/iso/boot/grub/grub.cfg"
+boot_privacy=''
+if [[ "$privacy" == 1 ]]; then boot_privacy='plausible.privacy=1'; fi
+sed "s/@PRIVACY@/$boot_privacy/g" scripts/live/grub.cfg > "$work/iso/boot/grub/grub.cfg"
 install -m 0644 "$grub_font" "$work/iso/boot/grub/unicode.pf2"
 printf '%s\n' 'PlausibleOS live media' > "$work/iso/boot/plausible-live"
 printf '%s\n' 'search --file --set=root /boot/plausible-live' 'configfile /boot/grub/grub.cfg' > "$work/early.cfg"

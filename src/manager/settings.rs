@@ -47,6 +47,30 @@ impl Manager {
         manager
     }
 
+    /// A live-only program group leaves all four original groups untouched.
+    pub(crate) fn live() -> Self {
+        let mut manager = Self::native();
+        let mut group = Group::new("Privacy");
+        group.frame = Some(Rect::new(38, 25, 375, 108));
+        for (column, kind) in [
+            Kind::TorManager,
+            Kind::TorBrowser,
+            Kind::I2pManager,
+            Kind::I2pBrowser,
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let mut item = Shortcut::new(Target::Native(kind));
+            item.x += column as i32 * STEP_X;
+            item.y = 7;
+            group.items.push(item);
+        }
+        manager.stack.push(manager.groups.len());
+        manager.groups.push(group);
+        manager
+    }
+
     fn install(&mut self, kind: Kind) {
         let target = Target::Native(kind);
         if self

@@ -82,7 +82,12 @@ impl Desktop {
                             Kind::Pi | Kind::Browser => {
                                 self.win(id).icon.is_none() && old / 200 != ms / 200
                             }
-                            Kind::Clock | Kind::Calendar => old / 1000 != ms / 1000,
+                            Kind::Clock
+                            | Kind::Calendar
+                            | Kind::TorManager
+                            | Kind::I2pManager
+                            | Kind::TorBrowser
+                            | Kind::I2pBrowser => old / 1000 != ms / 1000,
                             Kind::Files | Kind::MediaPlayer | Kind::SoundRecorder => {
                                 old / 200 != ms / 200
                             }

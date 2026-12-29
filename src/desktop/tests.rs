@@ -4,7 +4,7 @@ fn program_manager_group_and_clock_placement_survive_restart() {
     let folder = std::env::temp_dir().join(format!("plausible-restart-{}", std::process::id()));
     std::fs::create_dir(&folder).unwrap();
     let profile = folder.join("PROGMAN.INI");
-    let start = || Desktop::start(640, 480, Some(profile.clone()));
+    let start = || Desktop::start(640, 480, Some(profile.clone()), false);
     let (manager, clock);
     {
         let mut d = start();
