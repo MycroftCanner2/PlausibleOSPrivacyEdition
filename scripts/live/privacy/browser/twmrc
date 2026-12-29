@@ -25,6 +25,7 @@ RightTitleButton ":xlogo" = f.delete
 Button1 = : title : f.move
 Button1 = : frame : f.resize
 Button3 = : root : f.menu "Window"
+"F4" = m : all : f.delete
 menu "Window" {
     "Browser session" f.title
     "Close window" f.delete

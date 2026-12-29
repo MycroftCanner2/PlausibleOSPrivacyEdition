@@ -95,8 +95,15 @@ Program Manager includes retro-style manager and browser shortcuts. The managers
   that I2P tunnels have formed.
 
 Each browser gets a local DBus session on a new RAM-only machine ID.
-The browser broker reports which startup process failed and captures
-bounded startup diagnostics; later browser output is discarded.
+Xorg also gets a separate local system bus under its own restricted UID.
+That bus has no IP listener, service activation directories, or access
+to ordinary system services. Before launching a browser the broker
+verifies that its own root Xorg process accepts the session's X11 cookie.
+A local notice stays visible while the actual Mozilla browser window is
+loading. The broker detects a mapped browser window instead of assuming
+a forked process is a usable GUI. Startup failure diagnostics are bounded;
+later browser output is discarded. Alt+F4 or the title-bar close button
+returns to Program Manager.
 Close the browser window to return to the desktop. Only one browser
 console runs at a time. Tor Browser uses an external Tor daemon; its
 built-in connection or identity controls can be unavailable without a
@@ -180,3 +187,9 @@ python3 scripts/live/smoke.py dist/PlausibleOS-live-amd64.iso \
 This verifies an actual icon double-click and Help window, followed by a
 responsiveness soak. If diagnosing a different VM with serial enabled, save
 the boot console using `--serial-log boot.log`.
+
+For responsive pointer movement, the live host reuses the shell's rendered
+canvas where safe, composites only changed VGA pixels, and transfers only
+damaged framebuffer spans. Large repaints still use a bulk transfer.
+Fractional VGA scaling keeps the desktop aspect ratio. No application or
+input functionality is removed.

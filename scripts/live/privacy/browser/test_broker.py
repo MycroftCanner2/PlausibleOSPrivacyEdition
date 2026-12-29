@@ -6,6 +6,7 @@ import socket
 import struct
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 from unittest.mock import patch
 from types import SimpleNamespace
 import broker
@@ -63,6 +64,31 @@ class BrowserBrokerTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             browser_command("../bash", profile)
 
+    def test_x11_ready_requires_root_server_identity_and_correct_protocol(self):
+        cookie = bytes(range(16))
+        packet = broker.x11_setup_request(cookie)
+        self.assertEqual(struct.unpack("<BBHHHHH", packet[:12]), (ord("l"), 0, 11, 0, 18, 16, 0))
+        self.assertEqual(packet[12:30], b"MIT-MAGIC-COOKIE-1")
+        self.assertEqual(packet[32:], cookie)
+        proc = SimpleNamespace(pid=42, poll=lambda: None)
+        class Probe:
+            def __init__(self, uid, pid):
+                self.uid, self.pid, self.sent = uid, pid, []
+                self.reply = iter([b"\x01\x00", b"\x0b\x00\x00\x00\x00\x00"])
+            def __enter__(self): return self
+            def __exit__(self, *args): return False
+            def settimeout(self, value): pass
+            def connect(self, path): self.path = path
+            def getsockopt(self, *args): return struct.pack("=iII", self.pid, self.uid, 0)
+            def sendall(self, data): self.sent.append(data)
+            def recv(self, amount): return next(self.reply, b"")
+        for uid, pid, accepted in [(0, 42, True), (1000, 42, False), (0, 43, False)]:
+            probe = Probe(uid, pid)
+            with patch.object(broker.socket, "socket", return_value=probe):
+                self.assertEqual(broker.await_display(proc, cookie, timeout=0.1), accepted)
+            self.assertEqual(probe.sent, [packet] if accepted else [])
+            self.assertEqual(probe.path, "/tmp/.X11-unix/X9")
+
     def test_launch_failure_reports_exact_child_and_firewall_state(self):
         session = broker.Session("i2p", Path("/tmp/unused"))
         def child(code):
@@ -99,6 +125,31 @@ class BrowserBrokerTests(unittest.TestCase):
             if reader is not None:
                 os.close(reader)
             os.close(writer)
+
+    def test_browser_window_readiness_checks_real_mapped_navigator(self):
+        session = broker.Session("i2p", Path("/tmp/unused"))
+        tree = '  0x400006 "local browser": ("Navigator" "firefox-esr") 1000x700+0+0\n'
+        with patch.object(broker.subprocess, "run", side_effect=[
+                SimpleNamespace(stdout=tree), SimpleNamespace(stdout="Map State: IsViewable")]) as query:
+            self.assertTrue(session.visible_browser({}, Path("/tmp")))
+            self.assertEqual(query.call_args.kwargs["user"], BROWSER_UIDS["i2p"])
+        with patch.object(broker.subprocess, "run", side_effect=[
+                SimpleNamespace(stdout=tree), SimpleNamespace(stdout="Map State: IsUnMapped")]):
+            self.assertFalse(session.visible_browser({}, Path("/tmp")))
+
+    def test_private_system_bus_has_no_service_activation_or_ip_listener(self):
+        config = ET.parse(Path(__file__).with_name("system-bus.conf")).getroot()
+        self.assertEqual(config.findtext("type"), "system")
+        self.assertEqual(config.findtext("auth"), "EXTERNAL")
+        self.assertEqual(config.findtext("listen"), "unix:path=/run/plausible-privacy/disabled-system-bus")
+        for tag in ("servicedir", "standard_system_servicedirs", "include", "includedir"):
+            self.assertIsNone(config.find(tag), tag)
+        policy = config.find("policy")
+        self.assertEqual({item.get("user") for item in policy.findall("allow") if item.get("user")},
+                         {"root", "torbrowser", "i2pbrowser"})
+        self.assertEqual([item.get("send_destination") for item in policy.findall("allow")
+                          if item.get("send_destination")], ["org.freedesktop.DBus"])
+        self.assertTrue(any(item.get("own") == "*" for item in policy.findall("deny")))
 
     def test_firefox_policy_stays_local_and_locked(self):
         doc = json.loads(Path(__file__).with_name("i2p-policies.json").read_bytes())["policies"]

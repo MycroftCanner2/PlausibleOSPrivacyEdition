@@ -181,6 +181,21 @@ impl Drop for FrameMapping {
     }
 }
 
+// Source damage is measured in logical VGA pixels. Mapping half-open
+// boundaries with ceil preserves exactly the old nearest-neighbor sample.
+fn scaled_edge(source: usize, logical: usize, physical: usize) -> usize {
+    (source * physical).div_ceil(logical)
+}
+
+fn changed_span(previous: &[u32], next: &[u32]) -> Option<(usize, usize)> {
+    if previous == next {
+        return None;
+    }
+    let first = previous.iter().zip(next).position(|(a, b)| a != b)?;
+    let last = previous.iter().zip(next).rposition(|(a, b)| a != b)?;
+    Some((first, last + 1))
+}
+
 struct Display {
     file: File,
     transport: FrameTransport,
@@ -193,8 +208,13 @@ struct Display {
     height: usize,
     x_off: usize,
     y_off: usize,
-    colors: [Channel; 4],
     frame: Vec<u8>,
+    previous: Vec<u32>,
+    next: Vec<u32>,
+    presented: bool,
+    source_x: Vec<usize>,
+    rgb: [[u32; 256]; 3],
+    alpha: u32,
 }
 
 impl Display {
@@ -271,54 +291,115 @@ impl Display {
             v[6],
             fixed.smem_len
         );
+        let fit = Fit::new(w, h);
+        let source_x = (0..fit.w).map(|x| x * DESKTOP_W / fit.w).collect();
+        let rgb = std::array::from_fn(|channel| {
+            std::array::from_fn(|byte| colors[channel].pack(byte as u32))
+        });
         Ok(Self {
             file,
             transport: FrameTransport::Positional,
             mapping: None,
             map_len,
-            fit: Fit::new(w, h),
+            fit,
             bytes,
             stride,
             width: w,
             height: h,
             x_off,
             y_off,
-            colors,
             frame: vec![0; stride * h],
+            previous: vec![0; DESKTOP_W * DESKTOP_H],
+            next: vec![0; DESKTOP_W * DESKTOP_H],
+            presented: false,
+            source_x,
+            rgb,
+            alpha: colors[3].mask(),
         })
     }
 
-    fn show(&mut self, frame: &Canvas, cursor: Option<pointer::Patch>) -> io::Result<()> {
-        let Fit { x, y, w, h } = self.fit;
-        let [r, g, b, a] = self.colors;
-        let alpha = a.mask();
-        for j in 0..h {
-            let src_y = j * DESKTOP_H / h;
-            let dest = (y + j) * self.stride + x * self.bytes;
-            for (i, pixel) in self.frame[dest..dest + w * self.bytes]
-                .chunks_exact_mut(self.bytes)
-                .enumerate()
-            {
-                let src_x = i * DESKTOP_W / w;
-                let source = if let Some(c) = cursor.as_ref()
-                    && c.rect.contains(src_x as i32, src_y as i32)
-                {
-                    c.pixels[(src_y - c.rect.y as usize) * c.rect.w as usize + src_x
-                        - c.rect.x as usize]
-                } else {
-                    frame.pixels[src_y * DESKTOP_W + src_x]
-                };
-                let packed = r.pack((source >> 16) & 255)
-                    | g.pack((source >> 8) & 255)
-                    | b.pack(source & 255)
-                    | alpha;
-                pixel.copy_from_slice(&packed.to_le_bytes()[..self.bytes]);
+    fn show(&mut self, frame: &Canvas, cursor: Option<pointer::Patch>) -> io::Result<usize> {
+        self.next.copy_from_slice(&frame.pixels);
+        if let Some(c) = cursor.as_ref() {
+            // Restore the old pointer automatically by comparing against
+            // the previously composited VGA frame. Blend only this patch.
+            let rect = c.rect;
+            for j in 0..rect.h as usize {
+                let dest = (rect.y as usize + j) * DESKTOP_W + rect.x as usize;
+                let src = j * rect.w as usize;
+                self.next[dest..dest + rect.w as usize]
+                    .copy_from_slice(&c.pixels[src..src + rect.w as usize]);
             }
         }
-        self.flush()
+        let Fit { x, y, w, h } = self.fit;
+        let [red, green, blue] = &self.rgb;
+        let bytes = self.bytes;
+        let mut spans = Vec::with_capacity(h);
+        let mut changed_bytes = 0usize;
+        for sy in 0..DESKTOP_H {
+            let begin = sy * DESKTOP_W;
+            let logical = &self.next[begin..begin + DESKTOP_W];
+            let damage = if self.presented {
+                changed_span(&self.previous[begin..begin + DESKTOP_W], logical)
+            } else {
+                Some((0, DESKTOP_W))
+            };
+            let Some((left, right)) = damage else {
+                continue;
+            };
+            let left = scaled_edge(left, DESKTOP_W, w);
+            let right = scaled_edge(right, DESKTOP_W, w);
+            let top = scaled_edge(sy, DESKTOP_H, h);
+            let bottom = scaled_edge(sy + 1, DESKTOP_H, h);
+            if left == right || top == bottom {
+                continue;
+            }
+            let len = (right - left) * bytes;
+            for dy in top..bottom {
+                let dest = (y + dy) * self.stride + (x + left) * bytes;
+                for (pixel, &sx) in self.frame[dest..dest + len]
+                    .chunks_exact_mut(bytes)
+                    .zip(&self.source_x[left..right])
+                {
+                    let source = logical[sx];
+                    let packed = red[((source >> 16) & 255) as usize]
+                        | green[((source >> 8) & 255) as usize]
+                        | blue[(source & 255) as usize]
+                        | self.alpha;
+                    pixel.copy_from_slice(&packed.to_le_bytes()[..bytes]);
+                }
+                changed_bytes += len;
+                // Adjacent packed rows can share a single transfer.
+                if let Some((offset, size)) = spans.last_mut()
+                    && *offset + *size == dest
+                {
+                    *size += len;
+                } else {
+                    spans.push((dest, len));
+                }
+            }
+        }
+        // Small cursor and caret changes must not upload megabytes of
+        // undamaged VRAM. For a large repaint, one bulk transfer is cheaper
+        // than hundreds of row writes. The unchanged pixels remain cached.
+        let transferred = if !self.presented
+            || changed_bytes > self.width * self.height * bytes / 4
+            || spans.len() > 256
+        {
+            self.flush(None)?;
+            self.width * self.height * bytes
+        } else if !spans.is_empty() {
+            self.flush(Some(&spans))?;
+            changed_bytes
+        } else {
+            0
+        };
+        std::mem::swap(&mut self.previous, &mut self.next);
+        self.presented = true;
+        Ok(transferred)
     }
 
-    fn flush(&mut self) -> io::Result<()> {
+    fn flush(&mut self, damage: Option<&[(usize, usize)]>) -> io::Result<()> {
         let first = self.y_off * self.stride + self.x_off * self.bytes;
         let row_bytes = self.width * self.bytes;
         // Slice only visible bytes; some drivers have padding or a panned
@@ -339,7 +420,13 @@ impl Display {
                 }
                 FrameTransport::Map => mapping.as_mut().unwrap().write_at(offset, bytes),
             };
-            if packed {
+            if let Some(spans) = damage {
+                // Each span is relative to the cached visible viewport.
+                for &(offset, len) in spans {
+                    write(first + offset, &self.frame[offset..offset + len])?;
+                }
+                Ok(())
+            } else if packed {
                 write(first, &self.frame)
             } else {
                 for (j, row) in self.frame.chunks_exact(self.stride).enumerate() {
@@ -511,13 +598,21 @@ struct Session {
     text: Option<String>,
     bitmap: Option<Canvas>,
     dirty: bool,
+    pointer_dirty: bool,
     quit: bool,
     privacy_request: Option<PrivacyKind>,
 }
 
 impl Session {
     fn post(&mut self, input: Input) {
-        self.dirty |= !matches!(input, Input::Tick(_));
+        if matches!(input, Input::Move(..))
+            && !self.buttons.iter().any(|pressed| *pressed)
+            && self.desktop.reuse_for_pointer()
+        {
+            self.pointer_dirty = true;
+        } else {
+            self.dirty |= !matches!(input, Input::Tick(_));
+        }
         let mut todo = VecDeque::from(self.desktop.event(input));
         while let Some(action) = todo.pop_front() {
             let reply = match action {
@@ -764,7 +859,7 @@ fn privacy_browser(network: PrivacyKind) -> Result<(), String> {
     let mut stream =
         root_peer("/run/plausible-privacy/browser-request").map_err(|_| unavailable())?;
     stream
-        .set_read_timeout(Some(Duration::from_secs(15)))
+        .set_read_timeout(Some(Duration::from_secs(100)))
         .map_err(|_| unavailable())?;
     stream
         .set_write_timeout(Some(Duration::from_secs(1)))
@@ -807,6 +902,7 @@ pub fn run() -> Result<(), String> {
         text: None,
         bitmap: None,
         dirty: true,
+        pointer_dirty: true,
         quit: false,
         privacy_request: None,
     };
@@ -900,10 +996,14 @@ pub fn run() -> Result<(), String> {
             }
             continue;
         }
-        if session.dirty && !session.quit && live_vt() != Some(false) {
+        if (session.dirty || session.pointer_dirty) && !session.quit && live_vt() != Some(false) {
             let (x, y) = display.fit.point(session.pos.0, session.pos.1);
             let cursor = session.desktop.cursor(x, y);
-            let frame = session.desktop.render();
+            let frame = if session.dirty {
+                session.desktop.render()
+            } else {
+                session.desktop.rendered_frame()
+            };
             if let Err(error) = display.show(frame, pointer::overlay(frame, x, y, cursor)) {
                 // Survive a transient driver or VT failure without resetting
                 // windows, entered text or the user's desktop session.
@@ -922,12 +1022,15 @@ pub fn run() -> Result<(), String> {
                 display_failures = 0;
             }
             session.dirty = false;
+            session.pointer_dirty = false;
             if !announced {
                 live_log!("PlausibleOS live desktop ready");
                 announced = true;
             }
         }
-        thread::sleep(Duration::from_millis(16));
+        // A full frame takes part of the 60 Hz budget; don't add another
+        // fixed 16ms delay after an expensive render.
+        thread::sleep(Duration::from_micros(16_667).saturating_sub(now.elapsed()));
     }
     Ok(())
 }
@@ -963,6 +1066,115 @@ mod tests {
         assert_eq!(signed.pixel(i32::MIN, 768), 0);
         assert_eq!(axis.pixel(-1, 640), 0);
         assert_eq!(axis.pixel(65535, 640), 639);
+    }
+
+    fn test_display(
+        label: &str,
+        width: usize,
+        height: usize,
+        stride: usize,
+        x_off: usize,
+        y_off: usize,
+    ) -> Display {
+        let path =
+            std::env::temp_dir().join(format!("plausible-fb-{label}-{}", std::process::id()));
+        let file = OpenOptions::new()
+            .create_new(true)
+            .read(true)
+            .write(true)
+            .open(&path)
+            .unwrap();
+        fs::remove_file(path).unwrap();
+        file.set_len(((y_off + height) * stride) as u64).unwrap();
+        let fit = Fit::new(width, height);
+        let colors = [
+            Channel {
+                shift: 16,
+                max: 255,
+            },
+            Channel { shift: 8, max: 255 },
+            Channel { shift: 0, max: 255 },
+        ];
+        Display {
+            file,
+            transport: FrameTransport::Positional,
+            mapping: None,
+            map_len: 0,
+            fit,
+            bytes: 4,
+            stride,
+            width,
+            height,
+            x_off,
+            y_off,
+            frame: vec![0; stride * height],
+            previous: vec![0; DESKTOP_W * DESKTOP_H],
+            next: vec![0; DESKTOP_W * DESKTOP_H],
+            presented: false,
+            source_x: (0..fit.w).map(|x| x * DESKTOP_W / fit.w).collect(),
+            rgb: std::array::from_fn(|i| std::array::from_fn(|b| colors[i].pack(b as u32))),
+            alpha: 0,
+        }
+    }
+
+    #[test]
+    fn dirty_rows_match_full_repaint_with_scaled_and_panned_framebuffer() {
+        let mut dirty = test_display("dirty", 1024, 768, 4128, 2, 1);
+        let mut full = test_display("full", 1024, 768, 4128, 2, 1);
+        let mut canvas = Canvas::new(640, 480);
+        canvas.clear(0x123456);
+        let mut partial_bytes = 0;
+        let mut full_bytes = 0;
+        let mut partial_time = Duration::ZERO;
+        let mut full_time = Duration::ZERO;
+        for step in 0..45 {
+            // Exercise clipped cursor edges, ordinary movement, and content damage.
+            let (x, y) = if step == 0 {
+                (0, 0)
+            } else {
+                (step * 3 + 150, step * 2 + 100)
+            };
+            if step == 20 {
+                canvas.fill(crate::gdi::Rect::new(250, 200, 12, 18), 0x884422);
+            }
+            let cursor = || pointer::overlay(&canvas, x, y, crate::api::Cursor::Arrow);
+            let start = Instant::now();
+            let written = dirty.show(&canvas, cursor()).unwrap();
+            partial_time += start.elapsed();
+            partial_bytes += written;
+            let start = Instant::now();
+            full.presented = false;
+            full_bytes += full.show(&canvas, cursor()).unwrap();
+            full_time += start.elapsed();
+            assert_eq!(dirty.frame, full.frame);
+        }
+        let len = dirty.file.metadata().unwrap().len() as usize;
+        let mut after = vec![0; len];
+        let mut expected = vec![0; len];
+        dirty.file.read_exact_at(&mut after, 0).unwrap();
+        full.file.read_exact_at(&mut expected, 0).unwrap();
+        assert_eq!(
+            after, expected,
+            "dirty writes preserve every visible pixel and padding"
+        );
+        assert_eq!(
+            dirty
+                .show(
+                    &canvas,
+                    pointer::overlay(
+                        &canvas,
+                        44 * 3 + 150,
+                        44 * 2 + 100,
+                        crate::api::Cursor::Arrow
+                    )
+                )
+                .unwrap(),
+            0
+        );
+        assert!(partial_bytes * 20 < full_bytes);
+        println!(
+            "45-frame file-backed test: full {full_bytes} B/{full_time:?}; dirty {partial_bytes} B/{partial_time:?}"
+        );
     }
 
     #[test]

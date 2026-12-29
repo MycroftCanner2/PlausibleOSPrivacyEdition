@@ -365,6 +365,27 @@ impl Desktop {
             _ => Cursor::Arrow,
         }
     }
+    /// The shell's ordinary mouse hover changes no desktop pixels. Keep
+    /// dragging, popup menus, modal dialogs and other applications on the
+    /// normal compositor path, where pointer movement can change content.
+    #[cfg(target_os = "linux")]
+    pub(crate) fn reuse_for_pointer(&self) -> bool {
+        self.active_kind() == Some(Kind::Manager)
+            && self.capture.is_none()
+            && self.tracker.is_none()
+            && self.popup.is_none()
+            && self.menu_focus.is_none()
+            && self.task_list.is_none()
+            && self.dialog.is_none()
+            && self.file_dialog.is_none()
+            && self.picker.is_none()
+    }
+
+    #[cfg(target_os = "linux")]
+    pub(crate) fn rendered_frame(&self) -> &Canvas {
+        &self.screen
+    }
+
     pub fn render(&mut self) -> &Canvas {
         let top = self.active();
         let (w, h) = self.bounds();

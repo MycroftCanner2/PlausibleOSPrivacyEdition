@@ -117,7 +117,7 @@ install -m 0755 "$app" "$work/root/bin/plausibleos"
 install -m 0755 scripts/live/init "$work/root/init"
 install -m 0644 scripts/live/modules "$work/root/etc/live-modules"
 if [[ "$privacy" == 1 ]]; then
-    for account in live:1000 plausibletor:1101 plausiblei2p:1102 torbrowser:1103 i2pbrowser:1104 plausiblereseed:1105; do
+    for account in live:1000 plausibletor:1101 plausiblei2p:1102 torbrowser:1103 i2pbrowser:1104 plausiblereseed:1105 plausiblebus:1106; do
         name="${account%:*}"; id="${account#*:}"
         if awk -F: -v name="$name" -v id="$id" '$1==name || $3==id {found=1} END {exit !found}' \
             "$work/root/etc/passwd" "$work/root/etc/group"; then
