@@ -3,6 +3,7 @@
 //! PlausibleOS embeds the original .ico files and WINFILE/BITMAP.BMP from
 //! the supplied archive. Most are under WIN31/{APPS,CORE/SHELL}, with
 //! PIFEDIT in WIN31/WIN386R and MPLAYER and SOUNDREC in SONIC.
+//! The Pi mascot comes from Pi for Windows 3.1 (PI.ICO).
 //!
 //! WIN31/CORE/SHELL/PROGMAN/PMGROUP.C caches a strip of icons rendered on
 //! the window background. The Rust equivalent caches individual masked
@@ -86,6 +87,7 @@ fn program(kind: Kind) -> &'static Icon {
         Kind::MediaPlayer => icon!("mplayer"),
         Kind::SoundRecorder => icon!("soundrec"),
         Kind::Help => icon!("winhelp"),
+        Kind::Pi => icon!("pi"),
     }
 }
 
@@ -167,6 +169,7 @@ mod tests {
             Kind::MediaPlayer,
             Kind::SoundRecorder,
             Kind::Help,
+            Kind::Pi,
         ] {
             let p = program(kind);
             assert!(seen.insert(p), "duplicate icon for {kind:?}");

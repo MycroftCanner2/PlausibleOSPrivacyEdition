@@ -112,9 +112,29 @@ pub(crate) fn button(
 pub(crate) struct Field {
     pub(super) ed: Editor,
     selecting: bool,
+    password: bool,
 }
 
 impl Field {
+    /// ES_PASSWORD. The caret and mouse hit testing must use the width of
+    /// the mask glyph, never the underlying text or its character widths.
+    pub(crate) fn password() -> Self {
+        Self {
+            password: true,
+            ..Self::default()
+        }
+    }
+    fn glyph<'a>(&self, g: &'a str) -> &'a str {
+        if self.password { "*" } else { g }
+    }
+    fn prefix_width(&self) -> i32 {
+        let prefix = &self.ed.text[..self.ed.sel.cursor];
+        if self.password {
+            LABEL.width(&"*".repeat(prefix.graphemes(true).count()))
+        } else {
+            LABEL.width(prefix)
+        }
+    }
     pub(crate) fn select_all(&mut self) {
         self.ed.select_all();
     }
@@ -127,12 +147,12 @@ impl Field {
         &self.ed.text
     }
     fn scroll(&self, r: Rect) -> i32 {
-        (LABEL.width(&self.ed.text[..self.ed.sel.cursor]) + 8 - r.w).max(0)
+        (self.prefix_width() + 8 - r.w).max(0)
     }
     fn char_at(&self, x: i32, r: Rect) -> usize {
         let mut at = r.x + 3 - self.scroll(r);
         for (i, g) in self.ed.text.grapheme_indices(true) {
-            let width = LABEL.width(g) - LABEL.overhang();
+            let width = LABEL.width(self.glyph(g)) - LABEL.overhang();
             if x < at + width / 2 {
                 return i;
             }
@@ -148,6 +168,7 @@ impl Field {
         let y = r.y + 3;
         let selection = self.ed.sel.range();
         for (i, g) in self.ed.text.grapheme_indices(true) {
+            let g = self.glyph(g);
             let w = LABEL.width(g) - LABEL.overhang();
             let marked = focus && selection.contains(&i);
             if marked {
@@ -162,10 +183,9 @@ impl Field {
         // EDITSL.C creates a one-pixel caret in single-line controls.
         // Invert the cell so it also shows over a selected field.
         if focus && crate::control::caret_visible(now) {
-            let prefix = &self.ed.text[..self.ed.sel.cursor];
             // EDITSL.C::SLIchToLeftXPos subtracts charOverhang even
             // when GetTextExtent returned zero for an empty prefix.
-            let pos = r.x + 3 - self.scroll(r) + LABEL.width(prefix) - LABEL.overhang();
+            let pos = r.x + 3 - self.scroll(r) + self.prefix_width() - LABEL.overhang();
             c.invert(Rect::new(pos, y, 1, LABEL.height() + 1));
         }
         c.pop_clip();
@@ -214,11 +234,14 @@ impl Field {
                 }
                 // EDITSL.C::SLKeyDownHandler and SLCharHandler share
                 // the original Insert/Delete bindings and Ctrl+C/X/V.
-                Key::Char('c') | Key::Insert if m.shortcut() && self.ed.sel.any() => {
+                Key::Char('c') | Key::Insert
+                    if !self.password && m.shortcut() && self.ed.sel.any() =>
+                {
                     return Action::Copy(self.ed.selected().to_owned());
                 }
                 Key::Char('x') | Key::Delete
-                    if self.ed.sel.any()
+                    if !self.password
+                        && self.ed.sel.any()
                         && (if *k == Key::Delete {
                             m.shift
                         } else {

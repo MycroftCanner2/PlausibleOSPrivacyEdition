@@ -196,12 +196,12 @@ fn c_name(name: &OsStr) -> io::Result<CString> {
 
 /// Hold the destination directory across confirmation. Relative syscalls
 /// use this descriptor even if another process later changes a pathname.
-struct Folder {
+pub(crate) struct Folder {
     path: PathBuf,
-    fd: File,
+    pub(crate) fd: File,
 }
 impl Folder {
-    fn open(path: &Path) -> io::Result<Self> {
+    pub(crate) fn open(path: &Path) -> io::Result<Self> {
         #[cfg(target_os = "macos")]
         let fd = OpenOptions::new()
             .read(true)
@@ -226,7 +226,7 @@ impl Folder {
         let m = self.fd.metadata()?;
         Ok((m.dev(), m.ino()))
     }
-    fn verify(&self) -> io::Result<()> {
+    pub(crate) fn verify(&self) -> io::Result<()> {
         if Self::open(&self.path)?.identity()? != self.identity()? {
             return Err(changed());
         }
@@ -234,7 +234,7 @@ impl Folder {
     }
 }
 
-fn open_at(dir: &File, name: &CStr, flags: libc::c_int) -> io::Result<File> {
+pub(crate) fn open_at(dir: &File, name: &CStr, flags: libc::c_int) -> io::Result<File> {
     // SAFETY: name is one NUL-terminated component. The borrowed directory
     // is live and the returned descriptor is uniquely owned on success.
     let fd = unsafe {
@@ -469,14 +469,14 @@ fn move_exclusive(from: &File, old: &CStr, to: &File, new: &CStr) -> io::Result<
 
 /// The exclusive staging file keeps incomplete bytes out of the requested
 /// destination. Only clean up our own unpublished inode, never user files.
-struct Staged<'a> {
+pub(crate) struct Staged<'a> {
     dir: &'a File,
     name: CString,
-    file: File,
+    pub(crate) file: File,
     installed: bool,
 }
 impl<'a> Staged<'a> {
-    fn new(dir: &'a File, target: &CStr) -> io::Result<Self> {
+    pub(crate) fn new(dir: &'a File, target: &CStr) -> io::Result<Self> {
         static SERIAL: AtomicU64 = AtomicU64::new(0);
         for _ in 0..256 {
             let name = CString::new(format!(
@@ -501,6 +501,27 @@ impl<'a> Staged<'a> {
             }
         }
         Err(conflict())
+    }
+    /// Use the pinned directory even if its pathname changes while staging.
+    /// Only an explicitly approved replacement can bypass exclusive creation.
+    pub(crate) fn install(mut self, target: &CStr, prior: Option<&Metadata>) -> io::Result<()> {
+        self.file.sync_all()?;
+        if !self.owned() {
+            return Err(changed());
+        }
+        if let Some(before) = prior {
+            let current = open_at(self.dir, target, libc::O_RDONLY)?;
+            crate::kernel::unchanged(before, &current.metadata()?)?;
+            let fd = self.dir.as_raw_fd();
+            // SAFETY: both names are single components in the live directory.
+            if unsafe { libc::renameat(fd, self.name.as_ptr(), fd, target.as_ptr()) } != 0 {
+                return Err(io::Error::last_os_error());
+            }
+        } else {
+            move_exclusive(self.dir, &self.name, self.dir, target)?;
+        }
+        self.installed = true;
+        Ok(())
     }
     fn owned(&self) -> bool {
         let Ok(meta) = self.file.metadata() else {
@@ -533,7 +554,7 @@ impl Drop for Staged<'_> {
 }
 
 fn copy_file(source: &Source, input: &File, dir: &File, target: &CStr) -> io::Result<()> {
-    let mut staged = Staged::new(dir, target)?;
+    let staged = Staged::new(dir, target)?;
     #[cfg(target_os = "macos")]
     {
         // SAFETY: both descriptors are valid, distinct regular files. Preserve
@@ -575,13 +596,7 @@ fn copy_file(source: &Source, input: &File, dir: &File, target: &CStr) -> io::Re
     staged
         .file
         .set_permissions(fs::Permissions::from_mode(mode))?;
-    staged.file.sync_all()?;
-    if !staged.owned() {
-        return Err(changed());
-    }
-    move_exclusive(dir, &staged.name, dir, target)?;
-    staged.installed = true;
-    Ok(())
+    staged.install(target, None)
 }
 
 #[cfg(test)]

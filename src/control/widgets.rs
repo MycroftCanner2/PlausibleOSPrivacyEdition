@@ -19,7 +19,7 @@ pub(super) fn group(c: &mut Canvas, r: Rect, title: &str) {
     label(c, r.x + 9, r.y - 3, title);
 }
 
-pub(super) fn combo(c: &mut Canvas, r: Rect, text: &str, focused: bool, owner_draw: bool) {
+pub(crate) fn combo(c: &mut Canvas, r: Rect, text: &str, focused: bool, owner_draw: bool) {
     c.fill(r, WHITE);
     c.frame(r, BLACK);
     let inner = Rect::new(r.x + 2, r.y + 2, r.w - 20, r.h - 4);
@@ -58,7 +58,7 @@ pub(super) fn combo(c: &mut Canvas, r: Rect, text: &str, focused: bool, owner_dr
     combo_arrow(c, Rect::new(r.right() - 17, r.y, 17, r.h));
 }
 
-pub(super) fn combo_arrow(c: &mut Canvas, arrow: Rect) {
+pub(crate) fn combo_arrow(c: &mut Canvas, arrow: Rect) {
     // The 7 x 9 monochrome OBM_COMBO resource is stored bottom up.
     const ARROW: &[u8] = include_bytes!("../../assets/control/COMBO.BMP");
 
@@ -81,13 +81,13 @@ pub(super) fn combo_arrow(c: &mut Canvas, arrow: Rect) {
     }
 }
 
-pub(super) enum DropResult {
+pub(crate) enum DropResult {
     Pending,
     Cancel,
     Select(usize),
 }
 
-pub(super) struct DropList {
+pub(crate) struct DropList {
     rect: Rect,
     total: usize,
     first: usize,

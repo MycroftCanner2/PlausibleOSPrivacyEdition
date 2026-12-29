@@ -64,6 +64,8 @@ dark-desktop PlausibleOS -
 dark-wallpaper Wallpaper -
 dark-max DarkManager -
 dark-about DarkAbout -
+dark-pi Pi -
+dark-providers Providers -
 accessories Accessories stockacc
 help Help stockhelpcontents
 notepad Notepad stocknp

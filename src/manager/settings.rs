@@ -7,7 +7,8 @@ use super::*;
 use crate::kernel::{read_file, write_file};
 use std::fmt::Write;
 
-const HEADER: &str = "; PlausibleOS Program Manager 1";
+const LEGACY: &str = "; PlausibleOS Program Manager 1";
+const HEADER: &str = "; PlausibleOS Program Manager 2";
 const LIMIT: usize = 2 * 1024 * 1024;
 
 // PMGSEG.C WriteINIFile and PMINIT.C ReadConfigFile. Save the normal
@@ -37,6 +38,41 @@ pub(super) struct Profile {
 }
 
 impl Manager {
+    /// Keep the source-build groups unchanged for classic VGA captures.
+    pub(crate) fn native() -> Self {
+        let mut manager = Self::default();
+        manager.install_pi();
+        manager
+    }
+
+    fn install_pi(&mut self) {
+        let target = Target::Native(Kind::Pi);
+        if self
+            .groups
+            .iter()
+            .flat_map(|g| &g.items)
+            .any(|item| item.target == target)
+        {
+            return;
+        }
+        let Some(id) = self
+            .groups
+            .iter()
+            .position(|g| g.name.eq_ignore_ascii_case("Main"))
+        else {
+            return;
+        };
+        let group = &mut self.groups[id];
+        if group.items.len() >= 50 {
+            return;
+        }
+        let (w, h) = self.client_size;
+        let frame = group.frame.unwrap_or_else(|| cascade(id, w, h));
+        let mut item = Shortcut::new(target);
+        (item.x, item.y) = group.vacant(frame);
+        group.items.push(item);
+    }
+
     /// The host opts into native settings by providing a file in its own
     /// Application Support folder. Headless and default instances do no I/O.
     pub fn with_settings(path: PathBuf) -> Self {
@@ -47,18 +83,24 @@ impl Manager {
                 .and_then(|b| String::from_utf8(b).ok())
             {
                 Some(s) => Some(s),
-                None => return Self::default(),
+                None => return Self::native(),
             },
-            Err(_) => return Self::default(),
+            Err(_) => return Self::native(),
         };
         let mut m = match &loaded {
             Some(s) => match Self::parse(s) {
                 Some(m) => m,
-                None => return Self::default(),
+                None => return Self::native(),
             },
-            None => Self::default(),
+            None => Self::native(),
         };
-        let initial = loaded.clone().unwrap_or_else(|| m.encode());
+        // Opening an old layout alone must not write a migrated profile.
+        // With Save Settings off the saved group records pass through as is.
+        let initial = if m.save_settings {
+            m.encode()
+        } else {
+            loaded.clone().unwrap_or_else(|| m.encode())
+        };
         m.profile = Some(Profile {
             path,
             loaded,
@@ -68,8 +110,18 @@ impl Manager {
     }
 
     fn encode(&self) -> String {
+        // A disabled Save Settings keeps the old group records verbatim,
+        // including their version. Upgrade only when saving new records.
+        let header = if !self.save_settings
+            && let Some(old) = self.profile.as_ref().and_then(|p| p.loaded.as_deref())
+            && old.lines().next() == Some(LEGACY)
+        {
+            LEGACY
+        } else {
+            HEADER
+        };
         let mut s = format!(
-            "{HEADER}\n[Settings]\nAutoArrange={}\nMinOnRun={}\nSaveSettings={}\n",
+            "{header}\n[Settings]\nAutoArrange={}\nMinOnRun={}\nSaveSettings={}\n",
             self.auto_arrange as u8, self.min_on_run as u8, self.save_settings as u8
         );
         if !self.save_settings {
@@ -148,7 +200,8 @@ impl Manager {
                 .then(|| x.to_owned())
         }
         let mut lines = s.lines();
-        if lines.next()? != HEADER || lines.next()? != "[Settings]" {
+        let version = lines.next()?;
+        if !matches!(version, LEGACY | HEADER) || lines.next()? != "[Settings]" {
             return None;
         }
         let mut m = Self::default();
@@ -165,7 +218,10 @@ impl Manager {
             section = lines.next()
         }
         match section {
-            None => return Some(m),
+            None => {
+                m.install_pi();
+                return Some(m);
+            }
             Some("[Groups]") => {}
             _ => return None,
         }
@@ -239,6 +295,10 @@ impl Manager {
         {
             return None;
         }
+        // Version two records the user's choice to move or delete Pi.
+        if version == LEGACY {
+            m.install_pi();
+        }
         Some(m)
     }
 
@@ -300,6 +360,41 @@ mod tests {
         assert!(Manager::parse(&saved.replace("WINFILE.EXE", "unknown")).is_none());
         assert!(Manager::parse("unrecognized").is_none());
     }
+    #[test]
+    fn pi_migrates_legacy_main_once_without_moving_existing_icons() {
+        let path = std::env::temp_dir().join(format!(
+            "plausible-pi-layout-{}-{:?}.ini",
+            std::process::id(),
+            std::thread::current().id()
+        ));
+        let original = Manager::default();
+        let old = original.encode().replacen(HEADER, LEGACY, 1);
+        std::fs::write(&path, &old).unwrap();
+        {
+            let shell = Manager::with_settings(path.clone());
+            let items = &shell.groups[3].items;
+            assert_eq!(items.len(), 9);
+            for (a, b) in items.iter().zip(&original.groups[3].items) {
+                assert_eq!((a.target, a.x, a.y), (b.target, b.x, b.y));
+            }
+            let pi = &items[8];
+            assert_eq!((pi.target, pi.x, pi.y), (Target::Native(Kind::Pi), 171, 72));
+            assert!(matches!(
+                run::command("PI", false),
+                Some(Action::Launch(Kind::Pi))
+            ));
+        }
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), old);
+        {
+            let mut shell = Manager::with_settings(path.clone());
+            shell.groups[3].items.pop();
+        }
+        let restored = Manager::with_settings(path.clone());
+        assert!(restored.icon_rect(Kind::Pi, 504, 290).is_none());
+        drop(restored);
+        std::fs::remove_file(path).unwrap();
+    }
+
     #[test]
     fn host_profile_is_opt_in() {
         let path = std::env::temp_dir().join(format!(

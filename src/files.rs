@@ -19,6 +19,7 @@ use crate::{api::*, chrome, gdi::*};
 use catalog::*;
 use layout::*;
 use operations::Operation;
+pub(crate) use operations::{Folder, Staged, open_at};
 use std::{collections::BTreeSet, path::PathBuf};
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq)]

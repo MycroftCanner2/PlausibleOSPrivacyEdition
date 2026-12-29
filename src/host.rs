@@ -247,8 +247,14 @@ impl Session {
                     }
                     continue;
                 }
-                HostAction::Open(_) if self.probe => Input::Opened(None),
+                HostAction::Open(_) | HostAction::Folder if self.probe => Input::Opened(None),
                 HostAction::Save(..) if self.probe => Input::Saved(None),
+                HostAction::Folder => {
+                    self.native_cursor(true);
+                    self.sheet = Some(Sheet::folder(&self.window));
+                    self.poll_sheet(el);
+                    continue;
+                }
                 HostAction::Open(extensions) => {
                     self.native_cursor(true);
                     self.sheet = Some(Sheet::open(&self.window, &extensions));

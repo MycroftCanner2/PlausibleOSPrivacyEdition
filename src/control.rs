@@ -9,7 +9,7 @@ mod desktop;
 mod dialog;
 mod panel;
 mod profile;
-mod widgets;
+pub(crate) mod widgets;
 
 pub use clipboard::Clipboard;
 pub use panel::Control;

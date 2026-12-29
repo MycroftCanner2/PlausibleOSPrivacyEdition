@@ -20,6 +20,7 @@ pub mod menu;
 pub mod notepad;
 pub mod organizer;
 pub mod paint;
+pub mod pi;
 pub mod pointer;
 pub mod printing;
 pub mod write;

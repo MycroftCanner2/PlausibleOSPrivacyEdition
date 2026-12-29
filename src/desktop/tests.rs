@@ -101,3 +101,39 @@ fn minimized_icon_selection_opens_system_menu_and_drag_does_not() {
     d.event(Input::Key(Key::Char('r'), m));
     assert_eq!(d.active(), Some(note));
 }
+
+#[test]
+fn pi_launches_from_main_and_uses_native_workspace_picker() {
+    crate::control::use_brand();
+    let mut desktop = Desktop::new(640, 480);
+    let client = desktop.active_client().unwrap();
+    let icon = crate::manager::Manager::native()
+        .icon_rect(Kind::Pi, client.w, client.h)
+        .unwrap();
+    let (x, y) = (client.x + icon.x + 16, client.y + icon.y + 16);
+    for _ in 0..2 {
+        desktop.event(Input::Down(x, y, Mouse::Left, Mods::default()));
+        desktop.event(Input::Up(x, y, Mouse::Left, Mods::default()));
+    }
+    assert_eq!(desktop.active_kind(), Some(Kind::Pi));
+    let id = desktop.active().unwrap();
+    let client = desktop.active_client().unwrap();
+    assert!(client.w >= 530 && client.h >= 315);
+    assert!(client.right() <= 640 && client.bottom() <= 480);
+    let (w, h) = desktop.win(id).min_size;
+    let min = crate::chrome::client(Rect::new(0, 0, w, h), true);
+    assert!(min.w >= 530 && min.h >= 315);
+    assert!(matches!(
+        desktop.event(Input::Tick(200)).as_slice(),
+        [HostAction::Redraw]
+    ));
+    let (x, y) = (client.right() - 60, client.y + 18);
+    let actions = desktop.event(Input::Down(x, y, Mouse::Left, Mods::default()));
+    assert!(matches!(actions.as_slice(), [HostAction::Folder]));
+    assert!(!desktop.file_dialog_open());
+    desktop.event(Input::Opened(None));
+    assert!(desktop.picker.is_none());
+    desktop.event(Input::Key(Key::F(1), Mods::default()));
+    assert_eq!(desktop.active_kind(), Some(Kind::Pi));
+    assert!(desktop.dialog.is_some());
+}

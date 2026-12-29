@@ -197,6 +197,13 @@ impl Desktop {
     }
     pub(super) fn choose_file(&mut self, id: Handle, picker: Picker) {
         self.picker = Some((id, picker));
+        if matches!(picker, Picker::Import("pi_workspace")) {
+            // The Win16 file dialog accepts files only. Route the native
+            // directory chooser through the same pending import handle.
+            self.capture = None;
+            self.host.push(HostAction::Folder);
+            return;
+        }
         let ext = if matches!(picker, Picker::Import("paint_palette")) {
             vec!["pal"]
         } else {

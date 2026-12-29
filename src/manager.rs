@@ -60,6 +60,7 @@ const PROGRAMS: &[Program] = &[
     app(Kind::Clock, "Clock", "CLOCK.EXE"),
     app(Kind::Charmap, "Character Map", "CHARMAP.EXE"),
     app(Kind::Help, "Windows Help", "WINHELP.EXE"),
+    app(Kind::Pi, "Pi", "PI.EXE"),
 ];
 
 fn program(kind: Kind) -> &'static Program {

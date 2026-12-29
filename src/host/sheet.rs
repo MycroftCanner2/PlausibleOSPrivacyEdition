@@ -24,6 +24,15 @@ impl Wake for Completion {
 pub(super) struct Sheet(Pin<Box<dyn Future<Output = Input>>>);
 
 impl Sheet {
+    pub fn folder(window: &Window) -> Self {
+        let dialog = AsyncFileDialog::new()
+            .set_parent(window)
+            .set_title("Choose Pi workspace");
+        Self(Box::pin(async move {
+            Input::Opened(dialog.pick_folder().await.map(|f| f.path().to_owned()))
+        }))
+    }
+
     pub fn open(window: &Window, extensions: &[&str]) -> Self {
         let mut dialog = AsyncFileDialog::new().set_parent(window).set_title("Open");
         if !extensions.is_empty() {

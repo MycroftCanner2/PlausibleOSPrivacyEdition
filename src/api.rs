@@ -72,6 +72,7 @@ pub enum HostAction {
     Beep,
     SetClipboardBitmap(Canvas),
     GetClipboardBitmap,
+    Folder, // responds with Input::Opened, like the file picker
     Open(Vec<&'static str>),
     Save(String, Vec<&'static str>), // filename, extensions without dot
     Redraw,                          // desktop changed, if app uses this for ticks
@@ -102,6 +103,7 @@ pub enum Kind {
     MediaPlayer,
     SoundRecorder,
     Help,
+    Pi,
 }
 #[derive(Debug, Clone)]
 pub enum Action {

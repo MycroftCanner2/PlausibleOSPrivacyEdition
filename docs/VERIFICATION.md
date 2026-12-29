@@ -73,6 +73,8 @@ app=dist/PlausibleOS.app/Contents/MacOS/PlausibleOS
 "$app" --snapshot dark-wallpaper dist/Wallpaper.png
 "$app" --snapshot dark-max dist/DarkManager.png
 "$app" --snapshot dark-about dist/DarkAbout.png
+"$app" --snapshot dark-pi dist/Pi.png
+"$app" --snapshot dark-providers dist/Providers.png
 "$app" --snapshot desktop dist/Desktop.png
 "$app" --snapshot about dist/About.png
 "$app" --snapshot janus dist/Janus.png

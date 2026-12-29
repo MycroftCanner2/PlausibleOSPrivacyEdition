@@ -8,8 +8,10 @@ pub fn create_app(kind: Kind, profile: Option<PathBuf>) -> Box<dyn App> {
     match kind {
         Manager => Box::new(match profile {
             Some(p) => crate::manager::Manager::with_settings(p),
+            None if crate::control::brand_active() => crate::manager::Manager::native(),
             None => crate::manager::Manager::default(),
         }),
+        Pi => Box::new(crate::pi::Pi::new(profile.is_some())),
         Calc => Box::new(crate::calc::Calc::default()),
         Notepad => Box::new(crate::notepad::Notepad::default()),
         Paint => Box::new(crate::paint::Paint::default()),
@@ -58,6 +60,7 @@ impl Window {
             Manager => (68, 48, 512, 336, 360, 240),
             // HINIT.C starts WinHelp in the right two thirds of the display.
             Help => (w / 3, 2, w - w / 3 - 2, h - 4, 332, 194),
+            Pi => (16, 32, 608, 406, 538, 361),
             Calc => (154, 110, 261, 269, 261, 269),
             Notepad => (28, 22, 608, 386, 224, 156),
             Paint => (22, 22, 614, 386, 308, 262),

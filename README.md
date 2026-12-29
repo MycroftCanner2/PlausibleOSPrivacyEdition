@@ -42,6 +42,18 @@ Double-click **dist/PlausibleOS.app** in Finder. The script also creates **dist/
 
 Program Manager, Clock and Control Panel keep app-local settings under `~/Library/Application Support/PlausibleOS/`. A fresh profile starts at the original VGA layout. Changing these controls leaves the Mac's wallpaper and system preferences alone.
 
+## Pi
+
+Open **Main → Pi → Providers** or run `PI` from Program Manager. Pick a preset or enter an OpenAI-compatible base URL. Add a key if the server needs one, then choose **Get List** or type the model ID and click **Save & Use**. For a local server, try Ollama at `http://localhost:11434/v1`. Remote servers require HTTPS.
+
+| Pi | Provider settings |
+|:---:|:---:|
+| ![Pi chat](docs/screenshots/Pi.png) | ![Add a provider and choose a model](docs/screenshots/Providers.png) |
+
+Pi saves provider names, URLs and model IDs in `Pi.json` under the app settings folder. API keys go in macOS Keychain. **Enter** sends a prompt and **Esc** stops a request. Save the transcript before changing providers or workspaces. Either change starts a new chat.
+
+Pi starts in chat mode. **Workspace** lets you choose a folder. Pi asks before each read, write or edit and sends the result to your provider. The Mac port leaves out DOS commands, DLL reloads and the original bundled models.
+
 ## Print or save a PDF
 
 In Notepad, Write, Paintbrush and Help, use **Command+P** or **File → Print** to open the Mac print panel. Choose **PDF → Save as PDF** to keep a copy. **File → Print Setup** opens Mac paper settings for this session. The document's own Page Setup controls margins. Paintbrush keeps **Control+P** for View Picture.
