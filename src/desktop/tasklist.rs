@@ -415,6 +415,7 @@ impl TaskList {
                 } else {
                     (self.r.w / 2, 14)
                 };
+                self.tracking = Some(Tracking::Caption(dx, dy));
                 self.preview_at(x - dx, y - dy);
             }
             Input::Move(x, y, _) => match self.tracking {
@@ -448,6 +449,9 @@ impl TaskList {
             _ => {}
         }
         Pending
+    }
+    pub(super) fn keyboard_move(&self) -> bool {
+        self.preview.is_some() && !matches!(self.tracking, Some(Tracking::Caption(..)))
     }
     pub(super) fn draw(&self, c: &mut Canvas) {
         crate::notepad::dialogs::frame(c, self.r, "Task List", true);
@@ -517,6 +521,10 @@ impl TaskList {
                         c.invert(Rect::new(x, y, 1, 1));
                     }
                 }
+            }
+            if self.keyboard_move() {
+                // WMMOVE.C MS_TrackMove centers the cursor in the caption.
+                crate::pointer::draw_cursor(c, p.x + p.w / 2, p.y + 13, Cursor::Arrow);
             }
         }
     }

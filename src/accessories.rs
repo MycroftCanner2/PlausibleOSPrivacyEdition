@@ -3,6 +3,7 @@
 //! The host wall clock replaces DOS GETTIME and GETDATE interrupts.
 #[cfg(test)]
 use crate::gdi::{Canvas, Rect};
+use std::cell::Cell;
 use time::OffsetDateTime;
 
 mod calendar;
@@ -15,8 +16,47 @@ pub use calendar::Calendar;
 pub use charmap::Charmap;
 pub use clock::Clock;
 
+thread_local! {
+    static REPLAY_TIME: Cell<Option<OffsetDateTime>> = const { Cell::new(None) };
+}
+
+/// Replay Clock and Calendar input at a captured wall time on this thread.
+/// Enter before creating the window so GETDATE during initialization and
+/// GETTIME during later paints see the same instant. USER ticks still advance.
+pub fn with_wall_time<T>(instant: OffsetDateTime, run: impl FnOnce() -> T) -> T {
+    struct Restore(Option<OffsetDateTime>);
+    impl Drop for Restore {
+        fn drop(&mut self) {
+            REPLAY_TIME.set(self.0);
+        }
+    }
+    let _restore = Restore(REPLAY_TIME.replace(Some(instant)));
+    run()
+}
+
 fn local_time() -> OffsetDateTime {
-    OffsetDateTime::now_local().unwrap_or_else(|_| OffsetDateTime::now_utc())
+    REPLAY_TIME.get().unwrap_or_else(|| {
+        OffsetDateTime::now_local().unwrap_or_else(|_| OffsetDateTime::now_utc())
+    })
+}
+
+#[test]
+fn replay_time_is_scoped_and_restores_the_live_clock() {
+    let initial = OffsetDateTime::UNIX_EPOCH;
+    let before = OffsetDateTime::now_utc();
+    with_wall_time(initial, || {
+        let later = initial + time::Duration::hours(1);
+        assert_eq!(with_wall_time(later, local_time), later);
+        assert_eq!(local_time(), initial);
+        assert!(
+            std::panic::catch_unwind(|| with_wall_time(later, || panic!("abort replay"))).is_err()
+        );
+        assert_eq!(local_time(), initial);
+        assert!(std::thread::spawn(local_time).join().unwrap() >= before);
+    });
+    let restored = local_time();
+    assert!((before..=OffsetDateTime::now_utc()).contains(&restored));
+    assert!(REPLAY_TIME.get().is_none());
 }
 
 // FNV-1a over row-major RGB. These values come from the corresponding

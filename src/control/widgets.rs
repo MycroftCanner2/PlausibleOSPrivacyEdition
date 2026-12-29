@@ -35,7 +35,9 @@ pub(super) fn combo(c: &mut Canvas, r: Rect, text: &str, focused: bool, owner_dr
         if focused { WHITE } else { BLACK },
     );
     c.pop_clip();
-    if focused && !owner_draw {
+    // CPCOLOR.C ComboDrawItem returns early for itemID == -1 (the
+    // initial blank scheme), otherwise it honors ODA_FOCUS.
+    if focused && (!owner_draw || !text.is_empty()) {
         // The listbox DC uses a two-color focus brush. Edges are
         // ExclusiveOr'd twice at the four corners.
         for y in inner.y..inner.bottom() {

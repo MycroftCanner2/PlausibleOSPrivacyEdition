@@ -10,6 +10,7 @@ mod commands;
 mod controls;
 mod document;
 mod gesture;
+mod keyboard;
 mod layout;
 mod msp;
 mod pcx;
@@ -133,6 +134,7 @@ pub struct Paint {
     scroll: Pt,
     scroll_drag: Option<(bool, Part)>,
     hover: Option<Pt>,
+    pointer: keyboard::Pointer,
     gesture: Gesture,
     selection: Option<Selection>,
     pick: Pick,
@@ -169,6 +171,7 @@ impl Default for Paint {
             scroll: (0, 0),
             scroll_drag: None,
             hover: None,
+            pointer: keyboard::Pointer::default(),
             gesture: Gesture::Idle,
             selection: None,
             pick: Pick::Normal,
@@ -255,6 +258,19 @@ impl Paint {
     }
 
     fn event_inner(&mut self, e: Event, w: i32, h: i32) -> Action {
+        match e {
+            Event::Move(x, y, _) | Event::Down(x, y, ..) | Event::Up(x, y, ..) => {
+                self.pointer.location = Some((x, y));
+                self.pointer.virtual_cursor = false;
+                self.pointer.tool_cursor = false;
+            }
+            Event::Command("menu_enter") => {
+                self.pointer.tool_cursor = false;
+                return Action::None;
+            }
+            Event::Blur => self.pointer = keyboard::Pointer::default(),
+            _ => {}
+        }
         if let Event::Tick(now) = e {
             self.now = now;
         }
@@ -404,40 +420,16 @@ impl App for Paint {
         format!("Paintbrush - {name}")
     }
     fn cursor(&self, x: i32, y: i32) -> Cursor {
+        if self.pointer.virtual_cursor {
+            return Cursor::Hidden;
+        }
         if self.print_setup.visible() {
             return self.print_setup.cursor(x, y);
         }
         if let Some(dialog) = &self.dialog {
             return dialog.cursor(x, y);
         }
-        let Some(pt) = self.hover else {
-            return Cursor::Arrow;
-        };
-        if self.view_picture || self.scroll_drag.is_some() {
-            return Cursor::Arrow;
-        }
-        if self.mode == Zoom::Aim {
-            return Cursor::Hidden;
-        }
-        if self.mode.grid() && self.tool == Tool::Brush {
-            return Cursor::Arrow;
-        }
-        if self.mode.overview() {
-            return Cursor::Hidden;
-        }
-        if self.pick != Pick::Normal {
-            return Cursor::Cross;
-        }
-        if self.selection.as_ref().is_some_and(|s| s.contains(pt)) {
-            return Cursor::Move;
-        }
-        match self.tool {
-            Tool::Text => Cursor::Text,
-            Tool::Roller => Cursor::Fill,
-            Tool::Pick | Tool::Lasso => Cursor::Pick,
-            Tool::Brush | Tool::Eraser | Tool::ColorEraser => Cursor::Hidden,
-            _ => Cursor::Cross,
-        }
+        self.pointer_shape()
     }
     fn inactive_title(&self) -> bool {
         self.dialog.is_some() || self.print_setup.visible()
@@ -471,10 +463,21 @@ impl App for Paint {
             );
         } else {
             self.paint_window(c, r, active, now);
+            if self.pointer.virtual_cursor
+                && let Some((x, y)) = self.pointer.location
+            {
+                self.draw_pointer(c, r.x + x, r.y + y);
+            }
         }
     }
     fn event(&mut self, e: Event, w: i32, h: i32) -> Action {
+        if self.pointer_input(&e) {
+            return Action::None;
+        }
         self.event_inner(e, w, h)
+    }
+    fn key_up(&mut self, key: Key, m: Mods, w: i32, h: i32) -> Action {
+        self.release_button(key, m, w, h)
     }
     fn dirty(&self) -> bool {
         self.doc.dirty()
@@ -551,5 +554,38 @@ impl App for Paint {
         let mut doc = Document::default();
         doc.page.clear(self.bg);
         self.replace(doc);
+    }
+}
+
+impl Paint {
+    fn pointer_shape(&self) -> Cursor {
+        let Some(pt) = self.hover else {
+            return Cursor::Arrow;
+        };
+        if self.view_picture || self.scroll_drag.is_some() {
+            return Cursor::Arrow;
+        }
+        if self.mode == Zoom::Aim {
+            return Cursor::Hidden;
+        }
+        if self.mode.grid() && self.tool == Tool::Brush {
+            return Cursor::Arrow;
+        }
+        if self.mode.overview() {
+            return Cursor::Hidden;
+        }
+        if self.pick != Pick::Normal {
+            return Cursor::Cross;
+        }
+        if self.selection.as_ref().is_some_and(|s| s.contains(pt)) {
+            return Cursor::Move;
+        }
+        match self.tool {
+            Tool::Text => Cursor::Text,
+            Tool::Roller => Cursor::Fill,
+            Tool::Pick | Tool::Lasso => Cursor::Pick,
+            Tool::Brush | Tool::Eraser | Tool::ColorEraser => Cursor::Hidden,
+            _ => Cursor::Cross,
+        }
     }
 }

@@ -13,6 +13,7 @@ mod group;
 mod hotkey;
 use hotkey::HotKey;
 mod mdi;
+mod run;
 mod settings;
 mod transfer;
 use dialog::{Dialog, Form};
@@ -67,7 +68,15 @@ fn program(kind: Kind) -> &'static Program {
 }
 
 fn resolve(text: &str) -> Option<Kind> {
-    let name = text.trim().trim_matches('"');
+    let text = text.trim();
+    let name = if let Some(quoted) = text.strip_prefix('"') {
+        quoted.strip_suffix('"')?
+    } else {
+        text
+    };
+    if name.contains('"') {
+        return None;
+    }
     PROGRAMS
         .iter()
         .find(|p| {

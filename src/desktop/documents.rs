@@ -34,7 +34,13 @@ pub fn association(path: &Path) -> Result<Kind, String> {
 }
 impl Desktop {
     pub(super) fn open_path(&mut self, path: PathBuf) {
-        let result = association(&path).and_then(|kind| {
+        self.open_with(path, None, false);
+    }
+    pub(super) fn open_with(&mut self, path: PathBuf, preferred: Option<Kind>, minimized: bool) {
+        // Apply the same file-class and directory-entry checks whether the
+        // caller named the program explicitly or relied on an association.
+        let result = association(&path).and_then(|associated| {
+            let kind = preferred.unwrap_or(associated);
             let mut app = create_app(kind, self.profile.clone());
             let metadata = std::fs::symlink_metadata(&path).map_err(|e| e.to_string())?;
             if !metadata.is_file() {
@@ -42,12 +48,17 @@ impl Desktop {
             }
             app.load(&path)?;
             if let Some(id) = self.active()
-                && self.win(id).kind == Kind::Files
+                && !minimized
+                && (self.win(id).kind == Kind::Files
+                    || (preferred.is_some() && self.win(id).kind == Kind::Manager))
                 && self.win(id).app.minimize_on_use()
             {
                 self.minimize(id)
             }
-            self.launch_window(kind, Some(app));
+            let id = self.launch_window(kind, Some(app));
+            if minimized {
+                self.minimize(id);
+            }
             Ok(())
         });
         if let Err(e) = result {

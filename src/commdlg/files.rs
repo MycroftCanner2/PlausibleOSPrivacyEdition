@@ -105,7 +105,7 @@ pub(super) fn list(dir: &Path, spec: &str, hidden: bool) -> Result<Listing, Stri
     Ok(out)
 }
 
-pub(super) fn resolve(text: &str, dir: &Path, home: &Path) -> PathBuf {
+pub(crate) fn resolve(text: &str, dir: &Path, home: &Path) -> PathBuf {
     if text == "~" {
         return home.to_owned();
     }

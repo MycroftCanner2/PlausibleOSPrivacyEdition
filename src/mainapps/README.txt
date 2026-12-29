@@ -1,6 +1,10 @@
 # Getting started with PlausibleOS
 
-Double-click a program in Main or Accessories. To launch an accessory by name, choose File > Run in Program Manager. Try NOTEPAD, PBRUSH, CALC or WRITE.
+Double-click a program in Main or Accessories. To launch an accessory by name, choose File > Run in Program Manager. Try NOTEPAD, PBRUSH, CALC or WRITE. To open a document, follow the program name with its path in quotes, for example NOTEPAD "~/Documents/My notes.txt".
+
+Press F1 for Help. Use Tab to select a link, then press Enter. You can also choose Contents or Search from the Help menu.
+
+To use the Janus wallpaper, open Control Panel > Settings > Desktop. Press left Option+F to select the wallpaper file, type J and press Enter. Minimize your windows to see the desktop. Choose (None) to restore the original background.
 
 ## The window controls
 
@@ -22,7 +26,7 @@ Choose VGA Desktop for the original 640 by 480 desktop. Choose Resizable Desktop
 
 Open and Save As use the Windows file dialog. Choose Mac to switch to the native file picker. The files you save are real Mac files. To keep an original untouched, choose Save As and give the copy a new name.
 
-Try opening a text file in Notepad. Paintbrush reads BMP, PNG and JPEG pictures and saves BMP and PNG files. Write can open and save Write documents.
+Try opening a text file in Notepad. Paintbrush reads BMP, PNG, JPEG, indexed PCX and monochrome MSP pictures. You can save in any of those formats except JPEG. Write can open and save Write documents.
 
 ## Tools in Main
 

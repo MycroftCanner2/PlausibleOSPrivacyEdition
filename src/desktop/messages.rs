@@ -31,6 +31,14 @@ impl Desktop {
     }
     fn route(&mut self, input: Input) {
         match input {
+            Input::KeyUp(key, m) => {
+                if let Some(id) = self.active() {
+                    let client = self.frame(id).client();
+                    let action = self.win_mut(id).app.key_up(key, m, client.w, client.h);
+                    self.handle_action(id, action, client, false);
+                }
+                return;
+            }
             Input::Opened(path) => return self.picker_response(path, false),
             Input::Saved(path) => return self.picker_response(path, true),
             Input::Resize(w, h) => return self.resize(w.max(640), h.max(480)),
@@ -203,13 +211,22 @@ impl Desktop {
             .iter()
             .position(|r| r.contains(x, y))
     }
+    fn init_menu(&mut self, id: Handle) {
+        if self.menu_focus.is_none() && self.win(id).kind == Kind::Paint {
+            self.dispatch(id, Event::Command("menu_enter"));
+        }
+    }
     fn open_menu(&mut self, id: Handle, i: usize, key: bool) {
+        self.init_menu(id);
         let win = self.win(id);
         let menus = win.app.menus();
         let Some((title, items)) = menus.get(i) else {
             return;
         };
         if !menu::enabled(title, items) {
+            if key {
+                self.clear_menu();
+            }
             return;
         }
         let r = win.bar(self.frame(id));
@@ -429,6 +446,9 @@ impl Desktop {
             return;
         }
         if k == Key::F(10) {
+            if !icon {
+                self.init_menu(id);
+            }
             if self.menu_focus.is_some() {
                 self.clear_menu()
             } else {

@@ -236,6 +236,12 @@ impl Mixer {
                 self.set(next);
             }
             Event::Text(s) if self.field < 6 => {
+                // Windows consumes the character that activates a button.
+                // macOS can also deliver that space as text after focus
+                // moves to the Hue edit. Only digits can replace its value.
+                if !s.bytes().any(|b| b.is_ascii_digit()) {
+                    return Result::Pending;
+                }
                 let text = self.typing.get_or_insert_default();
                 text.extend(
                     s.chars()
@@ -350,6 +356,20 @@ impl Mixer {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn nondigits_do_not_erase_the_selected_mixer_value() {
+        let mut mixer = Mixer::new(0xc0c0c0);
+        for text in [" ", "abc", ""] {
+            mixer.event(&Event::Text(text.into()));
+            assert_eq!(mixer.hls, [160, 0, 181]);
+            assert!(mixer.typing.is_none());
+        }
+        for text in ["1", " ", "2", "x3"] {
+            mixer.event(&Event::Text(text.into()));
+        }
+        assert_eq!(mixer.hls[0], 123);
+    }
+
     #[test]
     fn hls_primaries_and_achromatic_default() {
         assert_eq!(rgb_to_hls([192; 3]), [160, 0, 181]);

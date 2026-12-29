@@ -454,3 +454,44 @@ fn drag_copy_to_exposed_startup_caption() {
     assert_eq!(pm.startup_items(), vec![(Kind::Files, false)]);
     assert_eq!(pm.groups[0].items[0].x, 21);
 }
+
+#[test]
+fn arrange_accessories_preserves_selection_and_uses_five_columns() {
+    let mut pm = Manager::default();
+    command(&mut pm, "group3");
+    command(&mut pm, "arrange");
+    // The earlier Accessories reference has the same five-column positions
+    // as Window > Arrange Icons in the stock six-column group.
+    assert_eq!(client_hash(&pm), 0xc88059a913f76fb3);
+    assert!(matches!(
+        key(&mut pm, Key::Enter),
+        Action::Launch(Kind::Write)
+    ));
+}
+
+#[test]
+fn run_dispatches_one_document_after_correcting_a_quote() {
+    let mut pm = Manager::default();
+    command(&mut pm, "run");
+    event(
+        &mut pm,
+        Event::Text(r#"NOTEPAD.EXE "/tmp/report 1.txt"#.into()),
+    );
+    assert!(matches!(key(&mut pm, Key::Enter), Action::Message(..)));
+    assert!(pm.dialog.is_some());
+    event(&mut pm, Event::Text("\"".into()));
+    event(
+        &mut pm,
+        Event::Key(
+            Key::Char('m'),
+            Mods {
+                alt: true,
+                ..Default::default()
+            },
+        ),
+    );
+    assert!(
+        matches!(key(&mut pm,Key::Enter),Action::LaunchFileMinimized(Kind::Notepad,file) if file==std::path::Path::new("/tmp/report 1.txt"))
+    );
+    assert!(pm.dialog.is_none());
+}

@@ -225,6 +225,27 @@ mod tests {
     }
 
     #[test]
+    fn vga_color_scheme_from_setup_profile() {
+        // The rebuilt CONTROL.EXE used APPS/SETUP/CONTROL.SRC as its
+        // CONTROL.INI. With the installer presets, P selects Pastel.
+        let mut panel = Control::default();
+        let mut c = Canvas::new(640, 480);
+        let client = Rect::new(26, 64, 422, 194);
+        for e in [
+            Event::Key(Key::Enter, Mods::default()),
+            Event::Key(Key::Char('p'), Mods::default()),
+            Event::Text("p".into()),
+        ] {
+            panel.event(e, client.w, client.h);
+        }
+        panel.overlay(&mut c, client, 0);
+        assert_eq!(
+            rgb_checksum(&c, Rect::new(24, 40, 274, 344)),
+            0x0fe8f804e08ac202
+        );
+    }
+
+    #[test]
     fn vga_basic_custom_and_mixer_palettes() {
         let mut c = Canvas::new(640, 480);
         let client = Rect::new(26, 64, 422, 194);
@@ -235,6 +256,7 @@ mod tests {
                 panel.event(Event::Key(Key::Tab, Mods::default()), client.w, client.h);
             }
             panel.event(Event::Key(Key::Space, Mods::default()), client.w, client.h);
+            panel.event(Event::Text(" ".into()), client.w, client.h);
             panel.overlay(&mut c, client, 0);
             assert_eq!(rgb_checksum(&c, Rect::new(24, 40, 535, 344)), expected);
         }

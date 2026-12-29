@@ -1055,3 +1055,130 @@ fn win16_pcx_from_scratch_with_original_wallpaper() {
         0x5f421ca0e74753bf,
     );
 }
+
+#[test]
+fn keyboard_selects_tools_sizes_and_both_colors_without_moving_mac_pointer() {
+    let mut p = Paint::default();
+    let m = Mods::default();
+    event(&mut p, Event::Move(294, 176, m));
+    for k in [Key::Tab, Key::Up, Key::Up, Key::Up, Key::Insert] {
+        event(&mut p, Event::Key(k, m));
+        if matches!(k, Key::Insert | Key::Delete) {
+            p.key_up(k, m, W, H);
+        }
+    }
+    assert_eq!(p.tool, Tool::Pick);
+    assert_eq!(p.pointer.location, Some((45, 17)));
+    assert_eq!(p.cursor(294, 176), Cursor::Hidden);
+    assert!(p.pointer.tool_cursor);
+    cmd(&mut p, "menu_enter");
+    assert!(!p.pointer.tool_cursor);
+    for k in [
+        Key::Tab,
+        Key::Down,
+        Key::Insert,
+        Key::Tab,
+        Key::Right,
+        Key::Up,
+        Key::Right,
+        Key::Delete,
+    ] {
+        event(&mut p, Event::Key(k, m));
+        if matches!(k, Key::Insert | Key::Delete) {
+            p.key_up(k, m, W, H);
+        }
+    }
+    assert_eq!(p.size, 2);
+    assert_eq!(p.bg, 0xff0000);
+    event(&mut p, Event::Key(Key::Left, m));
+    event(&mut p, Event::Key(Key::Insert, m));
+    p.key_up(Key::Insert, m, W, H);
+    assert_eq!(p.fg, 0xc0c0c0);
+    event(&mut p, Event::Move(0, 0, m));
+    assert_eq!(p.cursor(0, 0), Cursor::Arrow);
+    assert!(!p.dirty());
+}
+
+#[test]
+fn keyboard_zoom_aim_tracks_arrow_pels_then_insert_commits() {
+    let mut p = Paint::default();
+    let m = Mods::default();
+    event(&mut p, Event::Move(294, 176, m));
+    cmd(&mut p, "in");
+    for k in [Key::Right, Key::Right, Key::Down, Key::Down] {
+        event(&mut p, Event::Key(k, m));
+        if matches!(k, Key::Insert | Key::Delete) {
+            p.key_up(k, m, W, H);
+        }
+    }
+    assert_eq!(p.hover, Some((233, 175)));
+    event(&mut p, Event::Key(Key::Insert, m));
+    assert_eq!(p.mode, Zoom::Aim);
+    p.key_up(Key::Insert, m, W, H);
+    assert!(p.mode.grid());
+    assert_eq!(p.scroll, (233 * 8, 175 * 8));
+    assert!(!p.dirty());
+    event(&mut p, Event::Key(Key::Escape, m));
+    assert_eq!(p.mode, Zoom::Normal);
+    event(&mut p, Event::Blur);
+    assert!(!p.pointer.virtual_cursor);
+}
+
+#[test]
+fn insert_and_delete_drag_once_per_press_until_matching_release() {
+    let m = Mods::default();
+    let mut p = Paint {
+        bg: 0xff0000,
+        size: 0,
+        ..Paint::default()
+    };
+    let l = calc_wnds(&p, W, H);
+    for (key, other, ink, row) in [
+        (Key::Insert, Key::Delete, BLACK, 12),
+        (Key::Delete, Key::Insert, 0xff0000, 14),
+    ] {
+        let (x, y) = l.to_screen((30, row));
+        event(&mut p, Event::Move(x, y, m));
+        event(&mut p, Event::Key(key, m));
+        event(&mut p, Event::Key(Key::Right, m));
+        event(&mut p, Event::Key(key, m));
+        p.key_up(other, m, W, H);
+        assert!(p.key_dragging());
+        event(&mut p, Event::Key(Key::Right, m));
+        event(&mut p, Event::Key(Key::Right, Mods { shift: true, ..m }));
+        p.key_up(key, m, W, H);
+        assert!(!p.key_dragging());
+        assert!(matches!(p.gesture, Gesture::Idle));
+        event(&mut p, Event::Key(Key::Right, m));
+        p.key_up(key, m, W, H);
+        for x in 30..34 {
+            assert_eq!(raster::color_at(&p.doc.page, (x, row)), ink);
+        }
+        assert_eq!(raster::color_at(&p.doc.page, (34, row)), WHITE);
+        assert_eq!(p.scroll, (0, 0));
+        cmd(&mut p, "undo");
+        assert!(!p.dirty());
+    }
+}
+
+#[test]
+fn keyboard_drag_cancel_and_focus_loss_discard_preview_and_stale_release() {
+    let m = Mods::default();
+    let mut p = Paint::default();
+    for stop in [
+        Event::Key(Key::Escape, m),
+        Event::Command("menu_enter"),
+        Event::Blur,
+    ] {
+        event(&mut p, Event::Move(294, 176, m));
+        event(&mut p, Event::Key(Key::Insert, m));
+        event(&mut p, Event::Key(Key::Down, m));
+        assert!(p.dirty());
+        event(&mut p, stop);
+        assert!(!p.key_dragging());
+        p.key_up(Key::Insert, m, W, H);
+        event(&mut p, Event::Key(Key::Right, m));
+        assert!(!p.dirty());
+        assert!(p.doc.page.pixels.iter().all(|&c| c == WHITE));
+    }
+}

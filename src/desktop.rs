@@ -303,6 +303,9 @@ impl Desktop {
         if let Some((d, _)) = &self.file_dialog {
             return d.cursor(x, y);
         }
+        if self.task_list.as_ref().is_some_and(|t| t.keyboard_move()) {
+            return Cursor::Hidden;
+        }
         if self.task_list.is_some() || self.dialog.is_some() || self.popup.is_some() {
             return Cursor::Arrow;
         }
@@ -408,6 +411,9 @@ impl Desktop {
         let r = self.frame(id).client();
         let tick = matches!(event, Event::Tick(_));
         let action = self.win_mut(id).app.event(event, r.w, r.h);
+        self.handle_action(id, action, r, tick)
+    }
+    fn handle_action(&mut self, id: Handle, action: Action, r: Rect, tick: bool) {
         match action {
             Action::None => {}
             Action::Launch(k) | Action::LaunchMinimized(k) => {
@@ -458,6 +464,8 @@ impl Desktop {
                 self.save(id, matches!(action, Action::SaveAs), Continuation::Nothing)
             }
             Action::OpenFile(path) => self.open_path(path),
+            Action::LaunchFile(kind, path) => self.open_with(path, Some(kind), false),
+            Action::LaunchFileMinimized(kind, path) => self.open_with(path, Some(kind), true),
             Action::Export(op, name) => {
                 self.picker = Some((id, Picker::Export(op)));
                 self.ask_file(HostAction::Save(

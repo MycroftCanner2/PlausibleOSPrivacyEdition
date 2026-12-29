@@ -49,6 +49,7 @@ pub enum Input {
     Move(i32, i32, Mods),
     Scroll(i32, i32, i32, i32, Mods), // point, then dx,dy in lines (positive up)
     Key(Key, Mods),
+    KeyUp(Key, Mods),
     Text(String), // typed text only, exclude shortcuts, include space
     Paste(String),
     PasteBitmap(Canvas), // response to GetClipboard
@@ -110,6 +111,8 @@ pub enum Action {
     Launch(Kind),
     LaunchMinimized(Kind),
     OpenFile(PathBuf),
+    LaunchFile(Kind, PathBuf),
+    LaunchFileMinimized(Kind, PathBuf),
     Open,
     Save,
     SaveAs,
@@ -169,6 +172,10 @@ pub trait App {
     fn menus(&self) -> Vec<Menu>;
     fn draw(&self, c: &mut Canvas, r: Rect, active: bool, now: u64); // absolute client, clipped by caller
     fn event(&mut self, e: Event, w: i32, h: i32) -> Action; // local client coords; capture until up
+    /// A physical release ends simulated mouse buttons in Paintbrush.
+    fn key_up(&mut self, _key: Key, _m: Mods, _w: i32, _h: i32) -> Action {
+        Action::None
+    }
     /// During initial HELP_PARTIALKEY only the search dialog is visible.
     fn overlay_only(&self) -> bool {
         false

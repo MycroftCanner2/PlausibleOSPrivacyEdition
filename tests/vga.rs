@@ -252,6 +252,7 @@ fn sequence(d: &mut Desktop, keys: &str) {
             "f6" => Key::F(6),
             "f7" => Key::F(7),
             "f8" => Key::F(8),
+            "f9" => Key::F(9),
             "f10" => Key::F(10),
             "left" => Key::Left,
             "right" => Key::Right,
@@ -267,6 +268,9 @@ fn sequence(d: &mut Desktop, keys: &str) {
         if let Key::Char(ch) = keycode {
             d.event(Input::Text(ch.to_string()));
         }
+        if matches!(keycode, Key::Insert | Key::Delete) {
+            d.event(Input::KeyUp(keycode, Mods::default()));
+        }
         if keycode == Key::Space {
             d.event(Input::Text(" ".into()));
         }
@@ -278,6 +282,9 @@ fn system_menus() {
     let mut n = 0;
     for (name, keys) in [
         ("npsystem", "f10 left down"),
+        ("npsizestart", "f10 left down s"),
+        ("npsizing", "f10 left down s left left up up"),
+        ("nptaskmove", "f10 left down w f10 down m right down"),
         ("npmove", "f10 left down m right down"),
         ("npsize", "f10 left down s right right down down"),
         ("stockparentmove", "f10 left left down m right down"),
@@ -322,6 +329,67 @@ fn system_menus() {
 fn keyboard_workflows() {
     let mut n = 0;
     for (kind, name, keys, ms, pointer) in [
+        (Kind::Manager, "stocka", "f10 w 3 f10 w a", 0, false),
+        (
+            Kind::Control,
+            "ctrlresDeskpats",
+            "right right right right enter tab space",
+            550,
+            true,
+        ),
+        (
+            Kind::Control,
+            "ctrlresDeskRepeat",
+            "right right right right enter",
+            550,
+            true,
+        ),
+        (Kind::Control, "ctrlresSetupPastel", "enter p", 0, false),
+        (Kind::Paint, "painttab", "tab", 550, false),
+        (
+            Kind::Paint,
+            "pbpick",
+            "tab up up up insert f10 p",
+            550,
+            false,
+        ),
+        (Kind::Paint, "pbpicktool", "tab up up up insert", 550, false),
+        (Kind::Paint, "pbcolors", "f10 o e", 550, true),
+        (Kind::Paint, "pbcolorstab", "tab f10 o e", 550, false),
+        (Kind::Paint, "pbcursor", "f10 v c", 550, false),
+        (
+            Kind::Paint,
+            "pbzoomdone",
+            "f10 v i right right down down insert",
+            550,
+            false,
+        ),
+        (
+            Kind::Paint,
+            "pbzoomin",
+            "f10 v i right right down down",
+            550,
+            false,
+        ),
+        (Kind::Paint, "pbzoomout", "f10 v o", 550, false),
+        (Kind::Paint, "pbbrushtab", "tab f10 o b", 550, false),
+        (Kind::Paint, "pbimagesecond", "tab f10 o i", 550, false),
+        (Kind::Paint, "pbpage", "tab f10 f t", 0, false),
+        (
+            Kind::Control,
+            "ctrlresMixer",
+            "enter tab space tab tab tab space",
+            0,
+            false,
+        ),
+        (Kind::Control, "ctrlresActualMouse", "f10 s m", 0, true),
+        (
+            Kind::Control,
+            "ctrlresDeskHost",
+            "right right right right enter",
+            0,
+            true,
+        ),
         (
             Kind::Control,
             "ctrlresColorTuned",
@@ -497,4 +565,142 @@ fn keyboard_workflows() {
         }
     }
     assert_eq!(n, 0);
+}
+
+/// Replay the autotype sequences from the corresponding db.conf files.
+/// Wall times come from the source-built Clock and Calendar VGA captures.
+#[test]
+fn accessory_dialogs() {
+    use plausibleos::accessories::with_wall_time;
+    use time::macros::datetime;
+
+    let early = datetime!(2026-12-28 22:51 -07:00);
+    let late = datetime!(2026-12-28 22:55 -07:00);
+    let mut n = 0;
+    for (kind, name, keys, at) in [
+        (Kind::Calendar, "calalarm", "f10 a c", late),
+        (Kind::Calendar, "calday", "f10 o d", late),
+        (Kind::Calendar, "calmark", "f6", early),
+        (Kind::Calendar, "calremove", "f10 e r", late),
+        (Kind::Calendar, "calshow", "f4", early),
+        (Kind::Calendar, "calspecial", "f7", early),
+        (
+            Kind::Clock,
+            "clockfont",
+            "f10 s f",
+            datetime!(2026-12-28 22:56:20 -07:00),
+        ),
+    ] {
+        n += with_wall_time(at, || {
+            let mut d = Desktop::standalone(kind);
+            sequence(&mut d, keys);
+            compare(&mut d, name)
+        });
+    }
+    assert_eq!(n, 0);
+}
+
+/// These five captures include the Windows mouse pointer at the VGA center.
+#[test]
+fn accessory_windows() {
+    use plausibleos::accessories::with_wall_time;
+    use time::macros::datetime;
+    let mut n = 0;
+    for (kind, name, keys, at) in [
+        (
+            Kind::Clock,
+            "clock",
+            "",
+            datetime!(2026-12-28 22:27:37 -07:00),
+        ),
+        (
+            Kind::Clock,
+            "clocka",
+            "f10 s a",
+            datetime!(2026-12-28 22:29:18 -07:00),
+        ),
+        (
+            Kind::Calendar,
+            "cal",
+            "",
+            datetime!(2026-12-28 22:27 -07:00),
+        ),
+        (
+            Kind::Calendar,
+            "calm",
+            "f9",
+            datetime!(2026-12-28 22:29 -07:00),
+        ),
+        (
+            Kind::Charmap,
+            "char",
+            "",
+            datetime!(2026-12-28 22:27 -07:00),
+        ),
+    ] {
+        n += with_wall_time(at, || {
+            let mut d = Desktop::standalone(kind);
+            sequence(&mut d, keys);
+            d.event(Input::Move(320, 240, Mods::default()));
+            d.event(Input::Tick(550));
+            let mut c = d.render().clone();
+            plausibleos::pointer::draw_cursor(&mut c, 320, 240, d.cursor(320, 240));
+            compare_frame(&c, name)
+        });
+    }
+    assert_eq!(n, 0);
+}
+/// Replay CALSAVE's appointment and note edits. Supply the Save As result
+/// through USER, then compare the original binary as well as the VGA image.
+#[test]
+fn calendar_saved() {
+    use plausibleos::accessories::with_wall_time;
+    use time::macros::datetime;
+    with_wall_time(datetime!(2026-12-28 22:29 -07:00), || {
+        let mut d = Desktop::standalone(Kind::Calendar);
+        sequence(&mut d, "home h e l l o tab n o t e s f10 f a");
+        let dir = std::path::PathBuf::from(format!(
+            "target/calendar-save-replay-{}",
+            std::process::id()
+        ));
+        std::fs::create_dir(&dir).unwrap();
+        let path = dir.join("SAMPLE.CAL");
+        d.event(Input::Saved(Some(path.clone())));
+        let bytes = std::fs::read(&path).unwrap();
+        std::fs::remove_file(&path).unwrap();
+        std::fs::remove_dir(&dir).unwrap();
+        d.event(Input::Move(320, 240, Mods::default()));
+        let mut c = d.render().clone();
+        plausibleos::pointer::draw_cursor(&mut c, 320, 240, d.cursor(320, 240));
+        let n = compare_frame(&c, "calsave");
+        assert_eq!(
+            bytes,
+            std::fs::read("src/accessories/calendar/sample.cal").unwrap()
+        );
+        assert_eq!(n, 0);
+    });
+}
+
+/// A known difference and a positive control for the difference viewer.
+/// The port leaves the Games group empty. Count every changed pixel and
+/// reject changes elsewhere in the frame, including the other three groups.
+#[test]
+fn tiled_desktop_reports_the_empty_games_group() {
+    let mut d = Desktop::new(640, 480);
+    sequence(&mut d, "f10 w t");
+    let c = d.render();
+    let n = compare_frame(c, "stockpit");
+    let img = image::open("tests/vga/stockpit_clean.png")
+        .unwrap()
+        .to_rgb8();
+    for (x, y, p) in img.enumerate_pixels() {
+        let actual = c.pixels[(y * 640 + x) as usize].to_be_bytes();
+        if p.0 != actual[1..] {
+            assert!(
+                (350..=473).contains(&x) && (116..=160).contains(&y),
+                "unexpected difference at {x},{y}"
+            );
+        }
+    }
+    assert_eq!(n, 1200, "review the intentional Games difference");
 }

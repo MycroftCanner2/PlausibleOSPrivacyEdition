@@ -1,126 +1,162 @@
-file	sha256	launch	autotype
-calc_clean.png	e3d21cdcc4a6d17d4b13b3f0e483f5fa85923a13328d315cde635100e540b2fe	win calc	-
-cards_clean.png	323637219908ef190af5ded57b2cf7385aa03c00694d9a16435155c3508c4ed8	win cardfile	-
-clip_clean.png	4de8cc1a8afca12f8002f24d023debaaba6913ac2732135a4a0e094b782e4bdf	win clipbrd	-
-ctrlresColorTuned_clean.png	d47a456169700cf35f987cf9bb335dbc0648befc9f9cd9a61a4e89c1bcb32322	win control	-w 4 -p 0.23 enter , , , , tab space , , , ,
-ctrlresDeskMenus_clean.png	1133237900541bf74acc61afe73633cc022e1cd3774fe07ee904a82b9bbb0b97	win control	-w 4 -p 0.23 f10 s , , , ,
-ctrlresMyColor_clean.png	09a5815f0d7c3f30740346f528239d2a3b36d4ced6579360db4c3a4c4991d0ec	win control	-w 4 -p 0.23 enter , , , ,
-ctrlresMySound_clean.png	ffa43cffe007c04b0522ee6c9d4a43a7065b1cd1db4dd09a56dec18a1b2d3bd2	win control	-w 4 -p 0.23 f10 s s , , , ,
-ctrlresRight_clean.png	22c84f14d8682e6edde9c26e08eea8efdb0258aabad6c478e257d89acb6057f3	win control	-w 4 -p 0.23 f10 s , , , , right , , ,
-ctrlres_clean.png	d8c9891e2ea3eb0bccdb6b1dfe3bf6c9a5826e68119b118fcb600ce7c4234800	win control	-
-desktop_pointer.png	d31eed43c89024ed240c1ace4dfc041c5b1591d735c597690121c5a7d63e1260	win	pointer at 320,240
-helpcalc_clean.png	e8b119a57010e615e03c4b8393641845b56ab63e906c8bbacc5d1ac8bf1968d2	win calc	-w 4 -p 0.23 f10 h c , , , ,
-helpcalcsearch_clean.png	22502fe367e44aa2bd017e19ea738855c07104670142c6f055ba096c932063b9	win calc	-w 4 -p 0.23 f10 h s , , , ,
-helpcalctopic_clean.png	b54b9b72422cbce1167a57df2edceac2a688908a79598f1276617a50f8ae2d63	win calc	-w 4 -p 0.23 f10 h c , , , , tab enter , , , ,
-helphelp_clean.png	29ba3de926a46ba9d110244acc96105f2c990e39d7b766f831ee34479a2cdf61	win notepad	-w 4 -p 0.23 f10 h h , , , ,
-helpnp_clean.png	42c33b3452788b3a3bcafff5862f92eac9f8c4b5c5764c30c182ebed1d578400	win notepad	-w 4 -p 0.23 f10 h c , , , ,
-helpnpbook_clean.png	3fec9f2cd24c4829d13d37d67b2428eca58dedf5f51247cbdecec97e92082a8d	win notepad	-w 4 -p 0.23 f10 h c , , , , , f10 b , , , ,
-helpnpbookmark_clean.png	64d1468069bfbcd4d80438753ffebe47f46a9921961b998dcab03d6dab9bf343	win notepad	-w 4 -p 0.23 f10 h c , , , , f10 m , , , ,
-helpnpcopy_clean.png	78fddbffec97f0db71992b27481e08a712bf67b476e68d1ba7a5aa5c1f84ee01	win notepad	-w 4 -p 0.23 f10 h c , , , , f10 e c , , , ,
-helpnpdefine_clean.png	d028b789fe57df3df8c10d5096105a988ec7b1b34a0978fc81754c9bebf1958e	win notepad	-w 4 -p 0.23 f10 h c , , , , f10 m d , , , ,
-helpnpedit_clean.png	9a402f451d6d83ed0df9667a9d09c27e4352030676a3d349ae191900d6a0e928	win notepad	-w 4 -p 0.23 f10 h c , , , , , f10 e , , , ,
-helpnpfile_clean.png	4fb99d46e1647b208bb49f1045e539eeaa0cf6ac6755e897b409ffa6b6d142e1	win notepad	-w 4 -p 0.23 f10 h c , , , , , f10 f , , , ,
-helpnpfirsthist_clean.png	05e8611085a8a120d6dfa331e1902c8e34da74bc36ec933ccea2b0281db403dd	win notepad	-w 4 -p 0.23 f10 h c , , , , t , , , ,
-helpnphist_clean.png	72ee3c6e12ae8e3c7dca21923f56d3fc48a34af67ac28a91fca0b49a360fcd6d	win notepad	-w 4 -p 0.23 f10 h c , , , , tab tab enter , , , t , , , ,
-helpnphistory_clean.png	ec7159522a151ff80b801ccd4add02a82bb4b34b3c3d870e4242f9f4c7f1635f	win notepad	-w 4 -p 0.23 f10 h c , , , , , tab tab enter , , , , y , , , ,
-helpnphmenu_clean.png	ed7859112fa62b4ed1fdcb970a0819ea7a1c6455a25045d99030244af8fc3323	win notepad	-w 4 -p 0.23 f10 h c , , , , , f10 h , , , ,
-helpnpsearch_clean.png	f82fec12bf76925d3313c97f7804ee33425076c69b130f5bfb8747331be545e8	win notepad	-w 4 -p 0.23 f10 h s , , , ,
-helpnpsearchdate_clean.png	50984556899a13061296f7d37b9d4f86314a72f37f55b7aea5e6ddf280cf1b6c	win notepad	-w 4 -p 0.23 f10 h s , , , , d a t e enter , , , ,
-helpnptab_clean.png	d384f1db8e080b5247a5d28b5515801e66af6fff41082b9e998b4130e72f35a4	win notepad	-w 4 -p 0.23 f10 h c , , , , tab , , , ,
-helppaint_clean.png	02c773a56a5f7b56ed485ca22f2ca11d32f89eb896c5060c43984dd9f77b36cc	win pbrush	-w 4 -p 0.23 f10 h c , , , ,
-helppaintsearch_clean.png	a018ecfe739a6d06996717311aa5ce63a5d6954a44134e9b894755b666493a07	win pbrush	-w 4 -p 0.23 f10 h s , , , ,
-np_clean.png	11a1e56c17c1b159984cfd837b213253825b23d0a75d588aaf082accc23e86c6	win notepad	-
-npdirty_clean.png	9c7274994c797e455811c0af9d132e5371c06839887d1b7a7d443fb5c9b56c5b	win notepad	-w 4 -p 0.23 h i , , f10 f x , , , ,
-npf10_clean.png	6b4057cc92321dfbfcc03ec60e9158895017d566ad848dd49155692f6acabc72	win notepad	-w 4 -p 0.23 f10 f , , , ,
-npiconsys_clean.png	92d3601efda2b9871da07d34dc8f7cc0674e69e9b135faf75fbe998a6955cfc3	win notepad	-w 4 -p 0.23 f10 left down n , , , f10 down , , , ,
-npmaxsys_clean.png	72318bf1107ed0c60890616e83c853aef18827643a4944fc245dab8779ba6bc3	win notepad	-w 4 -p 0.23 f10 left down x , , , f10 left down , , , ,
-npmenus_clean.png	28592efe83c65470f3219b74f805a0070fb4a3e82dfc04424aabbdff6677d230	win notepad	-w 4 -p 0.23 f10 s f , , ,
-npmove_clean.png	6688d6e5e166090cbc4df1353be2bc5cfcd050f789ff5ed0c3791d0b9ae08dee	win notepad	-w 4 -p 0.23 f10 left down m right down , , , ,
-nppage_clean.png	86c9498a520389fe670502dbef3793e961b9f433f2d17125c455e2662ae47bb7	win notepad	-w 4 -p 0.23 f10 f t , , ,
-npprint_clean.png	9431b29c78e1081c5ef583e3208004b356935a4299201e04dfe6f1fc959b9e96	win notepad	-w 4 -p 0.23 f10 f r , , ,
-npsize_clean.png	1dfb18975b93f0828ab6f1521ed64355f44b41826ad3ceb849b6fbe128f654ed	win notepad	-w 4 -p 0.23 f10 left down s right right down down , , , ,
-npswitch_clean.png	386178bb2258c9f2735605120006f70e1bcd162478e424fc51ff50bd01838cfe	win notepad	-w 4 -p 0.23 f10 left down w , , , ,
-npswitchdown_clean.png	d5c2501cb2b5324fd79f7e0d6492552e814ea3e4545d8690f58619fc3102c6bc	win notepad	-w 4 -p 0.23 f10 left down w , , , , down , , , ,
-npswitchsys_clean.png	d53dae709f02c5de438844fb09f36a8819da3d5506f642edd75be530c001fa5e	win notepad	-w 4 -p 0.23 f10 left down w , , , , down tab tab f10 down , , , ,
-npswitchtab2_clean.png	d0ceba3d69e8381d2995f5ad6b136ef7587c9b3238f78b879df3d026ec53388e	win notepad	-w 4 -p 0.23 f10 left down w , , , , down tab tab , , , ,
-npswitchtab_clean.png	0b388b62d0a0d007e569fbc925994f39a7a5fc05ed9ddabcbcf1394692508031	win notepad	-w 4 -p 0.23 f10 left down w , , , , down tab , , , ,
-npsystem_clean.png	6decc1ee197e727a875a6c00fc487351f02ada8904ece3f053d5c24c4ee242ab	win notepad	-w 4 -p 0.23 f10 left down , , , ,
-nptaskmoved_clean.png	de6c27f0ffb76ec7699fb2a9d9874781d4c8f2013dfd90fa3c634c075a358bf5	win notepad	-w 4 -p 0.23 f10 left down w , , , , f10 down m right down enter , , , ,
-nptext_clean.png	3c6ef6ae8b3bc2677dd7f5e969aa261f35e7464abd0735580d75a8e23cbf4a9b	win notepad	-w 4 -p 0.23 h e l l o space w o r l d enter t e s t , , ,
-npwrap_clean.png	a07b154257fbef316c2bbde8db64f101262c606c5e00d23d9e275e1a191b6119	win notepad	-w 4 -p 0.23 f10 e w , , , ,
-packfull_clean.png	4a4752fd2084e1f81df4ebcd14038e9ec04ab37523c6e16a1a4595462a264244	win packager	-
-paint_clean.png	eb319591ad0233329195eef096c72a94a756bbd428b0d021b0c0cf5feaf6a78d	win pbrush	-
-pbbrush_clean.png	64a85b65f5e304e61863a0ff844e3515df30cec59675aed5d88dd3dcba62d964	win pbrush	-w 4 -p 0.23 f10 o b , , , ,
-pbfile_clean.png	37777886e947b65472e6ba30bebdb2d1b9fd4700d91d678d7cd05f481240c47b	win pbrush	-w 4 -p 0.23 f10 f , , , ,
-pbfnttab_clean.png	1df5ac40cb95ecb1ce07cd3905c80f46327201e9bf958e0e4f87aa8741e12572	win pbrush	-w 4 -p 0.23 tab , , , f10 t f , , , ,
-pbimage_clean.png	e7fdb834315307c146b2fc78e09944774ceee1427d1fa16772f2fe1e96586013	win pbrush	-w 4 -p 0.23 f10 o i , , , ,
-pbopts_clean.png	81e4dc69ec9060950d5eef38dc0c55725548c62a85491fe26a7227328f63298c	win pbrush	-w 4 -p 0.23 f10 o , , , ,
-pif_clean.png	3135b42cf75b7416529f5fa336a45b1399efe88d8d86326a8681200123ac0fbc	win pifedit	-
-pifadv_clean.png	ea7c0c0dcd3785144d8aad1a70a330120ad3b50918207535fe54de789d38fe03	win pifedit	-w 4 -p 0.23 tab tab tab tab tab tab tab tab tab tab tab tab tab tab tab space , , , ,
-pifstandard_clean.png	2ffdc30e8f7113601ce40ccdd5c0519d8e671d6f1115bb2acc446ca3df094151	win pifedit	-w 4 -p 0.23 f10 m s , , , , enter , , , ,
-print_clean.png	830828b02f7d7a554b15eca9f4b03f47aa1fb4d63e1d13b17b053c1f70fc1699	win printman	-
-recorder_clean.png	f59593d9edd686b93d29be077a7a9e9c6542510199f469fb03cb40a131a8f428	win recorder	-
-sci_clean.png	dd0b17276b3644d7736d7b16c392eb2788da890e2277d94a60b17f2c552a0553	win calc	-
-stockacc_clean.png	60ef267ab54fd1b540a28dc469ac0cb830b0fc1a7c972078a7237911f1d6586f	win	-w 4 -p 0.23 f10 w 3 , , ,
-stockbkg_clean.png	55184b05caa4c9e428649376bf1117f549a1e03308c1cadee01fb3d6d21c0d86	win	-w 4 -p 0.23 f10 left left down n , , , ,
-stockcalculator_clean.png	65c24fa6705351a5ea47207179ccb2738aefad7f999c7b165cc84aee89cd9de1	win	-w 4 -p 0.23 f10 w 3 , , , , down right , , , enter , , , ,
-stockclip_clean.png	2783210b185cd1cb8840fc8bb6f1e4a512307566ec936effd565636a2cf8a96d	win	-w 4 -p 0.23 right right right enter , , , ,
-stockcontrol_clean.png	963d52674b9d79924709465b0cc4b72b186fb139e44da4c641208315b25a9737	win	-w 4 -p 0.23 right enter , , , ,
-stockcopy_clean.png	9e770e2611a805ea9927383928e0f51f5e20c0071bc7dd95faf216629f7bce07	win	-w 4 -p 0.23 f8 , , , ,
-stockdel_clean.png	c39fa2970d7c4fe3a5e25b4c336be54695da67150a32273625ab54838ab3e47c	win	-w 4 -p 0.23 delete , , , ,
-stockdrop_clean.png	c85ae7caff8f92a12edb256efe1a74acdb7402d47ccf3610d88a0afcf3900fbb	win	-w 4 -p 0.23 f7 , , , f4 , , , ,
-stockexit_clean.png	1e6a938f23e84bb1690ae0941a884a34b22432e1fec8853cb026399a750544d5	win	-w 4 -p 0.23 f10 f x , , ,
-stockfile_clean.png	48b3c928befb18f1f057d2c9d22b0b2b4393afe05e46c37cc38a6de528ee6f93	win	-w 4 -p 0.23 f10 f , , , ,
-stockgrp_clean.png	6ec83ad3b8732b52e9542b33e306be05aba535ef465c05bc3474928458222c00	win	-w 4 -p 0.23 f10 f n , , , up enter , , , ,
-stockhelp_clean.png	1c6f73e5208383e54ced7c75bb37bb7d0d92355bbc9b61ad534f1c4752844055	win	-w 4 -p 0.23 f10 h , , , ,
-stockhelpcontents_clean.png	f0d3007a53b56200b069be8dc6b66762195bffc641b5fb9b8430d635f9a23b2b	win	-w 4 -p 0.23 f10 h c , , , ,
-stockhelpmin_clean.png	31f96603d2699ba771ce32ba2776dbeba5f54c6b75837f953d3f60f4f7c454da	win	-w 4 -p 0.23 f10 h c , , , , , f10 left down n , , , ,
-stockhelpsearch_clean.png	d554757795a7f06ef78e82634fa80bc77c7c0eaef2edd3c12d79ca33a8257d35	win	-w 4 -p 0.23 f10 h s , , , ,
-stockhelptab_clean.png	6c08b8c7b2b02e202c42834b02700e8c486e94c0e3ecb646d60e1e2a4b25c8c9	win	-w 4 -p 0.23 f10 h c , , , , , tab , , , ,
-stockhelptopic_clean.png	607d7c8cdeed1fe5388794e168a1431d7acdfff6db664031b6ffe503b1929dc7	win	-w 4 -p 0.23 f10 h c , , , , , tab enter , , , ,
-stockmax_clean.png	035ac924f9ca65e3274124ba1846e22b4446228e3db855ab538d1c676750c5a1	win	-w 4 -p 0.23 f10 left down x , , , ,
-stockmove_clean.png	81f694740437cf861374e4347c2d97506db24d1af9f31e64f97f44032db32fb5	win	-w 4 -p 0.23 f7 , , , ,
-stocknew_clean.png	6ef003354f2b75d02384fba7957a6cf9cceaedc24dedbcf8f9fd87f939a28ff5	win	-w 4 -p 0.23 f10 f n , , ,
-stocknp_clean.png	262734c07b5ccf0b3d7c2e86ca7c5254b8c59d75bd02bd64aa83707dfc5714bd	win	-w 4 -p 0.23 f10 w 3 , , , , n , , , enter , , , ,
-stocknpi_clean.png	ac4cdea9d72d9f58ac08157162c4f4f80b0266544479d7b085c4a821edb7eb19	win	-w 4 -p 0.23 f10 f n , , , , , enter , , , , ,
-stocknpparentmove_clean.png	f2fb7b3c276355db0b350fe14f8c4a746f1c9d5e8fcf329d87924be36d015d39	win	-w 4 -p 0.23 f10 w 3 , , , , n , , , enter , , , , f10 left down m right down , , , ,
-stocknpparentsize_clean.png	951a33997e352b5558e965b12b7fed352ce70739fc706d0ff295452c6f9e8d33	win	-w 4 -p 0.23 f10 w 3 , , , , n , , , enter , , , , f10 left down s right right , , , ,
-stocknpswitch_clean.png	bf8af827c886a7b54dfd83a7e17c3348b19769f731617e354868be847b20b30c	win	-w 4 -p 0.23 f10 w 3 , , , , n , , , enter , , , , f10 left down w , , , ,
-stocknpsystem_clean.png	5aea8294832e92b5c33fdfc146abbc581580a0c90f1ee74cc51013bdb748bdde	win	-w 4 -p 0.23 f10 w 3 , , , , n , , , enter , , , , f10 left down , , , ,
-stockoptions_clean.png	4bfd1bb56b565ea0bd66cbd3f545c81c1fb783b415187e4e582f2e944a4dfdfa	win	-w 4 -p 0.23 f10 o , , , ,
-stockpaint_clean.png	e19f6ce4807d11caef5bbb8273dd5a47a608002ed34126f542bc4bcf87df2701	win	-w 4 -p 0.23 f10 w 3 , , , , p , , , enter , , , ,
-stockparenticon_clean.png	eb675bf1323c60b45c617d2f2fecc39dd41ebd010f380303cf7106d243360a07	win	-w 4 -p 0.23 f10 left left down n , , , f10 down , , , ,
-stockparentmove_clean.png	4016b4e5c54fa83df4b00bf73c251876dde72c75b744fb0d2ad8f1a38cb3c102	win	-w 4 -p 0.23 f10 left left down m right down , , , ,
-stockparentmoved_clean.png	8c6acecd8b97f79f7dd31d21ad5bd68a833f18a5b8d3d04b073dc4cebeb85508	win	-w 4 -p 0.23 f10 left left down m right down enter , , , ,
-stockparentsize_clean.png	f019ce704dd3b32108c907706548ee66a57212b5b5cc32f17f64a0e7695e62d9	win	-w 4 -p 0.23 f10 left left down s right right , , , ,
-stockparentsys_clean.png	c738146c22a199c39fb569b73782bd7fa70df6ebe888b6932170299c4931171e	win	-w 4 -p 0.23 f10 left left down , , , ,
-stockparenttask_clean.png	b5b3c1bb1ee71b57ae3d89c0015e9c167027f43bb3297f6fa4bb57283fdd3f75	win	-w 4 -p 0.23 f10 left left down w , , , ,
-stockparentupleft_clean.png	b2b63262ca138f10c97c287a494e92049df008d98f8c689eeeffb06be5af439f	win	-w 4 -p 0.23 f10 left left down m left up , , , ,
-stockpif_clean.png	e556bbf2c6d4213ac0165e309c536c2fc43f439dbe965c8d1b8a996c6959b606	win	-w 4 -p 0.23 down enter , , , ,
-stockprint_clean.png	e9b3ce1258bd9231f0f0bae13f8782471539afe5d902f008376fd1dcde51722f	win	-w 4 -p 0.23 right right enter , , , ,
-stockpropc_clean.png	6131eee6509bab6b605ccba980ab17551067cdfdb963a1fe698e9975e08e2638	win	-w 4 -p 0.23 f10 f p , , , ,
-stockrun2_clean.png	d9e67e5c9eee2de4ca59eec1846d815d7e4d38054ff2226e054cbe86547cdf68	win	-w 4 -p 0.23 f10 f r , , ,
-stocksystem_clean.png	3495b544433ec32ac2fcf3d4029736c67cfaa05a11c8b5ade86e9b4572d48229	win	-w 4 -p 0.23 f10 left down , , , ,
-stockvga_clean.png	e7ea9d8855b6cf56f443b10e538d150bba3533893e40a9aba56f848cd54523c2	win	-
-stockwindow_clean.png	464ed2570365bf4d0d5131cb2b7fcbfb6365fa460b006abead364fa2836c4f9e	win	-w 4 -p 0.23 f10 w , , , ,
-stockwm_clean.png	9fda6f0536b7d9a3c9099c696234e8c68c71f19f918af387732c4634426b4f28	win	-w 4 -p 0.23 f10 w 3 , , , , enter , , , ,
-tty_clean.png	933f69f9825ce4d91559ddef5351754491ca5d524c09e4a8a07ba671029ad484	win terminal	-w 4 -p 0.23 enter
-wavemedia_clean.png	6e9d815e34d4581b83575c934c055d9304416b842c5938fd3dfd8715a46c3c43	win mplayer	-
-waveplayerloaded_clean.png	87cb133e840899dadc493c24881819be8daa4a4c7b5a56b9d346a0c7f3d6506f	win MPLAYER.EXE CHECK.WAV	-
-waveplayerscale_clean.png	a42dac16d624da4dc9ac979526046cadde9435887eb88cd00f34340a2cca64a7	win MPLAYER.EXE CHECK.WAV	-w 4 -p 0.23 f10 s , , , ,
-waveplayertime_clean.png	ecd05c352cafef61ce2b57903de21c77478a04171a9bb29cb5b17e5ac22ad45e	win MPLAYER.EXE CHECK.WAV	-w 4 -p 0.23 f10 s t , , , ,
-waverec11_clean.png	3888d76ce4729b8edaac331cdf3f0f18de2a41bbd184ad4af7280431b234ac2d	win SOUNDREC.EXE CHECK11.WAV	-
-wavesound_clean.png	0a1e7ad2a64a637c81f883e5a1aa14d23c90ad6a1a4f7851dadba003ddca4d5e	win soundrec	-
-wfind_clean.png	6cb69747952e34051053e99686d5027ec537c0bef391901fd34fd2ac710cd998	win write	-w 4 -p 0.23 a f10 n f , , , ,
-wfonts_clean.png	4b086e0434e229535b6c62032bd2e67ebbce00b5c39e258ae6eb3ea82f07a8a3	win write	-w 4 -p 0.23 f10 c f , , , ,
-wfooter_clean.png	89e92da6b58f6aa93766f03721789a7c3983e80b6dd8fe66b92ca13dfc4408d8	win write	-w 4 -p 0.23 f10 d f , , , ,
-wgo_clean.png	1362fdbda700d972aa12181db6865226840046a72882e020acc9e562a594debc	win write	-w 4 -p 0.23 a f4 , , , ,
-wheader_clean.png	e9182cff9255b646f109812fee53ff89c93150dc0e4a4b9b9fc315ce87570eb9	win write	-w 4 -p 0.23 f10 d h , , , ,
-windent_clean.png	cc6a8a18def799e7fb62fa1d639416c1d7d4c2230731eabd4c1280b20b37e70a	win write	-w 4 -p 0.23 f10 p i , , , ,
-wlayout_clean.png	fc2c74ae0f539e44773bc3db4d4abc27593597c7373e7341428e4388513b92a2	win write	-w 4 -p 0.23 f10 d p , , , ,
-wmenu_clean.png	9eb77253227b4dbaa9500d517aed036fe68acc97eaa46e23a67d3aeef8f240c4	win write	-w 4 -p 0.23 f10 f , , , right , , , right , , , right , , , right , , , right , , , right , , ,
-wreplace_clean.png	3764ed7f7cf6274f5cbb7d190f5c2863ef909ca502071ed48491ffcc452ebfff	win write	-w 4 -p 0.23 a f10 n e , , , ,
-write_clean.png	d4d0aa75b40e2ae64929da22467e091b4e33b2fd5e336bf3f760416ecaf723f9	win write	-
-wruler_clean.png	932bb07985c9f65a1db7e978315bd9edacbd5334385ff6a85a57ef8924726a95	win write	-w 4 -p 0.23 f10 d r , , ,
-wtabs_clean.png	e70734db8a96fd18eac33e1c92f52882bb00bde1489556d9b3db2b5c1f8078d1	win write	-w 4 -p 0.23 f10 d t , , , ,
-wtype_clean.png	0fe182f89544d4aa824a0f4c681cabb776655fef79dfde1e89ec4dcb8abf980b	win write	-w 4 -p 0.23 h e l l o space w o r l d enter t e s t , , ,
+file	sha256	launch	autotype	original_capture
+cal_clean.png	67536c6e48003a7c03e5f3c7e9bf339fd81fdf230ca809cb198fa3c6b94cf51c	win calendar	-	cal.png
+calalarm_clean.png	ee1d2a630dd18a7ddab1fad08b95196138a0c1917270dfb46289ce80d68ff494	win calendar	-w 4 -p 0.23 f10 a c , , , ,	calalarm_clean.png
+calc_clean.png	e3d21cdcc4a6d17d4b13b3f0e483f5fa85923a13328d315cde635100e540b2fe	win calc	-	calc_clean.png
+calday_clean.png	a81ae23de2d7eab5b8ec522eb9cbc1dad16c882613a3ae92ee72895b9b819f3f	win calendar	-w 4 -p 0.23 f10 o d , , , ,	calday_clean.png
+calm_clean.png	d0f301df13bdb1b7963a1420676bb0d8e06f1562c84edffcb779e7df0a37d502	win calendar	-w 4 -p 0.23 f9	calm.png
+calmark_clean.png	05e2e6bba3a15ab50350e2a10764b1693bf3f570260f622614bee839ca1071ea	win calendar	-w 4 -p 0.23 f6 , , , ,	calmark_clean.png
+calremove_clean.png	d5c5097c993378ec59676aff8b59556cb5f2227d0e2d0c5a1e2b52df53941481	win calendar	-w 4 -p 0.23 f10 e r , , , ,	calremove_clean.png
+calsave_clean.png	e5b8dcefb1ba7860164f3dc6f1f4073872b46b578c70cf8be87b0e84c9ab077f	win calendar	-w 4 -p 0.23 home h e l l o tab n o t e s , , , f10 f a , , , s a m p l e enter , , , ,	calsave.png
+calshow_clean.png	5f03cc342dcbf934b79fcf9d4fe373bc224bd36c017097aadb6d5ba1bbaf75b6	win calendar	-w 4 -p 0.23 f4 , , , ,	calshow_clean.png
+calspecial_clean.png	e7792a286c6bad79c6dd8ebdad595c4b1729d7960f834c32261c18302cadf379	win calendar	-w 4 -p 0.23 f7 , , , ,	calspecial_clean.png
+cards_clean.png	323637219908ef190af5ded57b2cf7385aa03c00694d9a16435155c3508c4ed8	win cardfile	-	cards_clean.png
+char_clean.png	49f783669409ac4e8b76ac1cc566f21dcfa242090e08b0d356e2b2a76d8222c5	win charmap	-	char.png
+clip_clean.png	4de8cc1a8afca12f8002f24d023debaaba6913ac2732135a4a0e094b782e4bdf	win clipbrd	-	clip_clean.png
+clock_clean.png	640b6a61b7906193af68eed034223cbd94e155642ffcdb66be63c4e527ddb81b	win clock	-	clock.png
+clocka_clean.png	1ea29f24333a45ee1d3d107bd5ecc544d25e27fd8d1633703c3c567fe96d10ff	win clock	-w 4 -p 0.23 f10 s a	clocka.png
+clockfont_clean.png	2798cd698c2fd4aa5dbc6742e478177f180c605c20d174a70b9c472fc0b7a144	win clock	-w 4 -p 0.23 f10 s f , , , ,	clockfont_clean.png
+ctrlresActualMouse_clean.png	1af785c2d38bccd13d81b4bd34ffaae9a38226015b22b15be574be5c4dcc834c	win control	-w 4 -p 0.23 f10 s m , , , ,	ctrlresActualMouse.png
+ctrlresColorTuned_clean.png	d47a456169700cf35f987cf9bb335dbc0648befc9f9cd9a61a4e89c1bcb32322	win control	-w 4 -p 0.23 enter , , , , tab space , , , ,	ctrlresColorTuned_clean.png
+ctrlresDeskHost_clean.png	5da2404222762b4a285ef2cafb7687b91a7b45b209209911caf190c119925e77	win control	-w 4 -p 0.23 right right right right enter , , ,	ctrlresDeskHost.png
+ctrlresDeskMenus_clean.png	1133237900541bf74acc61afe73633cc022e1cd3774fe07ee904a82b9bbb0b97	win control	-w 4 -p 0.23 f10 s , , , ,	ctrlresDeskMenus_clean.png
+ctrlresDeskRepeat_clean.png	e5bc2b8e0c28a3542b36db699e2cc22920f7127d10858c9ce175a366c651ae7b	win control	-w 4 -p 0.23 right , right , right , right , , enter , , , ,	ctrlresDeskRepeat.png
+ctrlresDeskpats_clean.png	ce93dfe1ac286a1c815fc31139ea6cc36d92d819b7b1c1f5a4060f90ab4020e1	win control	-w 4 -p 0.23 right right right right enter , , tab space , , ,	ctrlresDeskpats.png
+ctrlresMixer_clean.png	acc68f8b7115169b2749876047571f3456b89cffb034f18991fdf699e25010a5	win control	-w 4 -p 0.23 enter , , tab space , , tab tab tab space , , ,	ctrlresMixer_clean.png
+ctrlresMyColor_clean.png	09a5815f0d7c3f30740346f528239d2a3b36d4ced6579360db4c3a4c4991d0ec	win control	-w 4 -p 0.23 enter , , , ,	ctrlresMyColor_clean.png
+ctrlresMySound_clean.png	ffa43cffe007c04b0522ee6c9d4a43a7065b1cd1db4dd09a56dec18a1b2d3bd2	win control	-w 4 -p 0.23 f10 s s , , , ,	ctrlresMySound_clean.png
+ctrlresRight_clean.png	22c84f14d8682e6edde9c26e08eea8efdb0258aabad6c478e257d89acb6057f3	win control	-w 4 -p 0.23 f10 s , , , , right , , ,	ctrlresRight_clean.png
+ctrlresSetupPastel_clean.png	a1dd3393126f0f6e3a2b354082a6ce21e5e3c14d0467297f21b635cfc5f6c578	win control	-w 4 -p 0.23 enter , , , , p , , , ,	ctrlresSetupPastel_clean.png
+ctrlres_clean.png	d8c9891e2ea3eb0bccdb6b1dfe3bf6c9a5826e68119b118fcb600ce7c4234800	win control	-	ctrlres_clean.png
+desktop_pointer.png	d31eed43c89024ed240c1ace4dfc041c5b1591d735c597690121c5a7d63e1260	win	pointer at 320,240	last.png
+helpcalc_clean.png	e8b119a57010e615e03c4b8393641845b56ab63e906c8bbacc5d1ac8bf1968d2	win calc	-w 4 -p 0.23 f10 h c , , , ,	helpcalc_clean.png
+helpcalcsearch_clean.png	22502fe367e44aa2bd017e19ea738855c07104670142c6f055ba096c932063b9	win calc	-w 4 -p 0.23 f10 h s , , , ,	helpcalcsearch_clean.png
+helpcalctopic_clean.png	b54b9b72422cbce1167a57df2edceac2a688908a79598f1276617a50f8ae2d63	win calc	-w 4 -p 0.23 f10 h c , , , , tab enter , , , ,	helpcalctopic_clean.png
+helphelp_clean.png	29ba3de926a46ba9d110244acc96105f2c990e39d7b766f831ee34479a2cdf61	win notepad	-w 4 -p 0.23 f10 h h , , , ,	helphelp_clean.png
+helpnp_clean.png	42c33b3452788b3a3bcafff5862f92eac9f8c4b5c5764c30c182ebed1d578400	win notepad	-w 4 -p 0.23 f10 h c , , , ,	helpnp_clean.png
+helpnpbook_clean.png	3fec9f2cd24c4829d13d37d67b2428eca58dedf5f51247cbdecec97e92082a8d	win notepad	-w 4 -p 0.23 f10 h c , , , , , f10 b , , , ,	helpnpbook_clean.png
+helpnpbookmark_clean.png	64d1468069bfbcd4d80438753ffebe47f46a9921961b998dcab03d6dab9bf343	win notepad	-w 4 -p 0.23 f10 h c , , , , f10 m , , , ,	helpnpbookmark_clean.png
+helpnpcopy_clean.png	78fddbffec97f0db71992b27481e08a712bf67b476e68d1ba7a5aa5c1f84ee01	win notepad	-w 4 -p 0.23 f10 h c , , , , f10 e c , , , ,	helpnpcopy_clean.png
+helpnpdefine_clean.png	d028b789fe57df3df8c10d5096105a988ec7b1b34a0978fc81754c9bebf1958e	win notepad	-w 4 -p 0.23 f10 h c , , , , f10 m d , , , ,	helpnpdefine_clean.png
+helpnpedit_clean.png	9a402f451d6d83ed0df9667a9d09c27e4352030676a3d349ae191900d6a0e928	win notepad	-w 4 -p 0.23 f10 h c , , , , , f10 e , , , ,	helpnpedit_clean.png
+helpnpfile_clean.png	4fb99d46e1647b208bb49f1045e539eeaa0cf6ac6755e897b409ffa6b6d142e1	win notepad	-w 4 -p 0.23 f10 h c , , , , , f10 f , , , ,	helpnpfile_clean.png
+helpnpfirsthist_clean.png	05e8611085a8a120d6dfa331e1902c8e34da74bc36ec933ccea2b0281db403dd	win notepad	-w 4 -p 0.23 f10 h c , , , , t , , , ,	helpnpfirsthist_clean.png
+helpnphist_clean.png	72ee3c6e12ae8e3c7dca21923f56d3fc48a34af67ac28a91fca0b49a360fcd6d	win notepad	-w 4 -p 0.23 f10 h c , , , , tab tab enter , , , t , , , ,	helpnphist_clean.png
+helpnphistory_clean.png	ec7159522a151ff80b801ccd4add02a82bb4b34b3c3d870e4242f9f4c7f1635f	win notepad	-w 4 -p 0.23 f10 h c , , , , , tab tab enter , , , , y , , , ,	helpnphistory_clean.png
+helpnphmenu_clean.png	ed7859112fa62b4ed1fdcb970a0819ea7a1c6455a25045d99030244af8fc3323	win notepad	-w 4 -p 0.23 f10 h c , , , , , f10 h , , , ,	helpnphmenu_clean.png
+helpnpsearch_clean.png	f82fec12bf76925d3313c97f7804ee33425076c69b130f5bfb8747331be545e8	win notepad	-w 4 -p 0.23 f10 h s , , , ,	helpnpsearch_clean.png
+helpnpsearchdate_clean.png	50984556899a13061296f7d37b9d4f86314a72f37f55b7aea5e6ddf280cf1b6c	win notepad	-w 4 -p 0.23 f10 h s , , , , d a t e enter , , , ,	helpnpsearchdate_clean.png
+helpnptab_clean.png	d384f1db8e080b5247a5d28b5515801e66af6fff41082b9e998b4130e72f35a4	win notepad	-w 4 -p 0.23 f10 h c , , , , tab , , , ,	helpnptab_clean.png
+helppaint_clean.png	02c773a56a5f7b56ed485ca22f2ca11d32f89eb896c5060c43984dd9f77b36cc	win pbrush	-w 4 -p 0.23 f10 h c , , , ,	helppaint_clean.png
+helppaintsearch_clean.png	a018ecfe739a6d06996717311aa5ce63a5d6954a44134e9b894755b666493a07	win pbrush	-w 4 -p 0.23 f10 h s , , , ,	helppaintsearch_clean.png
+np_clean.png	11a1e56c17c1b159984cfd837b213253825b23d0a75d588aaf082accc23e86c6	win notepad	-	np_clean.png
+npdirty_clean.png	9c7274994c797e455811c0af9d132e5371c06839887d1b7a7d443fb5c9b56c5b	win notepad	-w 4 -p 0.23 h i , , f10 f x , , , ,	npdirty_clean.png
+npf10_clean.png	6b4057cc92321dfbfcc03ec60e9158895017d566ad848dd49155692f6acabc72	win notepad	-w 4 -p 0.23 f10 f , , , ,	npf10_clean.png
+npiconsys_clean.png	92d3601efda2b9871da07d34dc8f7cc0674e69e9b135faf75fbe998a6955cfc3	win notepad	-w 4 -p 0.23 f10 left down n , , , f10 down , , , ,	npiconsys_clean.png
+npmaxsys_clean.png	72318bf1107ed0c60890616e83c853aef18827643a4944fc245dab8779ba6bc3	win notepad	-w 4 -p 0.23 f10 left down x , , , f10 left down , , , ,	npmaxsys_clean.png
+npmenus_clean.png	28592efe83c65470f3219b74f805a0070fb4a3e82dfc04424aabbdff6677d230	win notepad	-w 4 -p 0.23 f10 s f , , ,	npmenus_clean.png
+npmove_clean.png	6688d6e5e166090cbc4df1353be2bc5cfcd050f789ff5ed0c3791d0b9ae08dee	win notepad	-w 4 -p 0.23 f10 left down m right down , , , ,	npmove_clean.png
+nppage_clean.png	86c9498a520389fe670502dbef3793e961b9f433f2d17125c455e2662ae47bb7	win notepad	-w 4 -p 0.23 f10 f t , , ,	nppage_clean.png
+npprint_clean.png	9431b29c78e1081c5ef583e3208004b356935a4299201e04dfe6f1fc959b9e96	win notepad	-w 4 -p 0.23 f10 f r , , ,	npprint_clean.png
+npsize_clean.png	1dfb18975b93f0828ab6f1521ed64355f44b41826ad3ceb849b6fbe128f654ed	win notepad	-w 4 -p 0.23 f10 left down s right right down down , , , ,	npsize_clean.png
+npsizestart_clean.png	7623d23e73722fbe90f65e8b2fe6269d5b1c4deb0fbbb11c74ffaeaeb15ce2cc	win notepad	-w 4 -p 0.23 f10 left down s , , , ,	npsizestart_clean.png
+npsizing_clean.png	da300197f0634603ac44832ec3dfc72c21f3d9f5d6c0a60045ffe78875827497	win notepad	-w 4 -p 0.23 f10 left down s , , , left , left , up , up , , , ,	npsizing_clean.png
+npswitch_clean.png	386178bb2258c9f2735605120006f70e1bcd162478e424fc51ff50bd01838cfe	win notepad	-w 4 -p 0.23 f10 left down w , , , ,	npswitch_clean.png
+npswitchdown_clean.png	d5c2501cb2b5324fd79f7e0d6492552e814ea3e4545d8690f58619fc3102c6bc	win notepad	-w 4 -p 0.23 f10 left down w , , , , down , , , ,	npswitchdown_clean.png
+npswitchsys_clean.png	d53dae709f02c5de438844fb09f36a8819da3d5506f642edd75be530c001fa5e	win notepad	-w 4 -p 0.23 f10 left down w , , , , down tab tab f10 down , , , ,	npswitchsys_clean.png
+npswitchtab2_clean.png	d0ceba3d69e8381d2995f5ad6b136ef7587c9b3238f78b879df3d026ec53388e	win notepad	-w 4 -p 0.23 f10 left down w , , , , down tab tab , , , ,	npswitchtab2_clean.png
+npswitchtab_clean.png	0b388b62d0a0d007e569fbc925994f39a7a5fc05ed9ddabcbcf1394692508031	win notepad	-w 4 -p 0.23 f10 left down w , , , , down tab , , , ,	npswitchtab_clean.png
+npsystem_clean.png	6decc1ee197e727a875a6c00fc487351f02ada8904ece3f053d5c24c4ee242ab	win notepad	-w 4 -p 0.23 f10 left down , , , ,	npsystem_clean.png
+nptaskmove_clean.png	4c33cd453887f1d03a1e1fde498f0e5902dfdfd253434c6762ebb21a0842e78d	win notepad	-w 4 -p 0.23 f10 left down w , , , , f10 down m right down , , , ,	nptaskmove_clean.png
+nptaskmoved_clean.png	de6c27f0ffb76ec7699fb2a9d9874781d4c8f2013dfd90fa3c634c075a358bf5	win notepad	-w 4 -p 0.23 f10 left down w , , , , f10 down m right down enter , , , ,	nptaskmoved_clean.png
+nptext_clean.png	3c6ef6ae8b3bc2677dd7f5e969aa261f35e7464abd0735580d75a8e23cbf4a9b	win notepad	-w 4 -p 0.23 h e l l o space w o r l d enter t e s t , , ,	nptext_clean.png
+npwrap_clean.png	a07b154257fbef316c2bbde8db64f101262c606c5e00d23d9e275e1a191b6119	win notepad	-w 4 -p 0.23 f10 e w , , , ,	npwrap_clean.png
+packfull_clean.png	4a4752fd2084e1f81df4ebcd14038e9ec04ab37523c6e16a1a4595462a264244	win packager	-	packfull_clean.png
+paint_clean.png	eb319591ad0233329195eef096c72a94a756bbd428b0d021b0c0cf5feaf6a78d	win pbrush	-	paint_clean.png
+painttab_clean.png	45b0df7403665269ec87284b0c0d82acd1eae34c8a4b48f797e89a3aace6f4be	win pbrush	-w 4 -p 0.23 tab , , , ,	painttab_clean.png
+pbbrush_clean.png	64a85b65f5e304e61863a0ff844e3515df30cec59675aed5d88dd3dcba62d964	win pbrush	-w 4 -p 0.23 f10 o b , , , ,	pbbrush_clean.png
+pbbrushtab_clean.png	191094d274480f72bf04637eabac305fbde705db1a3aa1081284449b85df29d3	win pbrush	-w 4 -p 0.23 tab , , , f10 o b , , , ,	pbbrushtab_clean.png
+pbcolors_clean.png	de4acbe7117517e58b91daa88f05b5566271096a48df82c412f8fadcdfbb95df	win pbrush	-w 4 -p 0.23 f10 o e , , , ,	pbcolors_clean.png
+pbcolorstab_clean.png	c54b8ce5f222168c50ee769f38552637d533293012c001d33f2a62699d9312dc	win pbrush	-w 4 -p 0.23 tab , , , f10 o e , , , ,	pbcolorstab_clean.png
+pbcursor_clean.png	382d5d37278960882a8f59f6ae8303f00c1425e0e4583bd8e8d4cf830ce7733a	win pbrush	-w 4 -p 0.23 f10 v c , , , ,	pbcursor_clean.png
+pbfile_clean.png	37777886e947b65472e6ba30bebdb2d1b9fd4700d91d678d7cd05f481240c47b	win pbrush	-w 4 -p 0.23 f10 f , , , ,	pbfile_clean.png
+pbfnttab_clean.png	1df5ac40cb95ecb1ce07cd3905c80f46327201e9bf958e0e4f87aa8741e12572	win pbrush	-w 4 -p 0.23 tab , , , f10 t f , , , ,	pbfnttab_clean.png
+pbimage_clean.png	e7fdb834315307c146b2fc78e09944774ceee1427d1fa16772f2fe1e96586013	win pbrush	-w 4 -p 0.23 f10 o i , , , ,	pbimage_clean.png
+pbimagesecond_clean.png	dceb2e245d74fb65da709545364c8c992266e90229c2831eafbcf72ce6db586a	win pbrush	-w 4 -p 0.23 tab , , , , , , f10 o i , , , , ,	pbimagesecond_clean.png
+pbopts_clean.png	81e4dc69ec9060950d5eef38dc0c55725548c62a85491fe26a7227328f63298c	win pbrush	-w 4 -p 0.23 f10 o , , , ,	pbopts_clean.png
+pbpage_clean.png	3b198a7b6c61c91e39940bd02349f356181dc8b1dadb5def0187bda8c2ecc81a	win pbrush	-w 4 -p 0.23 tab , , , , f10 f t , , , ,	pbpage_clean.png
+pbpick_clean.png	40909bbd65470ea51c43ca168dbc0767d94cd0637012ffe4e5b81c85470c5cbc	win pbrush	-w 4 -p 0.23 tab up up up insert , , , f10 p , , , ,	pbpick_clean.png
+pbpicktool_clean.png	d4e224d61b5d329756cb9780ff2476bd79b1f8cf3a69631af220b9760eb3f5b3	win pbrush	-w 4 -p 0.23 tab up up up insert , , , ,	pbpicktool_clean.png
+pbzoomdone_clean.png	10b09b123f6d741dfb7d1ae52a2ac12df3518a2036d61859bcb6a3183355c733	win pbrush	-w 4 -p 0.23 f10 v i , , , right right down down insert , , , ,	pbzoomdone_clean.png
+pbzoomin_clean.png	ff21b008dd04a3cc348066cd654fe4dd117201d33646c79194be72d368bed48a	win pbrush	-w 4 -p 0.23 f10 v i , , , , right right down down , , , ,	pbzoomin_clean.png
+pbzoomout_clean.png	60a4c1886ebae5e1a9facbc11651f1854f1e75286fc57d55a8b536aaabe1aa74	win pbrush	-w 4 -p 0.23 f10 v o , , , ,	pbzoomout_clean.png
+pif_clean.png	3135b42cf75b7416529f5fa336a45b1399efe88d8d86326a8681200123ac0fbc	win pifedit	-	pif_clean.png
+pifadv_clean.png	ea7c0c0dcd3785144d8aad1a70a330120ad3b50918207535fe54de789d38fe03	win pifedit	-w 4 -p 0.23 tab tab tab tab tab tab tab tab tab tab tab tab tab tab tab space , , , ,	pifadv_clean.png
+pifstandard_clean.png	2ffdc30e8f7113601ce40ccdd5c0519d8e671d6f1115bb2acc446ca3df094151	win pifedit	-w 4 -p 0.23 f10 m s , , , , enter , , , ,	pifstandard_clean.png
+print_clean.png	830828b02f7d7a554b15eca9f4b03f47aa1fb4d63e1d13b17b053c1f70fc1699	win printman	-	print_clean.png
+recorder_clean.png	f59593d9edd686b93d29be077a7a9e9c6542510199f469fb03cb40a131a8f428	win recorder	-	recorder_clean.png
+sci_clean.png	dd0b17276b3644d7736d7b16c392eb2788da890e2277d94a60b17f2c552a0553	win calc	-	sci_clean.png
+stocka_clean.png	fb0df87bdb2df49dea16517afde6799b124fc6824346f84ee1dd19f1bfdcc737	win	-w 4 -p 0.23 f10 w 3 , , ,	stocka_clean.png
+stockacc_clean.png	60ef267ab54fd1b540a28dc469ac0cb830b0fc1a7c972078a7237911f1d6586f	win	-w 4 -p 0.23 f10 w 3 , , ,	stockacc_clean.png
+stockbkg_clean.png	55184b05caa4c9e428649376bf1117f549a1e03308c1cadee01fb3d6d21c0d86	win	-w 4 -p 0.23 f10 left left down n , , , ,	stockbkg_clean.png
+stockcalculator_clean.png	65c24fa6705351a5ea47207179ccb2738aefad7f999c7b165cc84aee89cd9de1	win	-w 4 -p 0.23 f10 w 3 , , , , down right , , , enter , , , ,	stockcalculator_clean.png
+stockclip_clean.png	2783210b185cd1cb8840fc8bb6f1e4a512307566ec936effd565636a2cf8a96d	win	-w 4 -p 0.23 right right right enter , , , ,	stockclip_clean.png
+stockcontrol_clean.png	963d52674b9d79924709465b0cc4b72b186fb139e44da4c641208315b25a9737	win	-w 4 -p 0.23 right enter , , , ,	stockcontrol_clean.png
+stockcopy_clean.png	9e770e2611a805ea9927383928e0f51f5e20c0071bc7dd95faf216629f7bce07	win	-w 4 -p 0.23 f8 , , , ,	stockcopy_clean.png
+stockdel_clean.png	c39fa2970d7c4fe3a5e25b4c336be54695da67150a32273625ab54838ab3e47c	win	-w 4 -p 0.23 delete , , , ,	stockdel_clean.png
+stockdrop_clean.png	c85ae7caff8f92a12edb256efe1a74acdb7402d47ccf3610d88a0afcf3900fbb	win	-w 4 -p 0.23 f7 , , , f4 , , , ,	stockdrop_clean.png
+stockexit_clean.png	1e6a938f23e84bb1690ae0941a884a34b22432e1fec8853cb026399a750544d5	win	-w 4 -p 0.23 f10 f x , , ,	stockexit_clean.png
+stockfile_clean.png	48b3c928befb18f1f057d2c9d22b0b2b4393afe05e46c37cc38a6de528ee6f93	win	-w 4 -p 0.23 f10 f , , , ,	stockfile_clean.png
+stockgrp_clean.png	6ec83ad3b8732b52e9542b33e306be05aba535ef465c05bc3474928458222c00	win	-w 4 -p 0.23 f10 f n , , , up enter , , , ,	stockgrp_clean.png
+stockhelp_clean.png	1c6f73e5208383e54ced7c75bb37bb7d0d92355bbc9b61ad534f1c4752844055	win	-w 4 -p 0.23 f10 h , , , ,	stockhelp_clean.png
+stockhelpcontents_clean.png	f0d3007a53b56200b069be8dc6b66762195bffc641b5fb9b8430d635f9a23b2b	win	-w 4 -p 0.23 f10 h c , , , ,	stockhelpcontents_clean.png
+stockhelpmin_clean.png	31f96603d2699ba771ce32ba2776dbeba5f54c6b75837f953d3f60f4f7c454da	win	-w 4 -p 0.23 f10 h c , , , , , f10 left down n , , , ,	stockhelpmin_clean.png
+stockhelpsearch_clean.png	d554757795a7f06ef78e82634fa80bc77c7c0eaef2edd3c12d79ca33a8257d35	win	-w 4 -p 0.23 f10 h s , , , ,	stockhelpsearch_clean.png
+stockhelptab_clean.png	6c08b8c7b2b02e202c42834b02700e8c486e94c0e3ecb646d60e1e2a4b25c8c9	win	-w 4 -p 0.23 f10 h c , , , , , tab , , , ,	stockhelptab_clean.png
+stockhelptopic_clean.png	607d7c8cdeed1fe5388794e168a1431d7acdfff6db664031b6ffe503b1929dc7	win	-w 4 -p 0.23 f10 h c , , , , , tab enter , , , ,	stockhelptopic_clean.png
+stockmax_clean.png	035ac924f9ca65e3274124ba1846e22b4446228e3db855ab538d1c676750c5a1	win	-w 4 -p 0.23 f10 left down x , , , ,	stockmax_clean.png
+stockmove_clean.png	81f694740437cf861374e4347c2d97506db24d1af9f31e64f97f44032db32fb5	win	-w 4 -p 0.23 f7 , , , ,	stockmove_clean.png
+stocknew_clean.png	6ef003354f2b75d02384fba7957a6cf9cceaedc24dedbcf8f9fd87f939a28ff5	win	-w 4 -p 0.23 f10 f n , , ,	stocknew_clean.png
+stocknp_clean.png	262734c07b5ccf0b3d7c2e86ca7c5254b8c59d75bd02bd64aa83707dfc5714bd	win	-w 4 -p 0.23 f10 w 3 , , , , n , , , enter , , , ,	stocknp_clean.png
+stocknpi_clean.png	ac4cdea9d72d9f58ac08157162c4f4f80b0266544479d7b085c4a821edb7eb19	win	-w 4 -p 0.23 f10 f n , , , , , enter , , , , ,	stocknpi_clean.png
+stocknpparentmove_clean.png	f2fb7b3c276355db0b350fe14f8c4a746f1c9d5e8fcf329d87924be36d015d39	win	-w 4 -p 0.23 f10 w 3 , , , , n , , , enter , , , , f10 left down m right down , , , ,	stocknpparentmove_clean.png
+stocknpparentsize_clean.png	951a33997e352b5558e965b12b7fed352ce70739fc706d0ff295452c6f9e8d33	win	-w 4 -p 0.23 f10 w 3 , , , , n , , , enter , , , , f10 left down s right right , , , ,	stocknpparentsize_clean.png
+stocknpswitch_clean.png	bf8af827c886a7b54dfd83a7e17c3348b19769f731617e354868be847b20b30c	win	-w 4 -p 0.23 f10 w 3 , , , , n , , , enter , , , , f10 left down w , , , ,	stocknpswitch_clean.png
+stocknpsystem_clean.png	5aea8294832e92b5c33fdfc146abbc581580a0c90f1ee74cc51013bdb748bdde	win	-w 4 -p 0.23 f10 w 3 , , , , n , , , enter , , , , f10 left down , , , ,	stocknpsystem_clean.png
+stockoptions_clean.png	4bfd1bb56b565ea0bd66cbd3f545c81c1fb783b415187e4e582f2e944a4dfdfa	win	-w 4 -p 0.23 f10 o , , , ,	stockoptions_clean.png
+stockpaint_clean.png	e19f6ce4807d11caef5bbb8273dd5a47a608002ed34126f542bc4bcf87df2701	win	-w 4 -p 0.23 f10 w 3 , , , , p , , , enter , , , ,	stockpaint_clean.png
+stockparenticon_clean.png	eb675bf1323c60b45c617d2f2fecc39dd41ebd010f380303cf7106d243360a07	win	-w 4 -p 0.23 f10 left left down n , , , f10 down , , , ,	stockparenticon_clean.png
+stockparentmove_clean.png	4016b4e5c54fa83df4b00bf73c251876dde72c75b744fb0d2ad8f1a38cb3c102	win	-w 4 -p 0.23 f10 left left down m right down , , , ,	stockparentmove_clean.png
+stockparentmoved_clean.png	8c6acecd8b97f79f7dd31d21ad5bd68a833f18a5b8d3d04b073dc4cebeb85508	win	-w 4 -p 0.23 f10 left left down m right down enter , , , ,	stockparentmoved_clean.png
+stockparentsize_clean.png	f019ce704dd3b32108c907706548ee66a57212b5b5cc32f17f64a0e7695e62d9	win	-w 4 -p 0.23 f10 left left down s right right , , , ,	stockparentsize_clean.png
+stockparentsys_clean.png	c738146c22a199c39fb569b73782bd7fa70df6ebe888b6932170299c4931171e	win	-w 4 -p 0.23 f10 left left down , , , ,	stockparentsys_clean.png
+stockparenttask_clean.png	b5b3c1bb1ee71b57ae3d89c0015e9c167027f43bb3297f6fa4bb57283fdd3f75	win	-w 4 -p 0.23 f10 left left down w , , , ,	stockparenttask_clean.png
+stockparentupleft_clean.png	b2b63262ca138f10c97c287a494e92049df008d98f8c689eeeffb06be5af439f	win	-w 4 -p 0.23 f10 left left down m left up , , , ,	stockparentupleft_clean.png
+stockpif_clean.png	e556bbf2c6d4213ac0165e309c536c2fc43f439dbe965c8d1b8a996c6959b606	win	-w 4 -p 0.23 down enter , , , ,	stockpif_clean.png
+stockpit_clean.png	04a2eec3d789dd65178161013835bfba9c23f357edeed78fcf62f864768efe9b	win	-w 4 -p 0.23 f10 w t , , , ,	stockpit_clean.png
+stockprint_clean.png	e9b3ce1258bd9231f0f0bae13f8782471539afe5d902f008376fd1dcde51722f	win	-w 4 -p 0.23 right right enter , , , ,	stockprint_clean.png
+stockpropc_clean.png	6131eee6509bab6b605ccba980ab17551067cdfdb963a1fe698e9975e08e2638	win	-w 4 -p 0.23 f10 f p , , , ,	stockpropc_clean.png
+stockrun2_clean.png	d9e67e5c9eee2de4ca59eec1846d815d7e4d38054ff2226e054cbe86547cdf68	win	-w 4 -p 0.23 f10 f r , , ,	stockrun2_clean.png
+stocksystem_clean.png	3495b544433ec32ac2fcf3d4029736c67cfaa05a11c8b5ade86e9b4572d48229	win	-w 4 -p 0.23 f10 left down , , , ,	stocksystem_clean.png
+stockvga_clean.png	e7ea9d8855b6cf56f443b10e538d150bba3533893e40a9aba56f848cd54523c2	win	-	stockvga_clean.png
+stockwindow_clean.png	464ed2570365bf4d0d5131cb2b7fcbfb6365fa460b006abead364fa2836c4f9e	win	-w 4 -p 0.23 f10 w , , , ,	stockwindow_clean.png
+stockwm_clean.png	9fda6f0536b7d9a3c9099c696234e8c68c71f19f918af387732c4634426b4f28	win	-w 4 -p 0.23 f10 w 3 , , , , enter , , , ,	stockwm_clean.png
+tty_clean.png	933f69f9825ce4d91559ddef5351754491ca5d524c09e4a8a07ba671029ad484	win terminal	-w 4 -p 0.23 enter	tty_clean.png
+wavemedia_clean.png	6e9d815e34d4581b83575c934c055d9304416b842c5938fd3dfd8715a46c3c43	win mplayer	-	wavemedia_clean.png
+waveplayerloaded_clean.png	87cb133e840899dadc493c24881819be8daa4a4c7b5a56b9d346a0c7f3d6506f	win MPLAYER.EXE CHECK.WAV	-	waveplayerloaded_clean.png
+waveplayerscale_clean.png	a42dac16d624da4dc9ac979526046cadde9435887eb88cd00f34340a2cca64a7	win MPLAYER.EXE CHECK.WAV	-w 4 -p 0.23 f10 s , , , ,	waveplayerscale_clean.png
+waveplayertime_clean.png	ecd05c352cafef61ce2b57903de21c77478a04171a9bb29cb5b17e5ac22ad45e	win MPLAYER.EXE CHECK.WAV	-w 4 -p 0.23 f10 s t , , , ,	waveplayertime_clean.png
+waverec11_clean.png	3888d76ce4729b8edaac331cdf3f0f18de2a41bbd184ad4af7280431b234ac2d	win SOUNDREC.EXE CHECK11.WAV	-	waverec11_clean.png
+wavesound_clean.png	0a1e7ad2a64a637c81f883e5a1aa14d23c90ad6a1a4f7851dadba003ddca4d5e	win soundrec	-	wavesound_clean.png
+wfind_clean.png	6cb69747952e34051053e99686d5027ec537c0bef391901fd34fd2ac710cd998	win write	-w 4 -p 0.23 a f10 n f , , , ,	wfind_clean.png
+wfonts_clean.png	4b086e0434e229535b6c62032bd2e67ebbce00b5c39e258ae6eb3ea82f07a8a3	win write	-w 4 -p 0.23 f10 c f , , , ,	wfonts_clean.png
+wfooter_clean.png	89e92da6b58f6aa93766f03721789a7c3983e80b6dd8fe66b92ca13dfc4408d8	win write	-w 4 -p 0.23 f10 d f , , , ,	wfooter_clean.png
+wgo_clean.png	1362fdbda700d972aa12181db6865226840046a72882e020acc9e562a594debc	win write	-w 4 -p 0.23 a f4 , , , ,	wgo_clean.png
+wheader_clean.png	e9182cff9255b646f109812fee53ff89c93150dc0e4a4b9b9fc315ce87570eb9	win write	-w 4 -p 0.23 f10 d h , , , ,	wheader_clean.png
+windent_clean.png	cc6a8a18def799e7fb62fa1d639416c1d7d4c2230731eabd4c1280b20b37e70a	win write	-w 4 -p 0.23 f10 p i , , , ,	windent_clean.png
+wlayout_clean.png	fc2c74ae0f539e44773bc3db4d4abc27593597c7373e7341428e4388513b92a2	win write	-w 4 -p 0.23 f10 d p , , , ,	wlayout_clean.png
+wmenu_clean.png	9eb77253227b4dbaa9500d517aed036fe68acc97eaa46e23a67d3aeef8f240c4	win write	-w 4 -p 0.23 f10 f , , , right , , , right , , , right , , , right , , , right , , , right , , ,	wmenu_clean.png
+wreplace_clean.png	3764ed7f7cf6274f5cbb7d190f5c2863ef909ca502071ed48491ffcc452ebfff	win write	-w 4 -p 0.23 a f10 n e , , , ,	wreplace_clean.png
+write_clean.png	d4d0aa75b40e2ae64929da22467e091b4e33b2fd5e336bf3f760416ecaf723f9	win write	-	write_clean.png
+wruler_clean.png	932bb07985c9f65a1db7e978315bd9edacbd5334385ff6a85a57ef8924726a95	win write	-w 4 -p 0.23 f10 d r , , ,	wruler_clean.png
+wtabs_clean.png	e70734db8a96fd18eac33e1c92f52882bb00bde1489556d9b3db2b5c1f8078d1	win write	-w 4 -p 0.23 f10 d t , , , ,	wtabs_clean.png
+wtype_clean.png	0fe182f89544d4aa824a0f4c681cabb776655fef79dfde1e89ec4dcb8abf980b	win write	-w 4 -p 0.23 h e l l o space w o r l d enter t e s t , , ,	wtype_clean.png

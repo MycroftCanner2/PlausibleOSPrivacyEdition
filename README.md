@@ -18,7 +18,7 @@ Build on an Apple Silicon Mac with the Apple command line tools and a recent Rus
 
 Double-click **dist/PlausibleOS.app** in Finder. The script also creates **dist/PlausibleOS-arm64.zip**. Both contain a locally signed build. The build embeds the icons, bitmap strikes, cursors, Help library and Janus artwork. The original source archive is optional for the audit.
 
-* Double-click **Main** or **Accessories**. Choose **File → Run** and enter `NOTEPAD`, `PBRUSH`, `CALC`, `WRITE`, `WINFILE` or `WINHELP`.
+* Double-click **Main** or **Accessories**. Choose **File → Run** and enter `NOTEPAD`, `PBRUSH`, `CALC`, `WRITE`, `WINFILE` or `WINHELP`. To open a document with a specific editor, try `NOTEPAD "~/Documents/My notes.txt"`. Run also supports the file dialog's A: (Documents), C: (Mac filesystem) and Z: (Downloads) aliases.
 * Press **F1** for the current program's Help. In the viewer, **Tab** selects a link and **Return** follows it.
 * Drag a document from Finder. The Windows file dialog also has a **Mac** button for the native picker. Saves write real files. Use **Save As** to keep the original.
 * To see the Janus desktop, open **Control Panel → Settings → Desktop**, focus **File** with left Option+F, type **J** and press **Return**. Minimize the windows to see the wallpaper. Select **(None)** to return to the plain desktop. The application icon and **About PlausibleOS** use the same Janus artwork from Plausible Deniability Labs.
@@ -56,6 +56,6 @@ This is a partial desktop and application port. The Games group is empty. Origin
 ./scripts/verify.sh
 ```
 
-Open **dist/Compare.html** to compare original and Rust frames offline. The report embeds both images for each tested state. **1**, **2** and **3** select the original, Rust and difference mask. Use the arrow keys to move between captures and **/** to filter.
+Open **dist/Compare.html** to compare original and Rust frames offline. The report embeds both images for each tested state. The **Known difference** section highlights where the two Games entries are absent in the tiled view. **1**, **2** and **3** select the original, Rust and difference mask. Use the arrow keys to move between captures and **/** to filter.
 
 [Verification notes](docs/VERIFICATION.md) cover the original build, capture provenance, source audit and hardware checks. [Port architecture](docs/PORT.md) follows a request from AppKit through the translated subsystems to Metal.

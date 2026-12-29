@@ -502,17 +502,8 @@ impl Dialog {
         };
         match self.form {
             Form::Run => {
-                let Some(kind) = resolve(name) else {
-                    return invalid();
-                };
-                return (
-                    if self.check {
-                        Action::LaunchMinimized(kind)
-                    } else {
-                        Action::Launch(kind)
-                    },
-                    false,
-                );
+                return run::command(name, self.check)
+                    .map_or_else(invalid, |action| (action, false));
             }
             Form::Chooser => {
                 *self = Self::new(

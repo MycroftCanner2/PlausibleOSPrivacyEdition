@@ -30,7 +30,7 @@ pub(super) fn button(button: MouseButton) -> Option<Mouse> {
     }
 }
 
-fn key(k: &NativeKey) -> Option<Key> {
+pub(super) fn key(k: &NativeKey) -> Option<Key> {
     use NamedKey as N;
     Some(match k {
         NativeKey::Character(text) => Key::Char(text.chars().next()?.to_ascii_lowercase()),

@@ -3,6 +3,7 @@
 //! and controls. Input and paths are native macOS values. This dialog never
 //! opens a document for writing. Only the caller handles an accepted path.
 mod files;
+pub(crate) use files::resolve as resolve_path;
 mod input;
 #[cfg(test)]
 mod tests;

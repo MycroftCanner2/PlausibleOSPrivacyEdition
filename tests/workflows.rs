@@ -296,3 +296,42 @@ fn previous_window_is_the_inverse_of_next_window() {
         }
     }
 }
+
+#[test]
+fn run_with_quoted_mac_path_dispatches_to_selected_editor() {
+    let scratch = Scratch::new();
+    let note = scratch.0.join("A test document.txt");
+    let bmp = scratch.0.join("A test picture.bmp");
+    fs::write(&note, b"Open with Run").unwrap();
+    image::RgbImage::new(18, 23).save(&bmp).unwrap();
+    for (name, path, kind) in [
+        ("NOTEPAD", &note, Kind::Notepad),
+        ("WRITE.EXE", &note, Kind::Write),
+        ("PBRUSH", &bmp, Kind::Paint),
+    ] {
+        for minimized in [false, true] {
+            let mut d = Desktop::new(640, 480);
+            key(&mut d, Key::F(10));
+            typed(&mut d, "fr");
+            d.event(Input::Text(format!(r#"{} "{}""#, name, path.display())));
+            if minimized {
+                alt(&mut d, 'm');
+            }
+            key(&mut d, Key::Enter);
+            if minimized {
+                assert_eq!(d.active_kind(), Some(Kind::Manager));
+                d.event(Input::Key(
+                    Key::Tab,
+                    Mods {
+                        alt: true,
+                        ..Default::default()
+                    },
+                ));
+            }
+            assert_eq!(d.active_kind(), Some(kind));
+            if kind == Kind::Notepad {
+                assert_eq!(select_copy(&mut d), "Open with Run");
+            }
+        }
+    }
+}

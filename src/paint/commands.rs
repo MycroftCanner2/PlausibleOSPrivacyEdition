@@ -109,9 +109,8 @@ impl Paint {
         ];
         if self.mode != Zoom::Normal {
             for index in [0, 3, 4, 5] {
-                for item in &mut menus[index].1 {
-                    item.enabled = false;
-                }
+                // MENUCMD.C MiZoInEn2 disables the heading by position.
+                menus[index].1.clear();
             }
             if !self.mode.overview() {
                 for item in &mut menus[2].1 {
@@ -127,10 +126,9 @@ impl Paint {
             }
         }
         if self.dialog.as_ref().is_some_and(Dialog::color_open) {
-            for (_, items) in &mut menus {
-                for item in items {
-                    item.enabled = false;
-                }
+            // MENUCMD.C MiEdCoEn leaves Help available.
+            for (_, items) in &mut menus[..6] {
+                items.clear();
             }
         }
         menus
@@ -183,6 +181,16 @@ impl Paint {
             }
             Key::Enter => {
                 self.finish();
+                return Action::None;
+            }
+            Key::Tab | Key::Insert => return self.pointer_key(key, m, w, h),
+            Key::Delete if self.selection.is_none() && !text => {
+                return self.pointer_key(key, m, w, h);
+            }
+            Key::Left | Key::Right | Key::Up | Key::Down if !m.shift || self.key_dragging() => {
+                return self.pointer_key(key, m, w, h);
+            }
+            Key::Home | Key::End | Key::PageUp | Key::PageDown if self.key_dragging() => {
                 return Action::None;
             }
             Key::F(1) => "help",
@@ -243,6 +251,7 @@ impl Paint {
     pub(super) fn command(&mut self, cmd: &str, w: i32, h: i32) -> Action {
         if matches!(cmd, "in" | "out") {
             self.zoom_command(cmd == "in", w, h);
+            self.update_hover(w, h);
             return Action::None;
         }
         if self.mode != Zoom::Normal
@@ -305,7 +314,7 @@ impl Paint {
                 self.tool = Tool::Pick;
             }
             "paste" => return Action::PasteBitmap,
-            "position" => self.show_position = !self.show_position,
+            "position" => {self.show_position = !self.show_position; self.update_hover(w,h);},
             "get_colors" => return Action::Import("paint_palette"),
             "save_colors" => return Action::Export("paint_palette", "Colors.pal".into()),
             "paste_from" => return Action::Import("paint_selection"),

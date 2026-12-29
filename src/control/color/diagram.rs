@@ -92,6 +92,8 @@ pub(super) fn draw(c: &mut Canvas, r: Rect, colors: &[Color; 21]) {
         max: 1,
     };
     bar.draw(c, None);
+    // PaintElement uses the pending COLOR_WINDOWFRAME on the sample.
+    c.frame(bar.rect, frame);
     brush(c, Rect::new(223, 198, 15, 55), 0);
     c.fill(at(Rect::new(223, 197, 15, 1)), frame);
     c.fill(at(Rect::new(223, 253, 15, 1)), frame);

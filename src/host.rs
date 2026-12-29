@@ -429,6 +429,17 @@ impl Session {
                 event,
                 is_synthetic: false,
                 ..
+            } if !event.state.is_pressed() => {
+                if let Some(k @ (crate::api::Key::Insert | crate::api::Key::Delete)) =
+                    input::key(&event.logical_key)
+                {
+                    self.dispatch(el, Input::KeyUp(k, mods));
+                }
+            }
+            WindowEvent::KeyboardInput {
+                event,
+                is_synthetic: false,
+                ..
             } if event.state.is_pressed() => {
                 let key = if mods.shortcut() || mods.alt {
                     event.key_without_modifiers()
