@@ -53,7 +53,9 @@ cmp "$check/before" "$check/Doc.pdf"
 # pixel-by-pixel by cargo test. The two Rust PNG encoders are identical.
 while read -r view name frame; do
   "$exe" --snapshot "$view" "dist/$name.png"
-  if [[ "$frame" != - ]]; then
+  if [[ "$view" == dark-* ]]; then
+    cmp "dist/$name.png" "docs/screenshots/$name.png"
+  elif [[ "$frame" != - ]]; then
     cmp "dist/$name.png" "target/screens/$frame.png"
   fi
 done <<'VIEWS'

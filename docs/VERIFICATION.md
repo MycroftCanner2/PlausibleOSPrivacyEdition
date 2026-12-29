@@ -69,6 +69,10 @@ The hidden Mac probe prepares the edited Notepad document twice with PDFKit and 
 app=dist/PlausibleOS.app/Contents/MacOS/PlausibleOS
 "$app" --metal-test
 "$app" --host-test
+"$app" --snapshot dark-desktop dist/PlausibleOS.png
+"$app" --snapshot dark-wallpaper dist/Wallpaper.png
+"$app" --snapshot dark-max dist/DarkManager.png
+"$app" --snapshot dark-about dist/DarkAbout.png
 "$app" --snapshot desktop dist/Desktop.png
 "$app" --snapshot about dist/About.png
 "$app" --snapshot janus dist/Janus.png

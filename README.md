@@ -1,12 +1,18 @@
-<p align="center"><img src="assets/brand/Janus.png" alt="Janus" width="92"></p>
-
 # PlausibleOS
+
+<p align="center">
+  <img src="docs/screenshots/RetailBox.png" alt="Mock PlausibleOS 3.1 retail box with a Best Buy sticker for $89.99" width="360"><br>
+  <em>Security thru obscurity.</em>
+</p>
 
 PlausibleOS runs the Windows 3.1 desktop and a set of its applications inside one native Apple Silicon Mac app. Program Manager, Notepad, Paintbrush and Calculator share a Rust window manager, rasterizer and document layer. macOS supplies the application window, Metal, input devices, files and the pasteboard.
 
 The port translates selected C and assembly routines from the supplied source tree. The [source map](docs/SOURCE-MAP.tsv) identifies functions in both trees and describes what each translation covers. There is no DOS installation, x86 interpreter or Windows executable in the running application.
 
-![Program Manager at 640 by 480, captured from the source build and reproduced by the Rust renderer](tests/vga/desktop_pointer.png)
+| Program Manager | Janus wallpaper |
+|:---:|:---:|
+| ![PlausibleOS Dark](docs/screenshots/PlausibleOS.png) | ![Janus with Program Manager minimized](docs/screenshots/Wallpaper.png) |
+| [Maximized Program Manager](docs/screenshots/DarkManager.png) | [About PlausibleOS](docs/screenshots/DarkAbout.png) |
 
 ## Try it
 
