@@ -162,6 +162,43 @@ fn blt_output_respects_clipping_pitch_mask_and_overlap() {
 }
 
 #[test]
+fn source_copy_matches_masked_pixels_at_clipped_scan_boundaries() {
+    let clip = Rect::new(2, 1, 19, 6);
+    for width in [1, 7, 16, 17, 23, 35] {
+        for left in [-4, 0, 3, 16, 21] {
+            let source: Vec<_> = (0..width * 8)
+                .map(|i| match i / width % 4 {
+                    0 => TRANSPARENT,
+                    1 if i % 3 == 0 => TRANSPARENT,
+                    2 => TRANSPARENT + 1, // Only the exact sentinel preserves D.
+                    _ => (i + 1) as u32,
+                })
+                .collect();
+            let mut c = Canvas::new(23, 9);
+            c.clear(TEAL);
+            c.push_clip(clip);
+            assert!(c.bit_blt(Rect::new(left, -1, width, 8), &source, BLACK, Rop3::SRCCOPY));
+            c.pop_clip();
+            for y in 0..c.h {
+                for x in 0..c.w {
+                    let value = if clip.contains(x, y) && (left..left + width).contains(&x) {
+                        source[((y + 1) * width + x - left) as usize]
+                    } else {
+                        TRANSPARENT
+                    };
+                    let expected = if value == TRANSPARENT { TEAL } else { value };
+                    assert_eq!(
+                        c.get_pixel(x, y),
+                        Some(expected),
+                        "x={x}, y={y}, w={width}, left={left}"
+                    );
+                }
+            }
+        }
+    }
+}
+
+#[test]
 fn focus_rect_is_reversible_and_preserves_corners() {
     let mut c = Canvas::new(10, 7);
     c.clear(GRAY);

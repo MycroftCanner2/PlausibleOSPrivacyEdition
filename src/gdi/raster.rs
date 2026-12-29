@@ -220,7 +220,20 @@ impl Canvas {
             let source = (row as usize + sy) * dst.w as usize + sx;
             let start = self.index(r.x, r.y + row);
             let scan = &mut self.pixels[start..start + r.w as usize];
-            for (d, &s) in scan.iter_mut().zip(&pixels[source..]) {
+            let src = &pixels[source..source + scan.len()];
+            // A copy needs neither a destination read nor an ROP lookup for
+            // an opaque scan. Only masked scans preserve individual pixels.
+            if op == Rop3::SRCCOPY {
+                if src.contains(&TRANSPARENT) {
+                    for (d, &s) in scan.iter_mut().zip(src) {
+                        *d = if s == TRANSPARENT { *d } else { s };
+                    }
+                } else {
+                    scan.copy_from_slice(src);
+                }
+                continue;
+            }
+            for (d, &s) in scan.iter_mut().zip(src) {
                 if s != TRANSPARENT {
                     *d = op.apply(pattern, s, *d);
                 }
