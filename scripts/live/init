@@ -6,6 +6,12 @@ $bb mkdir -p /proc /sys /dev /tmp /home/live
 $bb mount -t proc -o nosuid,nodev,noexec proc /proc || exit 1
 $bb mount -t sysfs -o nosuid,nodev,noexec sysfs /sys || exit 1
 $bb mount -t devtmpfs -o nosuid,noexec devtmpfs /dev || exit 1
+# devtmpfs hides directories in the archive. Recreate them for the browsers.
+$bb mkdir -p /dev/pts /dev/shm
+$bb mount -t devpts -o nosuid,noexec,gid=5,mode=0620,ptmxmode=0666 devpts /dev/pts ||
+    printf 'PlausibleOS: devpts unavailable.\n' >&2
+$bb mount -t tmpfs -o nosuid,nodev,noexec,mode=1777 tmpfs /dev/shm ||
+    printf 'PlausibleOS: shared memory unavailable.\n' >&2
 $bb chmod 1777 /tmp
 $bb chown 1000:1000 /home/live
 $bb chmod 0700 /home/live
@@ -31,30 +37,60 @@ done
 
 network=
 broker=
-if [ -x /etc/plausible-privacy/net-init ]; then
-    # Only net-init can bring up an interface, and only after installing nft.
-    /etc/plausible-privacy/net-init &
-    network=$!
-    n=0
-    while [ ! -f /run/plausible-privacy/firewall-ready ] && [ "$n" -lt 8 ]; do
-        kill -0 "$network" 2>/dev/null || break
-        $bb sleep 1
-        n=$((n+1))
+desktop=
+devices_pid=
+grant_live_devices() {
+    # devtmpfs creates late USB/PS2/framebuffer nodes as root. The desktop
+    # retries discovery, but it cannot open a node until PID 1 grants access.
+    # Never change the permissions of other device classes.
+    for node in /dev/fb0 /dev/tty1 /dev/input/event*; do
+        [ -c "$node" ] || continue
+        if [ "$($bb stat -c '%u:%g:%a' "$node" 2>/dev/null)" != 1000:1000:600 ]; then
+            $bb chown 1000:1000 "$node" 2>/dev/null || :
+            $bb chmod 0600 "$node" 2>/dev/null || :
+        fi
     done
-    if [ -f /run/plausible-privacy/firewall-ready ]; then
-        /usr/bin/python3 -I -B /etc/plausible-privacy/browser/broker.py &
-        broker=$!
-    else
-        printf 'PlausibleOS: the privacy firewall did not start; browser launcher remains unavailable.\n' >&2
+}
+grant_live_devices
+(
+    while :; do
+        $bb sleep 1
+        grant_live_devices
+    done
+) &
+devices_pid=$!
+start_broker() {
+    [ -n "$network" ] || return 0
+    # Never hold up the desktop while waiting for a firewall or network card.
+    (
+        while [ ! -f /run/plausible-privacy/firewall-ready ]; do
+            if ! kill -0 "$network" 2>/dev/null; then
+                printf 'PlausibleOS: privacy firewall unavailable; browsers disabled.\n' >&2
+                exit 0
+            fi
+            $bb sleep 1
+        done
+        exec /usr/bin/python3 -I -B /etc/plausible-privacy/browser/broker.py
+    ) &
+    broker=$!
+}
+stop_broker() {
+    if [ -n "$broker" ]; then
+        kill "$broker" 2>/dev/null || :
+        wait "$broker" 2>/dev/null || :
+        broker=
     fi
-fi
-# Don't give the desktop access to storage devices or to the root account.
-for node in /dev/fb0 /dev/tty1 /dev/input/event*; do
-    [ -c "$node" ] || continue
-    $bb chown 1000:1000 "$node"
-    $bb chmod 0600 "$node"
-done
-
+}
+case " $($bb cat /proc/cmdline) " in
+    *" plausible.privacy=1 "*)
+        if [ -x /etc/plausible-privacy/net-init ]; then
+            # Only net-init can bring up an interface, after installing nft.
+            /etc/plausible-privacy/net-init &
+            network=$!
+            start_broker
+        fi
+        ;;
+esac
 # Suppress console echo/cursor while the desktop owns graphics and keyboard.
 printf '\033[?25l\033[9;0]' >/dev/tty1
 $bb stty -echo -icanon </dev/tty1 2>/dev/null || :
@@ -63,19 +99,36 @@ export HOME=/home/live USER=live LOGNAME=live XDG_CONFIG_HOME=/home/live/.config
 export XDG_DATA_HOME=/home/live/.local/share XDG_CACHE_HOME=/home/live/.cache
 cd /home/live || fail 'Could not open the RAM home directory.'
 # stdout/stderr stay on the boot console (serial in a VM). stdin is the VT.
-$bb setsid $bb su -p -s /bin/sh live -c 'exec /bin/busybox setpriv --nnp /bin/plausibleos --live' < /dev/tty1 &
-desktop=$!
 stop_children() {
-    [ -z "$broker" ] || kill "$broker" 2>/dev/null || :
+    [ -z "$devices_pid" ] || kill "$devices_pid" 2>/dev/null || :
+    [ -z "$desktop" ] || kill "$desktop" 2>/dev/null || :
+    stop_broker
     [ -z "$network" ] || kill "$network" 2>/dev/null || :
-    kill "$desktop" 2>/dev/null || :
 }
-trap stop_children TERM INT
-wait "$desktop"
-result=$?
-stop_children
-if [ "$result" -ne 0 ]; then
-    fail 'Desktop stopped. See the boot console for details.'
-fi
-$bb poweroff -f
-while :; do $bb sleep 3600; done
+shutdown() {
+    trap '' TERM INT
+    stop_children
+    $bb poweroff -f
+    while :; do $bb sleep 3600; done
+}
+trap shutdown TERM INT
+while :; do
+    grant_live_devices
+    $bb setsid $bb su -p -s /bin/sh live -c 'exec /bin/busybox setpriv --nnp /bin/plausibleos --live' < /dev/tty1 &
+    desktop=$!
+    wait "$desktop"
+    result=$?
+    desktop=
+    # A normal Program Manager exit explicitly requests poweroff. A crash
+    # or temporary graphics error must not shut down the machine.
+    [ "$result" -ne 0 ] || shutdown
+    printf 'PlausibleOS: desktop stopped (status %s); restarting.\n' "$result" >&2
+    # Close any browser session so it cannot retain input/VT2.
+    stop_broker
+    if [ -x /usr/bin/chvt ]; then
+        /usr/bin/chvt 1 2>/dev/null || :
+    fi
+    printf 'PlausibleOS: restarting desktop in 5 seconds.\n' > /dev/tty1 2>/dev/null || :
+    $bb sleep 5
+    start_broker
+done

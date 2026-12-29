@@ -33,7 +33,10 @@ from [the Tor Project](https://support.torproject.org/little-t-tor/getting-start
 [PurpleI2P](https://docs.i2pd.website/en/latest/user-guide/install/) and
 [Mozilla](https://support.mozilla.org/en-US/kb/manually-install-firefox-linux).
 APT trust is scoped to each publisher and package; no Debian fallback for
-these three applications. Firefox remains on the latest ESR release
+these three applications. The public APT keyrings use a separate,
+traversable temporary directory under /tmp so mmdebstrap's mapped root
+and APT's unprivileged verifier can read them. The main build tree stays
+private. Temporary keyrings are cleaned up even on failure. Firefox remains on the latest ESR release
 channel, not a beta or nightly. Versions and Tor Browser archive hash
 are recorded in `Privacy-packages.txt`. A failed repository refresh,
 unexpected key, signature failure or missing upstream package stops the build.
@@ -63,7 +66,13 @@ Use x86-64 BIOS or UEFI with Secure Boot off. A VM with a wired virtual NIC,
 standard VGA, a PS/2 mouse, and at least 4 GiB RAM is a practical starting
 point. Native Apple Silicon boot, Wi-Fi provisioning, and physical PC
 compatibility are not verified. If default graphics fail, try the firmware
-graphics menu entry. There is no disk persistence.
+graphics menu entry. The offline recovery entry disables privacy services
+without enabling a direct-network fallback. Late input devices are granted
+access without a reboot. The desktop starts without waiting for Tor, I2P,
+DHCP or the browser broker. If it exits abnormally,
+PID 1 closes the browser session and retries the desktop after five
+seconds; a normal Program Manager exit still powers off the VM. There is
+no disk persistence.
 
 Program Manager includes retro-style manager and browser shortcuts. The managers show status and can start, stop, or restart their own router without changing the firewall:
 
@@ -133,7 +142,19 @@ Run `python3 -B tests/test_live_privacy_network.py` and
 firewall/control and browser broker fixtures.
 Run `python3 -B tests/test_live_reseed.py` for offline signed SU3 tests.
 `python3 scripts/live/smoke.py dist/PlausibleOS-live-amd64.iso` checks
-desktop presentation, mouse movement and Help in a VM with networking
-disconnected. To test network reachability and leak resistance, exercise
+desktop presentation, mouse movement, Help, and an additional 30-second
+responsiveness check in a VM with networking disconnected. It allocates
+4 GiB by default for the privacy image; use `--memory 768` for the smaller
+offline image. Use `--firmware /usr/share/ovmf/OVMF.fd` to repeat the
+check with UEFI. To test network reachability and leak resistance, exercise
 both browsers inside the newly built image on an isolated test network
 before relying on it. An offline VM smoke test is not a network leak test.
+
+For an actual restart regression, first build a local offline image with
+`LIVE_PRIVACY=0 ./build.sh`, then run
+`python3 scripts/live/test-recovery.py dist/PlausibleOS-live-amd64.iso`.
+This creates a disposable fault-injection copy, forces the first desktop
+process to exit with status 99, and simulates an unavailable firewall. It
+requires a responsive restarted desktop and verifies that the browser
+launcher stays disabled. It never changes the input ISO or tests real
+network routing.

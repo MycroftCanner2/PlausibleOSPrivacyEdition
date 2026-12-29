@@ -20,11 +20,19 @@ else
 fi
 signature="${LIVE_TOR_BROWSER_SIGNATURE:-$archive.asc}"
 [[ -f "$archive" && -f "$signature" ]] || { echo 'Missing Tor Browser archive or signature.' >&2; exit 1; }
-keys="$work/upstream-apt-keys"
+# mmdebstrap's mapped root and APT's _apt/sqv process must both be
+# able to traverse this path. The main build directory is intentionally
+# mode 0700 and may also be beneath a private TMPDIR. Use an independent
+# directory containing only public verification keys and build metadata.
+keys="$(mktemp -d /tmp/plausible-apt-keys.XXXXXXXX)"
+trap 'rm -rf -- "$keys"' EXIT
 "$here/upstream-apt.sh" "$keys"
 mkdir -p "$keys/build-prefs"
 install -m 0644 "$here/upstream.preferences" "$keys/build-prefs/privacy"
 install -m 0755 "$here/assert-current.sh" "$keys/assert-current.sh"
+# The temporary GnuPG home was already removed by upstream-apt.sh.
+# Do not relax permissions on the main build tree.
+chmod 0755 "$keys" "$keys/build-prefs"
 # mmdebstrap's setup hook runs before its first authenticated apt update.
 # Copy the exact host-path keyrings into the isolated root, for apt inside
 # the root as well as the bootstrap APT running outside it.
@@ -39,7 +47,7 @@ mmdebstrap --mode=unshare --variant=minbase --architectures=amd64 \
     --aptopt='APT::Install-Recommends "false"' --aptopt='Acquire::Languages "none"' \
     --aptopt='APT::Update::Error-Mode "any"' --aptopt='Acquire::Check-Valid-Until "true"' \
     --include="$include" \
-    --setup-hook='mkdir -p "$1$PLAUSIBLE_APT_KEYS" "$1/etc/apt/preferences.d"; cp "$PLAUSIBLE_APT_KEYS/"*.gpg "$PLAUSIBLE_APT_KEYS/assert-current.sh" "$1$PLAUSIBLE_APT_KEYS/"; install -m 0644 "$PLAUSIBLE_APT_KEYS/build-prefs/privacy" "$1/etc/apt/preferences.d/plausible-upstream"' \
+    --setup-hook='install -d -m 0755 "$1$PLAUSIBLE_APT_KEYS" "$1/etc/apt/preferences.d"; install -m 0644 "$PLAUSIBLE_APT_KEYS/"*.gpg "$1$PLAUSIBLE_APT_KEYS/"; install -m 0755 "$PLAUSIBLE_APT_KEYS/assert-current.sh" "$1$PLAUSIBLE_APT_KEYS/"; install -m 0644 "$PLAUSIBLE_APT_KEYS/build-prefs/privacy" "$1/etc/apt/preferences.d/plausible-upstream"' \
     --setup-hook='mkdir -p "$1/usr/sbin"; printf "#!/bin/sh\nexit 101\n" > "$1/usr/sbin/policy-rc.d"; chmod 755 "$1/usr/sbin/policy-rc.d"' \
     --customize-hook='chroot "$1" "$PLAUSIBLE_APT_KEYS/assert-current.sh"' \
     trixie "$work/privacy-root.tar" \

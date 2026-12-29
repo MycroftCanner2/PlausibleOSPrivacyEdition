@@ -5,6 +5,8 @@ import io
 import os
 from pathlib import Path
 import subprocess
+import shutil
+import stat
 import tarfile
 import tempfile
 import unittest
@@ -49,6 +51,74 @@ class PrivacyBuild(unittest.TestCase):
         pins=(here/"upstream.preferences").read_text()
         self.assertIn('Pin-Priority: -1',pins)
 
+    def test_bootstrap_keyrings_are_traversable_with_private_build_tree(self):
+        # Exercise the actual stage and its setup hook, without downloads or
+        # creating a namespace. Modes represent the unrelated mapped/sqv UID.
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            source = base / "stage"
+            source.mkdir()
+            for name in ("stage-root.sh", "upstream.preferences", "assert-current.sh"):
+                shutil.copy2(here / name, source / name)
+            (source / "fetch-tor-browser.py").write_text(
+                'import pathlib, sys\n'
+                'archive = pathlib.Path(sys.argv[1]) / "test.tar.xz"\n'
+                'archive.touch(); archive.with_suffix(".xz.asc").touch()\n'
+                'print(archive)\n')
+            upstream = source / "upstream-apt.sh"
+            upstream.write_text('#!/bin/sh\n'
+                                'for vendor in tor mozilla i2pd; do\n'
+                                '  printf public > "$1/$vendor.gpg"\n'
+                                '  chmod 0644 "$1/$vendor.gpg"\n'
+                                'done\n')
+            upstream.chmod(0o755)
+            work = base / "private-work"
+            work.mkdir(mode=0o700)
+            root = base / "root"
+            root.mkdir()
+            bins = base / "bin"
+            bins.mkdir()
+            # The fixture stops before any real verification or extraction.
+            for name in ("gpg", "gpgv", "dpkg-query", "openssl", "curl"):
+                stub = bins / name
+                stub.write_text("#!/bin/sh\nexit 77\n")
+                stub.chmod(0o755)
+            captured = base / "key-dir"
+            mm = bins / "mmdebstrap"
+            mm.write_text("""#!/usr/bin/env python3
+import os, pathlib, stat, subprocess, sys
+keys = pathlib.Path(os.environ["PLAUSIBLE_APT_KEYS"])
+pathlib.Path(os.environ["CAPTURED_KEYS"]).write_text(str(keys))
+assert keys.parent == pathlib.Path("/tmp")
+for parent in (keys, *keys.parents):
+    assert parent.stat().st_mode & stat.S_IXOTH, str(parent)
+for item in keys.glob("*.gpg"):
+    assert item.stat().st_mode & stat.S_IROTH, str(item)
+assert len(list(keys.glob("*.gpg"))) == 3
+target = pathlib.Path(os.environ["TEST_GUEST"])
+hook = next(v.partition("=")[2] for v in sys.argv if v.startswith("--setup-hook="))
+subprocess.run(["sh", "-ec", hook, "fixture", str(target)], check=True)
+copied = target / keys.relative_to("/")
+assert copied.stat().st_mode & stat.S_IXOTH
+for item in copied.glob("*.gpg"):
+    assert stat.S_IMODE(item.stat().st_mode) == 0o644
+    assert item.read_text() == "public"
+assert len(list(copied.glob("*.gpg"))) == 3
+assert stat.S_IMODE((copied / "assert-current.sh").stat().st_mode) == 0o755
+sys.exit(42)
+""")
+            mm.chmod(0o755)
+            env = {**os.environ, "PATH": str(bins) + ":" + os.environ["PATH"],
+                   "CAPTURED_KEYS": str(captured), "TEST_GUEST": str(root)}
+            for name in ("LIVE_TOR_BROWSER_ARCHIVE", "LIVE_TOR_BROWSER_SIGNATURE"):
+                env.pop(name, None)
+            result = subprocess.run([source / "stage-root.sh", root, work, base / "manifest"],
+                                    capture_output=True, text=True, env=env)
+            self.assertEqual(result.returncode, 42, result.stdout + result.stderr)
+            self.assertEqual(stat.S_IMODE(work.stat().st_mode), 0o700)
+            self.assertFalse(Path(captured.read_text()).exists(),
+                             "Temporary public key directory must be removed on failure")
+
     def test_installed_upstream_candidate_guard(self):
         with tempfile.TemporaryDirectory() as tmp:
             fake=Path(tmp)
@@ -71,9 +141,20 @@ esac
     def test_broker_waits_for_root_firewall_marker(self):
         init = (repo / "scripts/live/init").read_text()
         mark = "/run/plausible-privacy/firewall-ready"
-        self.assertLess(init.index("/etc/plausible-privacy/net-init &"), init.index(mark))
-        self.assertLess(init.index("if [ -f " + mark + " ]"), init.index("/etc/plausible-privacy/browser/broker.py"))
+        self.assertLess(init.index("/etc/plausible-privacy/net-init &"), init.index("start_broker", init.index("/etc/plausible-privacy/net-init &")))
+        self.assertLess(init.index("while [ ! -f " + mark + " ]"), init.index("/etc/plausible-privacy/browser/broker.py"))
         self.assertNotIn("udhcpc", init)
+
+    def test_offline_recovery_does_not_request_privacy_network(self):
+        grub = (repo / "scripts/live/grub.cfg").read_text()
+        recovery = grub.split('menuentry "PlausibleOS Live (offline recovery)"', 1)[1]
+        self.assertNotIn("@PRIVACY@", recovery)
+        self.assertNotIn("plausible.privacy=1", recovery)
+        init = (repo / "scripts/live/init").read_text()
+        marker = '*" plausible.privacy=1 "*)'
+        self.assertLess(init.index(marker), init.index("/etc/plausible-privacy/net-init &"))
+        self.assertIn("grant_live_devices", init)
+        self.assertIn("restarting desktop", init)
 
     def test_extraction_rejects_wrong_roots_links_and_architecture(self):
         with tempfile.TemporaryDirectory() as tmp:
