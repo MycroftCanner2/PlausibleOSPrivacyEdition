@@ -296,6 +296,7 @@ impl Mixer {
             c.fill(Rect::new(x + d, y - 1, 5, 3), BLACK);
         }
         c.pop_clip();
+        c.preserve_rgb(rainbow);
         let lum = at(LUM);
         c.frame(lum.inset(-1), BLACK);
         let mut bottom = lum.bottom();
@@ -314,6 +315,7 @@ impl Mixer {
             );
             bottom = top;
         }
+        c.preserve_rgb(lum);
         let (x, y) = (lum.right() + 2, lum.y + (240 - l) * (lum.h - 1) / 240);
         c.line(x, y, x + 6, y - 6, BLACK);
         c.line(x, y, x + 6, y + 6, BLACK);
@@ -328,6 +330,8 @@ impl Mixer {
             (r.x + 7, r.y + 20),
             Rop3::PATCOPY,
         );
+        c.preserve_rgb(pure);
+        c.preserve_rgb(pure.offset(-36, 0));
         label(c, r.x + 18, r.y + 267, "Color|");
         label(c, r.x + 51, r.y + 267, "S&olid");
         for (i, name) in ["H&ue:", "&Sat:", "&Lum:", "&Red:", "&Green:", "&Blue:"]
@@ -356,6 +360,30 @@ impl Mixer {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn presentation_keeps_the_spectrum_luminance_and_sample_colors() {
+        let mixer = Mixer::new(0xc0c0c0);
+        let client = Rect::new(26, 64, 422, 194);
+        let mut reference = Canvas::new(640, 480);
+        mixer.draw(&mut reference, client);
+        let mut themed = Canvas::new(640, 480);
+        themed.theming = true;
+        mixer.draw(&mut themed, client);
+        let origin = mixer.pos.rect().offset(client.x, client.y);
+        for rect in [RAINBOW, LUM, PURE, PURE.offset(-36, 0)] {
+            let rect = rect.offset(origin.x, origin.y);
+            for y in rect.y..rect.bottom() {
+                for x in rect.x..rect.right() {
+                    let value = themed.get_pixel(x, y).unwrap();
+                    assert_eq!(
+                        Some(crate::control::brand_color(value)),
+                        reference.get_pixel(x, y)
+                    );
+                }
+            }
+        }
+    }
+
     #[test]
     fn nondigits_do_not_erase_the_selected_mixer_value() {
         let mut mixer = Mixer::new(0xc0c0c0);

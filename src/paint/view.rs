@@ -192,6 +192,7 @@ impl Paint {
         tools(c, l.tools, self.tool);
         sizes(c, l.sizes, self.size);
         palette(c, l.colors, self);
+        c.preserve_rgb(l.colors);
         c.fill(l.display, if self.mode.overview() { DARK } else { GRAY });
         c.frame(l.display, BLACK);
         for bar in l.bars.into_iter().flatten() {
@@ -249,6 +250,7 @@ impl Paint {
                 self.xor_cursor(c, l.to_screen(point), l.zoom);
             }
         }
+        c.preserve_rgb(l.paper);
         c.pop_clip();
     }
 

@@ -37,7 +37,10 @@ pub fn load_settings(path: PathBuf) {
     desktop::PROFILE.replace(desktop::Profile::default());
     color::PROFILE.replace(Presets::default());
     let loaded = match path.try_exists() {
-        Ok(false) => None,
+        Ok(false) => {
+            super::use_brand();
+            None
+        }
         Ok(true) => {
             let Some(text) = read_file(&path, LIMIT)
                 .ok()
@@ -147,15 +150,20 @@ fn encode() -> Result<String, String> {
         text.push_str("Custom=");
         colors(&mut text, &profile.custom);
         text.push_str("[Color Schemes]\n");
-        for (name, scheme) in &profile.schemes {
+        for (i, (name, scheme)) in profile.schemes.iter().enumerate() {
+            // The extra presentation choice is not a second copy of the
+            // Win16 default scheme. Only the Current field refers to it.
+            if profile.has_brand && i == color::BRAND {
+                continue;
+            }
             let _ = write!(text, "Scheme={name}\t");
             colors(&mut text, scheme);
         }
     });
     text.push_str("[End]\n");
     if text.len() > LIMIT
-        || desktop::PROFILE.with_borrow(|p| !valid_table(&p.patterns.items))
-        || color::PROFILE.with_borrow(|p| !valid_table(&p.schemes))
+        || desktop::PROFILE.with_borrow(|p| !valid_table(&p.patterns.items, 0))
+        || color::PROFILE.with_borrow(|p| !valid_table(&p.schemes, usize::from(p.has_brand)))
     {
         return Err("Check the number and names of saved patterns and color schemes.".into());
     }
@@ -198,8 +206,8 @@ type Table<T> = (Vec<(String, T)>, Option<usize>);
 fn valid_name(name: &str) -> bool {
     !name.trim().is_empty() && !name.chars().any(char::is_control) && name.len() <= 4096
 }
-fn valid_table<T>(items: &[(String, T)]) -> bool {
-    items.len() <= MAX_ENTRIES && items.iter().all(|(name, _)| valid_name(name))
+fn valid_table<T>(items: &[(String, T)], unsaved: usize) -> bool {
+    items.len() <= MAX_ENTRIES + unsaved && items.iter().all(|(name, _)| valid_name(name))
 }
 fn table<T>(
     lines: &mut Lines<'_>,
@@ -271,9 +279,22 @@ fn parse(s: &str) -> Option<(Settings, desktop::Profile, Presets)> {
     if lines.next()? != "[Color Schemes]" {
         return None;
     }
-    let (schemes, current) = table(&mut lines, "Scheme=", "[End]", selected, colors::<21>)?;
+    let (schemes, _) = table(&mut lines, "Scheme=", "[End]", "", colors::<21>)?;
     if lines.next().is_some() || schemes.first()? != &("Windows Default".to_owned(), DEFAULT_COLORS)
     {
+        return None;
+    }
+    let mut presets = Presets {
+        schemes,
+        current: None,
+        custom,
+        has_brand: false,
+    };
+    presets.install_brand();
+    if !selected.is_empty() {
+        presets.current = Some(presets.schemes.iter().position(|(n, _)| n == selected)?);
+    }
+    if presets.branded() && active != DEFAULT_COLORS {
         return None;
     }
     let wall = Wallpaper::installed(name)?;
@@ -290,15 +311,7 @@ fn parse(s: &str) -> Option<(Settings, desktop::Profile, Presets)> {
         tile,
         timeout,
     };
-    Some((
-        settings,
-        desktop::Profile { patterns, wall },
-        Presets {
-            schemes,
-            current,
-            custom,
-        },
-    ))
+    Some((settings, desktop::Profile { patterns, wall }, presets))
 }
 
 #[cfg(test)]
@@ -366,6 +379,92 @@ mod tests {
     }
 
     #[test]
+    fn fresh_profile_uses_dark_until_a_scheme_is_committed() {
+        let temp = Temp::new();
+        let path = temp.profile();
+        load_settings(path.clone());
+        assert!(control::brand_active());
+        assert!(control::brand_wallpaper());
+        assert!(!path.exists());
+        applet("Color", [key(Key::Home), key(Key::Escape)]);
+        assert!(control::brand_active());
+        assert!(!path.exists());
+        applet("Color", [key(Key::Home), key(Key::Enter)]);
+        assert!(!control::brand_active());
+        assert!(!control::brand_wallpaper());
+        let classic = fs::read_to_string(&path).unwrap();
+        assert!(classic.contains("Current=Windows Default\n"));
+        load_settings(path.clone());
+        assert!(!control::brand_active());
+        applet("Color", [key(Key::Down), key(Key::Enter)]);
+        assert!(control::brand_active());
+        let dark = fs::read_to_string(&path).unwrap();
+        assert!(dark.contains("Current=PlausibleOS Dark\n"));
+        assert!(!dark.contains("Scheme=PlausibleOS Dark\t"));
+        load_settings(path.clone());
+        assert!(control::brand_active());
+        assert_eq!(encode().unwrap(), dark);
+        applet("Desktop", [Event::Text("b".into()), key(Key::Enter)]);
+        assert!(control::brand_active());
+        assert!(!control::brand_wallpaper());
+        load_settings(path.clone());
+        assert!(!control::brand_wallpaper());
+        applet("Desktop", [key(Key::Home), key(Key::Enter)]);
+        assert!(control::brand_wallpaper());
+        applet("Desktop", [alt('f'), key(Key::Down), key(Key::Enter)]);
+        assert!(!control::brand_wallpaper());
+        load_settings(path);
+        assert!(control::brand_active());
+        assert!(!control::brand_wallpaper());
+    }
+
+    #[test]
+    fn existing_custom_scheme_keeps_its_name_and_colors() {
+        let temp = Temp::new();
+        let path = temp.profile();
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        // A profile from before the presentation scheme existed may
+        // already have a custom scheme called PlausibleOS Dark.
+        let mut custom = DEFAULT_COLORS;
+        custom[1] = 0x2e4080;
+        let mut old = Presets::default();
+        old.current = Some(old.schemes.len());
+        old.schemes.push((color::BRAND_NAME.to_string(), custom));
+        color::PROFILE.replace(old);
+        SETTINGS.set(Settings {
+            colors: custom,
+            ..Settings::DEFAULT
+        });
+        let old = encode().unwrap();
+        fs::write(&path, &old).unwrap();
+        load_settings(path.clone());
+        assert!(!control::brand_active());
+        assert_eq!(SETTINGS.get().colors, custom);
+        assert_eq!(encode().unwrap(), old);
+        applet("Color", [key(Key::Home), key(Key::Down), key(Key::Enter)]);
+        load_settings(path.clone());
+        assert!(control::brand_active());
+        applet("Color", [key(Key::End), key(Key::Enter)]);
+        load_settings(path.clone());
+        assert!(!control::brand_active());
+        assert_eq!(SETTINGS.get().colors, custom);
+        applet(
+            "Color",
+            [
+                alt('m'),
+                key(Key::Enter),
+                key(Key::Home),
+                key(Key::Down),
+                key(Key::Enter),
+            ],
+        );
+        assert!(control::brand_active());
+        load_settings(path);
+        assert!(control::brand_active());
+        assert!(encode().unwrap().contains("Current=PlausibleOS Dark\n"));
+    }
+
+    #[test]
     fn ok_restores_janus_colors_patterns_and_active_parameters() {
         let temp = Temp::new();
         let path = temp.profile();
@@ -421,6 +520,7 @@ mod tests {
             [key(Key::Char('s')), key(Key::Right), key(Key::Enter)],
         );
         let expected = SETTINGS.get();
+        assert!(!control::brand_active());
         assert_ne!(expected.colors, DEFAULT_COLORS);
         assert_eq!(expected.pattern, [127, 65, 65, 65, 65, 65, 127, 0]);
         assert!(!expected.tile);
@@ -432,12 +532,14 @@ mod tests {
         let mut before = Canvas::new(640, 480);
         control::paint_desktop(&mut before);
         load_settings(temp.0.join("different.ini"));
+        assert!(control::brand_active());
         assert_eq!(SETTINGS.get(), Settings::DEFAULT);
         let mut after = Canvas::new(640, 480);
         control::paint_desktop(&mut after);
         assert!(after.pixels.iter().all(|&c| c == GRAY));
         load_settings(path.clone());
         assert_eq!(SETTINGS.get(), expected);
+        assert!(!control::brand_active());
         assert_eq!(encode().unwrap(), saved);
         assert!(!control::sound_enabled());
         assert!(control::swap_mouse_buttons());
@@ -501,7 +603,7 @@ mod tests {
             valid.replace("PatternBits=0000000000000000", "PatternBits=FF"),
             valid.replace("CursorBlinkRate=0", "CursorBlinkRate=1"),
             valid.replace("Wallpaper=(None)", "Wallpaper=../../BAD.BMP"),
-            valid.replace("Current=\n", "Current=missing scheme\n"),
+            valid.replace("Current=PlausibleOS Dark\n", "Current=missing scheme\n"),
             valid.replace("Windows Default", "Missing default"),
             valid.replace("Active=", "Active=Z"),
             valid.replace("[End]", ""),

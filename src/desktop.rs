@@ -78,6 +78,8 @@ impl Desktop {
             .map(|h| PathBuf::from(h).join("Library/Application Support/PlausibleOS/PROGMAN.INI"));
         if let Some(p) = &profile {
             crate::control::load_settings(p.with_file_name("CONTROL.INI"));
+        } else {
+            crate::control::use_brand();
         }
         Self::start(w, h, profile)
     }
@@ -345,7 +347,13 @@ impl Desktop {
         let (w, h) = self.bounds();
         let order = self.paint_order();
         let c = &mut self.screen;
-        crate::control::paint_desktop(c);
+        c.theming = crate::control::brand_active();
+        if crate::control::brand_wallpaper() {
+            crate::brand::desktop(c, top.is_some());
+        } else {
+            crate::control::paint_desktop(c);
+            c.preserve_rgb(Rect::new(0, 0, w, h));
+        }
         for id in order {
             let win = self.windows.get(id).unwrap();
             if let Some(slot) = win.icon {
@@ -414,6 +422,12 @@ impl Desktop {
         }
         if let Some((d, _)) = &self.file_dialog {
             d.draw(c)
+        }
+        if c.theming {
+            for color in &mut c.pixels {
+                *color = crate::control::brand_color(*color);
+            }
+            c.theming = false;
         }
         c
     }

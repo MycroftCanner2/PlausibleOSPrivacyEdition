@@ -410,7 +410,7 @@ impl Page {
             match f.object {
                 Object::Image(name) => {
                     let pic = &self.images[name];
-                    c.blit(r.x, r.y, pic.w, pic.h, &pic.pixels);
+                    c.artwork(r.x, r.y, pic.w, pic.h, &pic.pixels);
                 }
                 Object::Rule => c.fill(r, BLACK),
                 Object::Text(text, face) => {

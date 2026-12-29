@@ -90,11 +90,11 @@ fn program(kind: Kind) -> &'static Icon {
 }
 
 pub fn draw(c: &mut Canvas, x: i32, y: i32, kind: Kind) {
-    c.blit(x, y, 32, 32, program(kind));
+    c.artwork(x, y, 32, 32, program(kind));
 }
 
 pub fn group(c: &mut Canvas, x: i32, y: i32) {
-    c.blit(x, y, 32, 32, icon!("pmgroup"));
+    c.artwork(x, y, 32, 32, icon!("pmgroup"));
 }
 
 // WINFILE/WFINIT.C LoadBitmaps replaces blue with the window background.
@@ -129,11 +129,11 @@ static FOLDERS: LazyLock<[Folder; 2]> = LazyLock::new(|| {
 });
 
 pub fn folder(c: &mut Canvas, x: i32, y: i32, open: bool) {
-    c.blit(x, y, 32, 32, &FOLDERS[usize::from(open)].large);
+    c.artwork(x, y, 32, 32, &FOLDERS[usize::from(open)].large);
 }
 
 pub fn folder_small(c: &mut Canvas, x: i32, y: i32, open: bool) {
-    c.blit(x, y, 16, 16, &FOLDERS[usize::from(open)].small);
+    c.artwork(x, y, 16, 16, &FOLDERS[usize::from(open)].small);
 }
 
 #[cfg(test)]

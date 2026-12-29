@@ -698,10 +698,15 @@ const WINDOW_NAMES: &[&str] = &["&1 StartUp", "&2 Games", "&3 Accessories", "&4 
 impl App for Manager {
     fn title(&self) -> String {
         // USER/MDIWIN.C SetFrameTitle.
-        if self.mdi_maximized() {
-            format!("Program Manager - [{}]", self.groups[self.active()].name)
+        let label = if crate::control::brand_active() {
+            "PlausibleOS  •  Program Manager"
         } else {
-            "Program Manager".into()
+            "Program Manager"
+        };
+        if self.mdi_maximized() {
+            format!("{label} - [{}]", self.groups[self.active()].name)
+        } else {
+            label.into()
         }
     }
     fn placement(&self) -> Option<(Rect, bool)> {
@@ -779,7 +784,14 @@ impl App for Manager {
                     Item::sep(),
                     Item::new("&Run...", "run"),
                     Item::sep(),
-                    Item::new("E&xit Windows...", "exit"),
+                    Item::new(
+                        if crate::control::brand_active() {
+                            "E&xit PlausibleOS..."
+                        } else {
+                            "E&xit Windows..."
+                        },
+                        "exit",
+                    ),
                 ],
             ),
             (
@@ -800,7 +812,14 @@ impl App for Manager {
                     Item::new("&How to Use Help", "how"),
                     Item::new("&Windows Tutorial", "tutorial"),
                     Item::sep(),
-                    Item::new("&About Program Manager...", "about"),
+                    Item::new(
+                        if crate::control::brand_active() {
+                            "&About PlausibleOS..."
+                        } else {
+                            "&About Program Manager..."
+                        },
+                        "about",
+                    ),
                 ],
             ),
         ]
@@ -808,7 +827,17 @@ impl App for Manager {
 
     fn draw(&self, c: &mut Canvas, r: Rect, active: bool, now: u64) {
         c.push_clip(r);
-        c.fill(r, sys(5));
+        if crate::control::brand_wallpaper() {
+            let bottom = self
+                .stack
+                .iter()
+                .map(|&id| self.window(id, r.w, r.h).bottom())
+                .max()
+                .unwrap_or(0);
+            crate::brand::workspace(c, r, r.h - bottom);
+        } else {
+            c.fill(r, sys(5));
+        }
         let focused = active && self.dialog.is_none();
         let dragging = match self.drag {
             Some(Drag::Icon {

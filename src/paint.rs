@@ -469,6 +469,7 @@ impl App for Paint {
                 p.h,
                 &p.pixels,
             );
+            c.preserve_rgb(r);
         } else {
             self.paint_window(c, r, active, now);
             if self.pointer.virtual_cursor

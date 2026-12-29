@@ -15,7 +15,7 @@ pub use clipboard::Clipboard;
 pub use panel::Control;
 pub use profile::load_settings;
 
-use crate::gdi::{BLACK, Canvas, Color, WHITE, color_dither, nearest_color};
+use crate::gdi::{BLACK, Canvas, Color, DARK, GRAY, NAVY, WHITE, color_dither, nearest_color};
 use std::cell::Cell;
 
 // CPCOLOR.C InitColor reads resource #1 OEMBIN from the display driver.
@@ -70,6 +70,52 @@ impl Settings {
 }
 thread_local! {
     static SETTINGS: Cell<Settings> = const { Cell::new(Settings::DEFAULT) };
+}
+
+/// The dark presentation uses the original logical VGA colors. Apply the
+/// device palette once, when the desktop presents the completed frame.
+pub fn use_brand() {
+    color::PROFILE.with_borrow_mut(|p| {
+        p.install_brand();
+        p.current = Some(color::BRAND);
+    });
+    SETTINGS.set(Settings {
+        colors: DEFAULT_COLORS,
+        ..SETTINGS.get()
+    });
+}
+
+pub fn brand_active() -> bool {
+    color::PROFILE.with_borrow(color::Presets::branded)
+}
+
+pub fn brand_wallpaper() -> bool {
+    brand_active()
+        && SETTINGS.get().pattern == [0; 8]
+        && desktop::PROFILE
+            .with_borrow(|p| p.wall.index == 0 && p.patterns.current.unwrap_or(0) == 0)
+}
+
+/// Canvas::preserve_rgb marks original image and palette pixels in the
+/// spare high byte. Return those in their original RGB color space.
+#[inline]
+pub const fn brand_color(color: Color) -> Color {
+    match color {
+        0x01000000..=0x01ffffff => color & 0xffffff,
+        BLACK => 0xe3ede9,
+        WHITE => 0x141c23,
+        GRAY => 0x34434e,
+        DARK => 0x617381,
+        NAVY | 0x000080 => 0x82e6c2,
+        0x0000ff => 0x83b8ff,
+        0xff0000 => 0xff8585,
+        0xaa0055 => 0xef82ab,
+        0x008000 => 0x7de9ae,
+        0x00aa55 => 0x77c99f,
+        0x008080 => 0x74c0cf,
+        0x800000 => 0xff8a8a,
+        _ => color,
+    }
 }
 
 pub fn sound_enabled() -> bool {
@@ -182,6 +228,40 @@ mod tests {
             }
         }
         result
+    }
+
+    #[test]
+    fn dark_presentation_maps_ui_once_and_leaves_artwork_untouched() {
+        assert!(!brand_active());
+        assert!(!brand_wallpaper());
+        for (from, to) in [
+            (BLACK, 0xe3ede9),
+            (WHITE, 0x141c23),
+            (GRAY, 0x34434e),
+            (DARK, 0x617381),
+            (NAVY, 0x82e6c2),
+            (0x000080, 0x82e6c2),
+            (0x0000ff, 0x83b8ff),
+            (0xff0000, 0xff8585),
+            (0xaa0055, 0xef82ab),
+            (0x008000, 0x7de9ae),
+            (0x00aa55, 0x77c99f),
+            (0x008080, 0x74c0cf),
+            (0x800000, 0xff8a8a),
+            (0x123456, 0x123456),
+        ] {
+            assert_eq!(brand_color(from), to);
+            assert_eq!(brand_color(to), to);
+            assert_eq!(brand_color(0x01000000 | from), from);
+        }
+        use_brand();
+        use_brand();
+        assert!(brand_active());
+        assert!(brand_wallpaper());
+        assert_eq!(SETTINGS.get(), Settings::DEFAULT);
+        assert_eq!(system_color(1), GRAY);
+        assert_eq!(system_color(2), NAVY);
+        color::PROFILE.replace(color::Presets::default());
     }
 
     #[test]

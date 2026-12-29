@@ -21,7 +21,8 @@ Double-click **dist/PlausibleOS.app** in Finder. The script also creates **dist/
 * Double-click **Main** or **Accessories**. Choose **File → Run** and enter `NOTEPAD`, `PBRUSH`, `CALC`, `WRITE`, `WINFILE` or `WINHELP`. To open a document with a specific editor, try `NOTEPAD "~/Documents/My notes.txt"`. Run also supports the file dialog's A: (Documents), C: (Mac filesystem) and Z: (Downloads) aliases.
 * Press **F1** for the current program's Help. In the viewer, **Tab** selects a link and **Return** follows it.
 * Drag a document from Finder. The Windows file dialog also has a **Mac** button for the native picker. Saves write real files. Use **Save As** to keep the original.
-* To see the Janus desktop, open **Control Panel → Settings → Desktop**, focus **File** with left Option+F, type **J** and press **Return**. Minimize the windows to see the wallpaper. Select **(None)** to return to the plain desktop. The application icon and **About PlausibleOS** use the same Janus artwork from Plausible Deniability Labs.
+* **PlausibleOS Dark** is the default for new profiles. Minimize Program Manager with Command+M to see the full Janus wallpaper. To restore the original colors, select **Control Panel → Settings → Color → Windows Default** and press **OK**.
+* **Control Panel → Settings → Desktop** lets you override the background. For the monochrome Janus bitmap, focus **File** with left Option+F, type **J** and press **Return**. Set both wallpaper and pattern to **(None)** to use the theme background again.
 
 | Keys | Action |
 |---|---|

@@ -353,7 +353,7 @@ impl App for Control {
         for (i, entry) in APPLETS.iter().enumerate() {
             let cell = grid.cell(i).offset(r.x, r.y);
             let top = cell.y + (FONT >> 1);
-            c.blit(cell.x + (cell.w - ICON) / 2, top, ICON, ICON, &**entry.icon);
+            c.artwork(cell.x + (cell.w - ICON) / 2, top, ICON, ICON, &**entry.icon);
             let width = Font::Normal.width(entry.name);
             let name = Rect::new(cell.x + (cell.w - width) / 2, top + ICON, width, FONT);
             if self.selection == i {

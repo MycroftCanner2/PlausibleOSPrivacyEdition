@@ -125,8 +125,18 @@ impl Dialog {
     // PROGMAN.DLG EXITDLG is a fixed 160 x 50 dialog in 7 x 13 units.
     pub(super) fn end_session((w, h): (i32, i32)) -> Self {
         let mut d = Self::new(
-            "Exit Windows".into(),
-            "This will end your Windows session.".into(),
+            if crate::control::brand_active() {
+                "Exit PlausibleOS"
+            } else {
+                "Exit Windows"
+            }
+            .into(),
+            if crate::control::brand_active() {
+                "End your PlausibleOS session?"
+            } else {
+                "This will end your Windows session."
+            }
+            .into(),
             None,
             false,
             (w, h),
@@ -198,7 +208,7 @@ impl Dialog {
                 Font::NormalBold
             }
             Style::About => {
-                c.blit(left, top, 90, 120, &JANUS);
+                c.artwork(left, top, 90, 120, &JANUS);
                 left += 108;
                 top += ((120 - self.lines.len() as i32 * 16) / 2).max(0);
                 Font::System
@@ -292,7 +302,7 @@ impl Desktop {
         self.dialog = Some(Dialog::new(
             "About PlausibleOS".into(),
             format!(
-                "PlausibleOS {}\n{}\n\nWindows 3.1 for Apple Silicon\nRust   •   Metal   •   ARM64\n\nPlausible Deniability Labs",
+                "PlausibleOS {}\n{}\n\nWindows 3.1 for Apple Silicon\nRust   •   Metal   •   ARM64\n\nPlausible Deniability Labs\nSecurity thru obscurity",
                 env!("CARGO_PKG_VERSION"),
                 app
             ),

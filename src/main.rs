@@ -18,11 +18,18 @@ const USAGE: &str = "PlausibleOS for Apple Silicon
   PlausibleOS --metal-test
   PlausibleOS --host-test
 
-Views: desktop, accessories, about, janus, help, notepad, write, paint, calc, scientific.
+Views: desktop, wallpaper, max, accessories, about, janus, help, notepad, write, paint, calc, scientific.
+Prefix a view with dark- to preview PlausibleOS Dark.
 Snapshots draw the live desktop without opening a window or reading saved settings.
 PDF export accepts text, Write and Paintbrush files. Existing files are never replaced.";
 
 fn snapshot(view: &str, path: &Path) -> Result<(), String> {
+    let view = if let Some(name) = view.strip_prefix("dark-") {
+        plausibleos::control::use_brand();
+        name
+    } else {
+        view
+    };
     let mut desktop = Desktop::new(640, 480);
     let (key, mods) = (
         Key::Char('w'),
@@ -36,6 +43,22 @@ fn snapshot(view: &str, path: &Path) -> Result<(), String> {
             desktop.event(Input::About);
         }
         "desktop" => {}
+        "wallpaper" => {
+            desktop.event(Input::Key(
+                Key::Char('m'),
+                Mods {
+                    cmd: true,
+                    ..Default::default()
+                },
+            ));
+        }
+        "max" => {
+            let left = plausibleos::api::Mouse::Left;
+            for _ in 0..2 {
+                desktop.event(Input::Down(250, 60, left, Mods::default()));
+                desktop.event(Input::Up(250, 60, left, Mods::default()));
+            }
+        }
         "janus" => {
             // Exercise the same Settings > Desktop > File selection that
             // a user makes. This desktop has no on-disk settings profile.

@@ -64,8 +64,8 @@ impl Target {
             LazyLock::new(|| icons::decode(include_bytes!("../../assets/icons/winmine.ico")));
         match self {
             Self::Native(k) => icons::draw(c, x, y, k),
-            Self::Solitaire => c.blit(x, y, 32, 32, &*SOL),
-            Self::Minesweeper => c.blit(x, y, 32, 32, &*WINMINE),
+            Self::Solitaire => c.artwork(x, y, 32, 32, &*SOL),
+            Self::Minesweeper => c.artwork(x, y, 32, 32, &*WINMINE),
         }
     }
 }

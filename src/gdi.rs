@@ -114,6 +114,7 @@ pub struct Canvas {
     pub pixels: Vec<Color>,
     clip: Rect,
     clips: Vec<Rect>,
+    pub(crate) theming: bool,
 }
 
 impl Canvas {
@@ -125,6 +126,40 @@ impl Canvas {
             pixels: vec![BLACK; w as usize * h as usize],
             clip: Rect::new(0, 0, w, h),
             clips: Vec::new(),
+            theming: false,
+        }
+    }
+
+    /// Tag artwork on the composited screen, never the backing document.
+    /// Later windows overwrite tags as they cover earlier content.
+    pub(crate) fn preserve_rgb(&mut self, area: Rect) {
+        if !self.theming {
+            return;
+        }
+        let r = self.clip.intersect(area);
+        for y in r.y..r.bottom() {
+            let i = self.index(r.x, y);
+            for p in &mut self.pixels[i..i + r.w as usize] {
+                *p |= 0x01000000;
+            }
+        }
+    }
+
+    pub(crate) fn artwork(&mut self, x: i32, y: i32, w: i32, h: i32, pixels: &[Color]) {
+        if w <= 0 || h <= 0 || pixels.len() < w as usize * h as usize {
+            return;
+        }
+        self.blit(x, y, w, h, pixels);
+        if self.theming {
+            let r = self.clip.intersect(Rect::new(x, y, w, h));
+            for j in r.y..r.bottom() {
+                for i in r.x..r.right() {
+                    if pixels[((j - y) * w + i - x) as usize] != TRANSPARENT {
+                        let index = self.index(i, j);
+                        self.pixels[index] |= 0x01000000;
+                    }
+                }
+            }
         }
     }
 

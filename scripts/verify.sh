@@ -58,6 +58,10 @@ while read -r view name frame; do
   fi
 done <<'VIEWS'
 desktop Desktop stockvga
+dark-desktop PlausibleOS -
+dark-wallpaper Wallpaper -
+dark-max DarkManager -
+dark-about DarkAbout -
 accessories Accessories stockacc
 help Help stockhelpcontents
 notepad Notepad stocknp

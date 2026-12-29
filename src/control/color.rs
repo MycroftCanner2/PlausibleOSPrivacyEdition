@@ -67,11 +67,15 @@ const BUTTONS: [(usize, Rect, &str); 7] = [
     ),
 ];
 
+pub(super) const BRAND: usize = 1;
+pub(super) const BRAND_NAME: &str = "PlausibleOS Dark";
+
 #[derive(Clone)]
 pub(super) struct Presets {
     pub schemes: Vec<(String, [Color; 21])>,
     pub current: Option<usize>,
     pub custom: [Color; 16],
+    pub has_brand: bool,
 }
 impl Default for Presets {
     fn default() -> Self {
@@ -91,7 +95,44 @@ impl Default for Presets {
             schemes,
             current: None,
             custom: [WHITE; 16],
+            has_brand: false,
         }
+    }
+}
+
+impl Presets {
+    // Keep Windows Default at zero. Only interactive profiles and explicit
+    // requests add the presentation choice to the original installer list.
+    pub fn install_brand(&mut self) {
+        if self.has_brand {
+            return;
+        }
+        self.schemes
+            .insert(BRAND, (self.brand_label(), DEFAULT_COLORS));
+        if let Some(current) = &mut self.current
+            && *current >= BRAND
+        {
+            *current += 1;
+        }
+        self.has_brand = true;
+    }
+    fn brand_label(&self) -> String {
+        // A legacy profile may already have a user scheme by this name.
+        let mut label = BRAND_NAME.to_owned();
+        let mut suffix = 1;
+        while self.schemes.iter().enumerate().any(|(i, (name, _))| {
+            !(self.has_brand && i == BRAND) && name.eq_ignore_ascii_case(&label)
+        }) {
+            suffix += 1;
+            label = format!("{BRAND_NAME} ({suffix})");
+        }
+        label
+    }
+    pub fn branded(&self) -> bool {
+        self.has_brand && self.current == Some(BRAND)
+    }
+    fn editable(&self) -> Option<usize> {
+        self.current.filter(|&i| i != 0 && !self.branded())
     }
 }
 
@@ -157,7 +198,7 @@ impl ColorDialog {
         match id {
             SAVE | SCREEN | BASIC | CUSTOM | MIX => self.expanded,
             EXPAND => !self.expanded,
-            REMOVE => self.profile.current.is_some_and(|i| i != 0),
+            REMOVE => self.profile.editable().is_some(),
             _ => true,
         }
     }
@@ -214,7 +255,11 @@ impl ColorDialog {
             self.custom = i;
             self.focus = CUSTOM
         }
-        self.colors[ELEMENTS[self.element].0] = self.box_color(i);
+        let next = self.box_color(i);
+        if self.profile.branded() && self.current() == next {
+            return;
+        }
+        self.colors[ELEMENTS[self.element].0] = next;
         self.profile.current = self
             .profile
             .schemes
@@ -266,13 +311,13 @@ impl ColorDialog {
             }
             SAVE => {
                 let mut field = Field::default();
-                if let Some(i) = self.profile.current.filter(|&i| i > 0) {
+                if let Some(i) = self.profile.editable() {
                     field.set_text(&self.profile.schemes[i].0);
                 }
                 self.prompt = Some(Prompt::Save(field, ""));
             }
             REMOVE => {
-                if let Some(i) = self.profile.current.filter(|&i| i > 0) {
+                if let Some(i) = self.profile.editable() {
                     self.prompt = Some(Prompt::Remove(i))
                 }
             }
@@ -305,6 +350,8 @@ impl ColorDialog {
                 if name.is_empty()
                     || name.contains(['=', '[', ']'])
                     || name.eq_ignore_ascii_case("Windows Default")
+                    || self.profile.has_brand
+                        && name.eq_ignore_ascii_case(&self.profile.schemes[BRAND].0)
                 {
                     *msg = "Specify a new name for the color scheme.";
                     return;
@@ -332,6 +379,10 @@ impl ColorDialog {
             }
             Some(Prompt::Remove(index)) if yes => {
                 self.profile.schemes.remove(*index);
+                if self.profile.has_brand {
+                    // Keep the synthetic name consistent with the next reload.
+                    self.profile.schemes[BRAND].0 = self.profile.brand_label();
+                }
                 self.profile.current = None;
                 self.focus = 0;
                 self.prompt = None;
@@ -593,6 +644,21 @@ impl Modal for ColorDialog {
             );
         }
         diagram::draw(c, r, &self.colors);
+        // The sample reflects the staged scheme before OK, independently
+        // of the scheme being used for the surrounding desktop. The final
+        // presentation pass handles a dark sample on a dark desktop.
+        let sample = at(Rect::new(12, 102, 242, 182));
+        if !self.profile.branded() {
+            c.preserve_rgb(sample);
+        } else if !c.theming {
+            for y in sample.y..sample.bottom() {
+                for x in sample.x..sample.right() {
+                    if let Some(px) = c.get_pixel(x, y) {
+                        c.pixel(x, y, super::brand_color(px));
+                    }
+                }
+            }
+        }
         if self.expanded {
             label(c, r.x + 275, r.y + 27, "Screen &Element:");
             combo(
@@ -614,6 +680,7 @@ impl Modal for ColorDialog {
                     Rop3::PATCOPY,
                 );
                 c.frame(b, BLACK);
+                c.preserve_rgb(b.inset(1));
                 if selected == Some(i) {
                     c.frame(b.inset(-1), BLACK)
                 }
@@ -643,6 +710,34 @@ impl Modal for ColorDialog {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn scheme_preview_and_swatches_keep_their_own_palette() {
+        let mut d = ColorDialog::new();
+        d.profile.install_brand();
+        let client = Rect::new(26, 64, 422, 194);
+        let mut c = Canvas::new(640, 480);
+        d.select(BRAND);
+        assert!(!d.enabled(REMOVE));
+        d.draw(&mut c, client);
+        let dialog = d.pos.rect().offset(client.x, client.y);
+        let (x, y) = (dialog.x + 13, dialog.y + 103);
+        assert_eq!(c.get_pixel(x, y), Some(super::super::brand_color(GRAY)));
+        d.select(0);
+        d.activate(EXPAND);
+        c.theming = true;
+        d.draw(&mut c, client);
+        assert_eq!(super::super::brand_color(c.get_pixel(x, y).unwrap()), GRAY);
+        let white = swatch(48).offset(dialog.x, dialog.y);
+        assert_eq!(
+            super::super::brand_color(c.get_pixel(white.x + 2, white.y + 2).unwrap()),
+            WHITE
+        );
+        assert_eq!(
+            super::super::brand_color(c.get_pixel(white.x, white.y).unwrap()),
+            super::super::brand_color(BLACK)
+        );
+    }
+
     #[test]
     fn palette_focus_never_wraps() {
         let mut d = ColorDialog::new();

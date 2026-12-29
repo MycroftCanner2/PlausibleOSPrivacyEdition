@@ -336,7 +336,7 @@ impl App for Clipboard {
                     );
                 }
             }
-            Content::Image(bitmap) => c.blit(
+            Content::Image(bitmap) => c.artwork(
                 v.area.x - v.offset[0],
                 v.area.y - v.offset[1],
                 bitmap.w,

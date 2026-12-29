@@ -134,7 +134,11 @@ impl Window {
         let center = slot.x + slot.w / 2 + 2;
         crate::icons::draw(c, center - 16, slot.y + 2, self.kind);
         let name = self.app.title();
-        let label = name.trim_end();
+        let label = if self.kind == Kind::Manager && crate::control::brand_active() {
+            "PlausibleOS"
+        } else {
+            name.trim_end()
+        };
         let f = Font::Normal;
         let top = slot.y + 36;
         let mut lines = vec![];
