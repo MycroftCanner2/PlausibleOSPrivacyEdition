@@ -14,6 +14,20 @@ The port translates selected C and assembly routines from the supplied source tr
 | ![PlausibleOS Dark](docs/screenshots/PlausibleOS.png) | ![Janus with Program Manager minimized](docs/screenshots/Wallpaper.png) |
 | [Maximized Program Manager](docs/screenshots/DarkManager.png) | [About PlausibleOS](docs/screenshots/DarkAbout.png) |
 
+## Windows 3.1 has a coding agent now.
+
+Open Pi in Program Manager, point it at a local model or a cloud provider, and give it a folder to work in. Pi asks before it reads, writes or edits a file.
+
+| Pi | Provider settings |
+|:---:|:---:|
+| ![Pi chat](docs/screenshots/Pi.png) | ![Add a provider and choose a model](docs/screenshots/Providers.png) |
+
+Open **Main → Pi → Providers** or run `PI` from Program Manager. Pick a preset or enter an OpenAI-compatible base URL. Add a key if the server needs one, then choose **Get List** or type the model ID and click **Save & Use**. For a local server, try Ollama at `http://localhost:11434/v1`. Remote servers require HTTPS.
+
+Pi saves provider names, URLs and model IDs in `Pi.json` under the app settings folder. API keys go in macOS Keychain. **Enter** sends a prompt and **Esc** stops a request. Save the transcript before changing providers or workspaces. Either change starts a new chat.
+
+Pi starts in chat mode. **Workspace** lets you choose a folder. Pi sends approved file results to your provider. The Mac port leaves out DOS commands, DLL reloads and the original bundled models.
+
 ## Try it
 
 Build on an Apple Silicon Mac with the Apple command line tools and a recent Rust toolchain. The app targets macOS 12 or newer. Development and hardware verification used an M4 Max.
@@ -41,18 +55,6 @@ Double-click **dist/PlausibleOS.app** in Finder. The script also creates **dist/
 | Control+Command+F | Toggle full screen. |
 
 Program Manager, Clock and Control Panel keep app-local settings under `~/Library/Application Support/PlausibleOS/`. A fresh profile starts at the original VGA layout. Changing these controls leaves the Mac's wallpaper and system preferences alone.
-
-## Pi
-
-Open **Main → Pi → Providers** or run `PI` from Program Manager. Pick a preset or enter an OpenAI-compatible base URL. Add a key if the server needs one, then choose **Get List** or type the model ID and click **Save & Use**. For a local server, try Ollama at `http://localhost:11434/v1`. Remote servers require HTTPS.
-
-| Pi | Provider settings |
-|:---:|:---:|
-| ![Pi chat](docs/screenshots/Pi.png) | ![Add a provider and choose a model](docs/screenshots/Providers.png) |
-
-Pi saves provider names, URLs and model IDs in `Pi.json` under the app settings folder. API keys go in macOS Keychain. **Enter** sends a prompt and **Esc** stops a request. Save the transcript before changing providers or workspaces. Either change starts a new chat.
-
-Pi starts in chat mode. **Workspace** lets you choose a folder. Pi asks before each read, write or edit and sends the result to your provider. The Mac port leaves out DOS commands, DLL reloads and the original bundled models.
 
 ## Print or save a PDF
 
