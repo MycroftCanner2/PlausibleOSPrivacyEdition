@@ -31,13 +31,12 @@ and GnuPG signature before unpacking, and matches the signed release notes
 to the selected version. It uses fresh authenticated stable repositories
 from [the Tor Project](https://support.torproject.org/little-t-tor/getting-started/installing/),
 [PurpleI2P](https://docs.i2pd.website/en/latest/user-guide/install/) and
-[Mozilla](https://support.mozilla.org/en-US/kb/manually-install-firefox-linux).
+[LibreWolf](https://librewolf.net/installation/debian/).
 APT trust is scoped to each publisher and package; no Debian fallback for
 these three applications. The public APT keyrings use a separate,
 traversable temporary directory under /tmp so mmdebstrap's mapped root
 and APT's unprivileged verifier can read them. The main build tree stays
-private. Temporary keyrings are cleaned up even on failure. Firefox remains on the latest ESR release
-channel, not a beta or nightly. Versions and Tor Browser archive hash
+private. Temporary keyrings are cleaned up even on failure. LibreWolf uses its current signed stable package; Tor Browser retains the official ESR-based Tor Browser bundle. Versions and Tor Browser archive hash
 are recorded in `Privacy-packages.txt`. A failed repository refresh,
 unexpected key, signature failure or missing upstream package stops the build.
 
@@ -89,10 +88,21 @@ Program Manager includes retro-style manager and browser shortcuts. The managers
   loopback SOCKS on `127.0.0.1:9050`. Use it for onion services and for
   clearnet sites through Tor exits.
 - **I2P Manager** shows the local i2pd state. **I2P Browser** is a separate
-  Firefox ESR session locked to the loopback HTTP proxy at
+  LibreWolf session locked to the loopback HTTP proxy at
   `127.0.0.1:4444`. I2P outproxies are disabled. Use I2P for I2P sites,
   not as a second route to the clearnet. A listening proxy does not prove
-  that I2P tunnels have formed.
+  that I2P tunnels have formed. The build preserves LibreWolf's signed-package
+  defaults and merges the I2P-only restrictions, including permitting HTTP
+  I2P sites. There is no stock Firefox fallback.
+
+The browser window manager and chrome match the desktop: the default
+PlausibleOS mint/dark palette and the classic VGA gray/blue palette are
+selected from the current Program Manager mode on each launch. The
+cosmetic stylesheet is scoped to privileged browser chrome only; it is
+not applied to websites, does not alter viewport dimensions or fonts,
+and does not disable Tor Browser or LibreWolf fingerprinting defenses.
+This is not a guarantee of anonymity; a modified browser configuration
+is not an independently audited Tor Browser distribution.
 
 Each browser gets a local DBus session on a new RAM-only machine ID.
 Xorg also gets a separate local system bus under its own restricted UID.

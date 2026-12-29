@@ -40,7 +40,7 @@ export PLAUSIBLE_APT_KEYS="$keys"
 packages=(
     tor tor-geoipdb deb.torproject.org-keyring i2pd nftables iproute2 kmod util-linux python3 ca-certificates curl openssl
     xserver-xorg-core xserver-xorg-input-evdev xserver-xorg-video-fbdev
-    xauth kbd twm x11-utils x11-xkb-utils xkb-data xfonts-base fonts-dejavu-core firefox-esr libgtk-3-0t64 libdbus-glib-1-2 dbus-daemon libgl1-mesa-dri libglx-mesa0
+    xauth kbd twm x11-utils x11-xkb-utils xkb-data xfonts-base fonts-dejavu-core librewolf libgtk-3-0t64 libdbus-glib-1-2 dbus-daemon libgl1-mesa-dri libglx-mesa0
 )
 include="$(IFS=,; echo "${packages[*]}")"
 mmdebstrap --mode=unshare --variant=minbase --architectures=amd64 \
@@ -56,11 +56,11 @@ mmdebstrap --mode=unshare --variant=minbase --architectures=amd64 \
     "deb [signed-by=/usr/share/keyrings/debian-archive-keyring.gpg] https://deb.debian.org/debian-security trixie-security main" \
     "deb [signed-by=$keys/tor.gpg] https://deb.torproject.org/torproject.org trixie main" \
     "deb [signed-by=$keys/i2pd.gpg] https://repo.i2pd.xyz/debian trixie main" \
-    "deb [signed-by=$keys/mozilla.gpg] https://packages.mozilla.org/apt mozilla main"
+    "deb [signed-by=$keys/librewolf.gpg] https://repo.librewolf.net librewolf main"
 tar --extract --file="$work/privacy-root.tar" --directory="$root" --no-same-owner
 dpkg-query --admindir="$root/var/lib/dpkg" -W -f='${binary:Package}\t${Version}\n' > "$manifest"
 rm -f "$work/privacy-root.tar"
-for pkg in tor i2pd firefox-esr; do
+for pkg in tor i2pd librewolf; do
     dpkg-query --admindir="$root/var/lib/dpkg" -W -f='installed: ${binary:Package} ${Version}\n' "$pkg"
 done
 python3 -I -B "$here/reseed.py" verify-bundle "$here/i2pseeds.su3" "$root/usr/share/i2pd/certificates/reseed"
@@ -71,8 +71,16 @@ for name in net-init firewall.nft torrc i2pd.conf tunnels.conf router-control.py
 done
 chmod 0755 "$root/etc/plausible-privacy/"{net-init,dhcp-hook}
 cp -R "$here/browser/." "$root/etc/plausible-privacy/browser/"
-install -d "$root/usr/lib/firefox-esr/distribution"
-install -m 0644 "$here/browser/i2p-policies.json" "$root/usr/lib/firefox-esr/distribution/policies.json"
+# Keep the vendor's bundled policies (including extension and privacy
+# defaults). Override only our I2P route policy keys. A missing vendor
+# policy is an incompatible package layout, not permission to fall back.
+librewolf_policy="$root/usr/share/librewolf/distribution/policies.json"
+[[ -x "$root/usr/share/librewolf/librewolf" && -f "$librewolf_policy" ]] || {
+    echo 'LibreWolf package layout changed; refusing to build an unlocked browser.' >&2; exit 1;
+}
+python3 -I -B "$here/merge-librewolf-policy.py" "$librewolf_policy" \
+    "$here/browser/i2p-policies.json" "$root/etc/plausible-privacy/browser/i2p-policies.json"
+install -m 0644 "$root/etc/plausible-privacy/browser/i2p-policies.json" "$librewolf_policy"
 if [[ -n "${LIVE_TOR_BROWSER_KEY:-}" ]]; then
     python3 "$here/install-tor-browser.py" "$archive" "$signature" "$root" --key "$LIVE_TOR_BROWSER_KEY"
 else
@@ -84,7 +92,7 @@ printf 'tor-browser\t%s\t%s\n' "$(basename "$archive")" "$(sha256sum "$archive" 
 # The live session is immutable; no runtime apt update mechanism is enabled.
 # Keep keys at the corresponding paths without a build-host temporary path.
 install -d "$root/etc/apt/keyrings"
-for vendor in tor i2pd mozilla; do
+for vendor in tor i2pd librewolf; do
     install -m 0644 "$keys/$vendor.gpg" "$root/etc/apt/keyrings/plausible-$vendor.gpg"
     sed -i "s|$keys/$vendor.gpg|/etc/apt/keyrings/plausible-$vendor.gpg|g" "$root/etc/apt/sources.list"
 done

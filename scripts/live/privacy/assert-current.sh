@@ -2,7 +2,7 @@
 # Invoked inside the staging root before mmdebstrap discards apt metadata.
 set -eu
 export LC_ALL=C
-for spec in 'tor https://deb.torproject.org/torproject.org' 'i2pd https://repo.i2pd.xyz/debian' 'firefox-esr https://packages.mozilla.org/apt'; do
+for spec in 'tor https://deb.torproject.org/torproject.org' 'i2pd https://repo.i2pd.xyz/debian' 'librewolf https://repo.librewolf.net'; do
     pkg=${spec%% *}
     origin=${spec#* }
     installed=$(dpkg-query -W -f='${Version}' "$pkg")

@@ -45,7 +45,7 @@ class BrowserBrokerTests(unittest.TestCase):
         for payload, kind in ACTIONS.items():
             self.assertEqual(request(FakeClient(1000, [payload[:1], payload[1:], b""])), kind)
         for chunks in [[b""], [b"i2p\n", b"x"], [b"tor\n", b"\n"], [b"root\n"],
-                       [b"i2p"], [b"tor\n"], [b"TO", b"R\n", b""]]:
+                       [b"i2p"], [b"tor\n"], [b"TO", b"R\n", b""], [b"tor classic\n", b"x"], [b"i2p ../dark\n", b""], [b"tor light\n", b""]]:
             self.assertIsNone(request(FakeClient(1000, chunks)))
 
     def test_tor_is_the_pinned_bundle_not_firefox(self):
@@ -58,11 +58,35 @@ class BrowserBrokerTests(unittest.TestCase):
         self.assertEqual(cwd, TOR)
         self.assertEqual(command[command.index("--profile") + 1], str(profile))
         i2p, extra, _ = browser_command("i2p", profile)
-        self.assertEqual(i2p[0], "/usr/bin/firefox-esr")
+        self.assertEqual(i2p[0], "/usr/bin/librewolf")
         self.assertEqual(extra, {})
         self.assertNotEqual(BROWSER_UIDS["tor"], BROWSER_UIDS["i2p"])
         with self.assertRaises(ValueError):
             browser_command("../bash", profile)
+
+    def test_chrome_theme_preserves_vendor_profile_and_is_scoped(self):
+        for theme in broker.THEMES:
+            with tempfile.TemporaryDirectory() as tmp:
+                profile = Path(tmp)
+                chrome = profile / "chrome"
+                chrome.mkdir()
+                (chrome / "userChrome.css").write_text("/* upstream chrome */\n")
+                (profile / "user.js").write_text('user_pref("privacy.resistFingerprinting", true);\n')
+                (profile / "userContent.css").write_text("/* upstream content */")
+                source = Path(__file__).with_name(broker.THEMES[theme][0])
+                broker.install_chrome(profile, source)
+                self.assertIn("/* upstream chrome */", (chrome / "userChrome.css").read_text())
+                self.assertIn(source.read_text(), (chrome / "userChrome.css").read_text())
+                self.assertIn('user_pref("privacy.resistFingerprinting", true);', (profile / "user.js").read_text())
+                self.assertIn('user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);',
+                              (profile / "user.js").read_text())
+                self.assertEqual((profile / "userContent.css").read_text(), "/* upstream content */")
+                self.assertIn('@-moz-document url("chrome://browser/content/browser.xhtml")', source.read_text())
+                for forbidden in ("@import", "http://", "https://", "min-width:", "min-height:",
+                                  "font-size:", "display:", "visibility:", "zoom:", "#appcontent", "#identity-box"):
+                    self.assertNotIn(forbidden, source.read_text())
+        self.assertEqual(broker.ACTIONS[b"tor classic\n"], ("tor", "classic"))
+        self.assertEqual(broker.ACTIONS[b"i2p\n"], ("i2p", "dark"))
 
     def test_x11_ready_requires_root_server_identity_and_correct_protocol(self):
         cookie = bytes(range(16))
@@ -128,7 +152,7 @@ class BrowserBrokerTests(unittest.TestCase):
 
     def test_browser_window_readiness_checks_real_mapped_navigator(self):
         session = broker.Session("i2p", Path("/tmp/unused"))
-        tree = '  0x400006 "local browser": ("Navigator" "firefox-esr") 1000x700+0+0\n'
+        tree = '  0x400006 "local browser": ("Navigator" "librewolf") 1000x700+0+0\n'
         with patch.object(broker.subprocess, "run", side_effect=[
                 SimpleNamespace(stdout=tree), SimpleNamespace(stdout="Map State: IsViewable")]) as query:
             self.assertTrue(session.visible_browser({}, Path("/tmp")))

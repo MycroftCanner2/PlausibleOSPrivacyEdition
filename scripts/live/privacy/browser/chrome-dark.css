@@ -1,0 +1,79 @@
+/* PlausibleOS browser chrome only. No page content, viewport, font sizes,
+   letterboxing, zoom, extensions, proxy or fingerprinting settings. */
+@-moz-document url("chrome://browser/content/browser.xhtml") {
+  :root {
+    --po-surface: #141c23;
+    --po-toolbar: #34434e;
+    --po-field: #080f15;
+    --po-text: #e3ede9;
+    --po-muted: #a8bdb8;
+    --po-title: #141c23;
+    --po-selected: #82e6c2;
+    --po-selected-text: #080f15;
+    --po-outline: #617381;
+    --po-highlight: #91a6ab;
+    --po-lowlight: #080f15;
+    --po-hover: #465a66;
+    --toolbar-bgcolor: var(--po-toolbar) !important;
+    --toolbar-color: var(--po-text) !important;
+    --toolbar-field-background-color: var(--po-field) !important;
+    --toolbar-field-color: var(--po-text) !important;
+    --toolbar-field-border-color: var(--po-outline) !important;
+    --toolbar-field-focus-background-color: var(--po-field) !important;
+    --toolbar-field-focus-color: var(--po-text) !important;
+    --toolbar-field-focus-border-color: var(--po-selected) !important;
+    --urlbar-background-color: var(--po-field) !important;
+    --urlbar-color: var(--po-text) !important;
+    --lwt-accent-color: var(--po-title) !important;
+    --lwt-text-color: var(--po-text) !important;
+    --tab-selected-bgcolor: var(--po-selected) !important;
+    --tab-selected-textcolor: var(--po-selected-text) !important;
+    --toolbarbutton-hover-background: var(--po-hover) !important;
+    --toolbarbutton-active-background: var(--po-outline) !important;
+    --chrome-content-separator-color: var(--po-outline) !important;
+    --panel-background: var(--po-surface) !important;
+    --panel-color: var(--po-text) !important;
+    --panel-border-color: var(--po-outline) !important;
+    --focus-outline-color: var(--po-selected) !important;
+  }
+  #navigator-toolbox, #nav-bar, #PersonalToolbar, #toolbar-menubar {
+    background-color: var(--po-toolbar) !important;
+    color: var(--po-text) !important;
+  }
+  #TabsToolbar {
+    background-color: var(--po-title) !important;
+    color: var(--po-text) !important;
+  }
+  .tab-background {
+    background-color: var(--po-surface) !important;
+    border-radius: 0 !important;
+    border-color: var(--po-outline) !important;
+    box-shadow: inset 1px 1px var(--po-highlight), inset -1px -1px var(--po-lowlight) !important;
+  }
+  .tabbrowser-tab[selected] .tab-background,
+  .tabbrowser-tab[visuallyselected] .tab-background {
+    background-color: var(--po-selected) !important;
+    box-shadow: inset 1px 1px var(--po-highlight), inset -1px -1px var(--po-lowlight) !important;
+  }
+  .tab-label { color: var(--po-text) !important; }
+  .tabbrowser-tab[selected] .tab-label,
+  .tabbrowser-tab[visuallyselected] .tab-label { color: var(--po-selected-text) !important; }
+  /* ESR uses the ID; newer LibreWolf uses a class for this element. */
+  #urlbar-background, .urlbar-background, #searchbar {
+    background-color: var(--po-field) !important;
+    border-radius: 0 !important;
+    border-color: var(--po-outline) !important;
+    box-shadow: inset 1px 1px var(--po-lowlight), inset -1px -1px var(--po-highlight) !important;
+  }
+  #urlbar-input, .searchbar-textbox { color: var(--po-text) !important; }
+  #urlbar-input::placeholder { color: var(--po-muted) !important; }
+  .toolbarbutton-1 > .toolbarbutton-icon,
+  .toolbarbutton-1 > .toolbarbutton-text,
+  .toolbarbutton-1 > .toolbarbutton-badge-stack {
+    border-radius: 0 !important;
+  }
+  .urlbarView, .urlbarView-background {
+    background-color: var(--po-surface) !important;
+    color: var(--po-text) !important;
+  }
+}

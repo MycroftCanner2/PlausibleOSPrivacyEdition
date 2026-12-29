@@ -21,8 +21,8 @@ CONF = Path("/etc/plausible-privacy/browser")
 REQUEST = RUN / "browser-request"
 TOR = Path("/opt/tor-browser/Browser")
 TOR_PROFILE = TOR / "TorBrowser/Data/Browser/profile.default"
-FIREFOX = Path("/usr/bin/firefox-esr")
-I2P_POLICY = Path("/usr/lib/firefox-esr/distribution/policies.json")
+LIBREWOLF = Path("/usr/bin/librewolf")
+I2P_POLICY = Path("/usr/share/librewolf/distribution/policies.json")
 XORG = Path("/usr/lib/xorg/Xorg")
 XAUTH = Path("/usr/bin/xauth")
 TWM = Path("/usr/bin/twm")
@@ -38,7 +38,18 @@ DESKTOP_UID = 1000
 DISPLAY = ":9"
 COMMON_ENV = {"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8"}
 UNAVAILABLE = b"ERR unavailable\n"
-ACTIONS = {b"tor\n": "tor", b"i2p\n": "i2p"}
+# Fixed routes and palettes only. Keep the old requests as dark-theme
+# aliases; neither a launcher path nor arbitrary CSS can cross this socket.
+ACTIONS = {
+    b"tor\n": ("tor", "dark"),
+    b"i2p\n": ("i2p", "dark"),
+    b"tor classic\n": ("tor", "classic"),
+    b"i2p classic\n": ("i2p", "classic"),
+}
+THEMES = {
+    "dark": ("chrome-dark.css", "twmrc-dark", "#141c23", "#e3ede9"),
+    "classic": ("chrome-classic.css", "twmrc", "#c0c0c0", "#000000"),
+}
 BROWSER_UIDS = {"tor": 1103, "i2p": 1104}
 PORTS = {"tor": 9050, "i2p": 4444}
 stop_requested = False
@@ -83,7 +94,7 @@ def ready(kind):
     if kind == "tor":
         return (status == "ready" and trusted_path(TOR / "start-tor-browser")
                 and trusted_path(TOR_PROFILE, directory=True))
-    return (status in {"running", "ready"} and trusted_path(FIREFOX)
+    return (status in {"running", "ready"} and trusted_path(LIBREWOLF)
             and trusted_path(I2P_POLICY) and trusted_path(CONF / "i2p-policies.json")
             and I2P_POLICY.read_bytes() == (CONF / "i2p-policies.json").read_bytes())
 
@@ -95,7 +106,7 @@ def request(client):
         if uid != DESKTOP_UID:
             return None
         # One fixed action, a newline, and write-half closure by the desktop.
-        remaining = 5
+        remaining = max(map(len, ACTIONS)) + 1
         payload = b""
         while remaining:
             data = client.recv(remaining)
@@ -118,7 +129,7 @@ def browser_command(kind, profile):
         binary = TOR / "start-tor-browser"
         cwd = TOR
     elif kind == "i2p":
-        binary = FIREFOX
+        binary = LIBREWOLF
         cwd = profile.parent
     else:
         raise ValueError("unknown browser")
@@ -241,6 +252,30 @@ def retain_profile(directory, names):
     return skip
 
 
+def append_regular(path, data):
+    # Profiles are new, not user-controlled. Preserve any signed vendor
+    # user.js/userChrome.css that already exists, and never follow links.
+    if path.exists() or path.is_symlink():
+        if not stat.S_ISREG(path.lstat().st_mode):
+            raise RuntimeError(f"Unexpected non-regular profile file: {path.name}")
+    with path.open("ab") as output:
+        output.write(b"\n" + data + b"\n")
+
+
+def install_chrome(profile, source):
+    chrome = profile / "chrome"
+    if chrome.exists() or chrome.is_symlink():
+        if not stat.S_ISDIR(chrome.lstat().st_mode):
+            raise RuntimeError("Unexpected non-directory profile chrome")
+    else:
+        chrome.mkdir(mode=0o700)
+    append_regular(chrome / "userChrome.css", source.read_bytes())
+    # This single preference enables chrome-only CSS. Do not modify any
+    # content-facing, proxy, security, sandbox or anti-fingerprinting pref.
+    append_regular(profile / "user.js",
+                   b'user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);')
+
+
 def own_profile(path, uid):
     # Only called before starting the browser. No untrusted process owns it yet.
     for item in (path, *path.rglob("*")):
@@ -285,6 +320,7 @@ def clear_browser_uid(uid):
 class Session:
     kind: str
     working: Path
+    theme: str = "dark"
     xorg: subprocess.Popen = None
     manager: subprocess.Popen = None
     browser: subprocess.Popen = None
@@ -360,9 +396,9 @@ class Session:
                                   timeout=2, check=True, text=True, errors="replace").stdout
         try:
             tree = query(["-root", "-tree"])
-            # Both Firefox ESR and Tor Browser use the Mozilla Navigator
+            # Both LibreWolf and Tor Browser use the Mozilla Navigator
             # window instance. Never expose window titles or session content.
-            for match in re.finditer(r'^\s*(0x[0-9a-f]+)\s+.*\("Navigator"\s+"[^"]+"\)',
+            for match in re.finditer(r'^\s*(0x[0-9a-f]+)\s+.*\("(?:Navigator|LibreWolf|Firefox|Tor Browser)"\s+"[^"]+"\)',
                                      tree, re.MULTILINE | re.IGNORECASE):
                 if "Map State: IsViewable" in query(["-id", match.group(1)]):
                     return True
@@ -411,6 +447,12 @@ class Session:
             shutil.copytree(TOR_PROFILE, profile, ignore=retain_profile)
         else:
             profile.mkdir(mode=0o700)
+        # Select only a fixed shipped theme, the same as the native shell.
+        chrome_name, twm_name, notice_bg, notice_fg = THEMES[self.theme]
+        chrome_source = CONF / chrome_name
+        if not trusted_path(chrome_source) or not trusted_path(CONF / twm_name):
+            raise RuntimeError("browser theme is unavailable")
+        install_chrome(profile, chrome_source)
         for name in (".config", ".cache", ".local/share", "runtime", "Downloads"):
             (home / name).mkdir(mode=0o700, parents=True)
         own_profile(home, self.uid)
@@ -464,7 +506,7 @@ class Session:
             "GDK_BACKEND": "x11", "MOZ_ENABLE_WAYLAND": "0",
             "LIBGL_ALWAYS_SOFTWARE": "1",
         }
-        self.manager = self.run_client("window manager", [TWM, "-f", CONF / "twmrc"], environment, home)
+        self.manager = self.run_client("window manager", [TWM, "-f", CONF / twm_name], environment, home)
         time.sleep(0.35)
         self.poll_children()
         if self.manager.poll() is not None and self.xorg.poll() is None and firewall_ready():
@@ -483,9 +525,10 @@ class Session:
         # launch. Display an honest local progress notice until a window
         # is mapped. The notice is not a browser or a network fallback.
         try:
-            label = "Tor Browser" if self.kind == "tor" else "I2P Browser"
+            label = "Tor Browser" if self.kind == "tor" else "I2P Browser (LibreWolf)"
             self.notice = self.run_client("startup notice",
                 [XMESSAGE, "-center", "-timeout", "75", "-buttons", "Dismiss:0",
+                 "-title", "PlausibleOS Privacy Browser", "-bg", notice_bg, "-fg", notice_fg,
                  f"Starting {label}...\nPlease wait while the browser loads."],
                 environment, home)
         except OSError:
@@ -549,7 +592,8 @@ def send(client, response):
 def main():
     if os.geteuid() != 0 or not trusted_path(RUN, directory=True):
         raise RuntimeError("launch as root from the live init")
-    for setting in ("xorg.conf", "twmrc", "system-bus.conf"):
+    settings = ("xorg.conf", "system-bus.conf", *(name for theme in THEMES.values() for name in theme[:2]))
+    for setting in settings:
         if not trusted_path(CONF / setting):
             raise RuntimeError("privacy browser settings missing")
     os.umask(0o077)
@@ -587,10 +631,11 @@ def main():
                     except TimeoutError:
                         continue
                     with client:
-                        kind = request(client)
-                        if kind is None:
+                        action = request(client)
+                        if action is None:
                             send(client, b"ERR denied\n")
                             continue
+                        kind, theme = action
                         if session:
                             send(client, b"ERR busy\n")
                             continue
@@ -603,7 +648,7 @@ def main():
                             continue
                         work = Path(tempfile.mkdtemp(prefix="browser-", dir=session_root))
                         work.chmod(0o711)
-                        session = Session(kind, work)
+                        session = Session(kind, work, theme)
                         try:
                             session.launch()
                         except (OSError, RuntimeError, KeyError, subprocess.SubprocessError) as error:

@@ -6,12 +6,12 @@ Package: i2pd
 Pin: origin "repo.i2pd.xyz"
 Pin-Priority: 1001
 
-Package: firefox-esr
-Pin: origin "packages.mozilla.org"
+Package: librewolf
+Pin: origin "repo.librewolf.net"
 Pin-Priority: 1001
 
 # Do not permit these packages from other origins (including Debian).
-Package: tor tor-geoipdb deb.torproject.org-keyring i2pd firefox-esr
+Package: tor tor-geoipdb deb.torproject.org-keyring i2pd librewolf
 Pin: version *
 Pin-Priority: -1
 
@@ -25,5 +25,5 @@ Pin: origin "repo.i2pd.xyz"
 Pin-Priority: -1
 
 Package: *
-Pin: origin "packages.mozilla.org"
+Pin: origin "repo.librewolf.net"
 Pin-Priority: -1

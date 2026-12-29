@@ -107,10 +107,12 @@ impl ReseedStatus {
 
 impl PrivacyKind {
     #[cfg(target_os = "linux")]
-    pub(crate) fn broker_message(self) -> &'static [u8] {
-        match self {
-            Self::Tor => b"tor\n",
-            Self::I2p => b"i2p\n",
+    pub(crate) fn broker_message(self, classic: bool) -> &'static [u8] {
+        match (self, classic) {
+            (Self::Tor, false) => b"tor\n",
+            (Self::I2p, false) => b"i2p\n",
+            (Self::Tor, true) => b"tor classic\n",
+            (Self::I2p, true) => b"i2p classic\n",
         }
     }
 
@@ -456,6 +458,15 @@ mod tests {
                 kind == PrivacyKind::I2p,
             );
         }
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn browser_theme_messages_are_fixed_routes() {
+        assert_eq!(PrivacyKind::Tor.broker_message(false), b"tor\n");
+        assert_eq!(PrivacyKind::I2p.broker_message(false), b"i2p\n");
+        assert_eq!(PrivacyKind::Tor.broker_message(true), b"tor classic\n");
+        assert_eq!(PrivacyKind::I2p.broker_message(true), b"i2p classic\n");
     }
 
     #[test]

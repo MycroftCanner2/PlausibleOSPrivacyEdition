@@ -865,7 +865,7 @@ fn privacy_browser(network: PrivacyKind) -> Result<(), String> {
         .set_write_timeout(Some(Duration::from_secs(1)))
         .map_err(|_| unavailable())?;
     stream
-        .write_all(network.broker_message())
+        .write_all(network.broker_message(!crate::control::brand_active()))
         .map_err(|_| unavailable())?;
     stream
         .shutdown(Shutdown::Write)

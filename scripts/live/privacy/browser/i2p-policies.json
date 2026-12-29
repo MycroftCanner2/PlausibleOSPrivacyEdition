@@ -22,6 +22,7 @@
       "Locked": true
     },
     "NewTabPage": false,
+    "HttpsOnlyMode": "disallowed",
     "OverrideFirstRunPage": "",
     "OverridePostUpdatePage": "",
     "PasswordManagerEnabled": false,

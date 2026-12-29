@@ -43,7 +43,7 @@ class PrivacyBuild(unittest.TestCase):
 
     def test_update_sources_are_scoped(self):
         stage=(here/"stage-root.sh").read_text()
-        for host in ("deb.torproject.org", "repo.i2pd.xyz", "packages.mozilla.org"):
+        for host in ("deb.torproject.org", "repo.i2pd.xyz", "repo.librewolf.net"):
             self.assertIn(host,stage)
         self.assertIn('APT::Update::Error-Mode "any"',stage)
         self.assertIn('signed-by=',stage)
@@ -67,7 +67,7 @@ class PrivacyBuild(unittest.TestCase):
                 'print(archive)\n')
             upstream = source / "upstream-apt.sh"
             upstream.write_text('#!/bin/sh\n'
-                                'for vendor in tor mozilla i2pd; do\n'
+                                'for vendor in tor librewolf i2pd; do\n'
                                 '  printf public > "$1/$vendor.gpg"\n'
                                 '  chmod 0644 "$1/$vendor.gpg"\n'
                                 'done\n')
@@ -119,6 +119,37 @@ sys.exit(42)
             self.assertFalse(Path(captured.read_text()).exists(),
                              "Temporary public key directory must be removed on failure")
 
+    def test_librewolf_policy_merge_preserves_vendor_defaults_and_enforces_route(self):
+        import json
+        vendor = {"policies": {
+            "AIControls": {"SmartWindow": {"Value": "blocked"}},
+            "ExtensionSettings": {"uBlock0@raymondhill.net": {"installation_mode": "normal_installed"}},
+            "FirefoxHome": {"Weather": False, "Stories": False},
+            "HttpsOnlyMode": "enabled",
+            "Proxy": {"Mode": "none", "SOCKSProxy": "other.invalid:1", "Passthrough": "<local>"},
+            "WebsiteFilter": {"Block": [], "Exceptions": ["http://example.com/*"]},
+            "Preferences": {"unrelated.vendor.pref": {"Value": True, "Status": "locked"}}
+        }}
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            original = base / "vendor.json"
+            original.write_text(json.dumps(vendor))
+            merged = base / "merged.json"
+            subprocess.run(["python3", "-I", "-B", here / "merge-librewolf-policy.py",
+                            original, here / "browser/i2p-policies.json", merged], check=True)
+            result = json.loads(merged.read_text())["policies"]
+            expected = json.loads((here / "browser/i2p-policies.json").read_text())["policies"]
+            self.assertEqual(result["Proxy"], expected["Proxy"])
+            self.assertEqual(result["WebsiteFilter"], expected["WebsiteFilter"])
+            self.assertEqual(result["HttpsOnlyMode"], "disallowed")
+            for name in ("ExtensionSettings", "AIControls"):
+                self.assertEqual(result[name], vendor["policies"][name])
+            self.assertFalse(result["FirefoxHome"]["Weather"])
+            self.assertFalse(result["FirefoxHome"]["Stories"])
+            self.assertEqual(result["Preferences"]["unrelated.vendor.pref"],
+                             vendor["policies"]["Preferences"]["unrelated.vendor.pref"])
+            self.assertEqual(result["Preferences"]["network.proxy.failover_direct"], {"Value": False, "Status": "locked"})
+
     def test_installed_upstream_candidate_guard(self):
         with tempfile.TemporaryDirectory() as tmp:
             fake=Path(tmp)
@@ -127,7 +158,7 @@ sys.exit(42)
 case "$1" in
  policy) printf '  Candidate: %s\n' "${CANDIDATE:-8.7.6}";;
  madison)
-  case "$2" in tor) origin=https://deb.torproject.org/torproject.org;; i2pd) origin=https://repo.i2pd.xyz/debian;; firefox-esr) origin=https://packages.mozilla.org/apt;; esac
+  case "$2" in tor) origin=https://deb.torproject.org/torproject.org;; i2pd) origin=https://repo.i2pd.xyz/debian;; librewolf) origin=https://repo.librewolf.net;; esac
   printf '%s | 8.7.6 | %s stable/main amd64 Packages\n' "$2" "${ORIGIN:-$origin}";;
 esac
 """)

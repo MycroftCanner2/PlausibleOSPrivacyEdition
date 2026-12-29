@@ -10,15 +10,15 @@ TitleFont "fixed"
 MenuFont "fixed"
 IconFont "fixed"
 Color {
-    BorderColor "#183880"
+    BorderColor "#000080"
     BorderTileForeground "#a8a8a8"
     BorderTileBackground "#e0e0e0"
     TitleForeground "white"
-    TitleBackground "#183880"
+    TitleBackground "#000080"
     MenuForeground "black"
     MenuBackground "#c0c0c0"
     MenuTitleForeground "white"
-    MenuTitleBackground "#183880"
+    MenuTitleBackground "#000080"
 }
 LeftTitleButton ":menu" = f.menu "Window"
 RightTitleButton ":xlogo" = f.delete

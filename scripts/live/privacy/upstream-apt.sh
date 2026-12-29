@@ -24,5 +24,5 @@ fetch_key() {
 fetch_key tor https://deb.torproject.org/torproject.org/A3C4F0F979CAA22CDBA8F512EE8CBC9E886DDD89.asc A3C4F0F979CAA22CDBA8F512EE8CBC9E886DDD89
 # The official PurpleI2P repository documented by i2pd; pin the primary key.
 fetch_key i2pd https://repo.i2pd.xyz/r4sas.gpg 951928BB317024EFD053D73C66F6C87B98EBCFE2
-# Published Mozilla APT repository key (Firefox ESR release channel).
-fetch_key mozilla https://packages.mozilla.org/apt/repo-signing-key.gpg 35BAA0B33E9EB396F59CA838C0BA5CE6DC6315A3
+# Published LibreWolf repository key: https://repo.librewolf.net/
+fetch_key librewolf https://repo.librewolf.net/keyring.gpg 662E3CDD6FE329002D0CA5BB40339DD82B12EF16
