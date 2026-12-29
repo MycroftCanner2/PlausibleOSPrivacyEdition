@@ -1,11 +1,8 @@
 # Prestium-inspired early default deny, expressed as one nft transaction.
-# UIDs: tor 1101, i2pd 1102, Tor Browser 1103, I2P Browser 1104.
+# UIDs: tor 1101, i2pd 1102, Tor Browser 1103, I2P Browser 1104, Tor-only reseed 1105.
 table inet plausible_privacy {
     set uplinks {
         type ifname
-    }
-    set reseed_dns {
-        type ipv4_addr
     }
     set nonpublic {
         type ipv4_addr
@@ -27,18 +24,15 @@ table inet plausible_privacy {
     }
     chain output {
         type filter hook output priority filter; policy drop;
-        oifname "lo" ip saddr 127.0.0.1 ip daddr 127.0.0.1 meta skuid 1103 tcp dport 9050 ct state { new, established } ct direction original accept
+        oifname "lo" ip saddr 127.0.0.1 ip daddr 127.0.0.1 meta skuid { 1103, 1105 } tcp dport 9050 ct state { new, established } ct direction original accept
         oifname "lo" ip saddr 127.0.0.1 ip daddr 127.0.0.1 meta skuid 1104 tcp dport 4444 ct state { new, established } ct direction original accept
         oifname "lo" ip saddr 127.0.0.1 ip daddr 127.0.0.1 meta skuid 1101 tcp sport 9050 ct state established ct direction reply accept
         oifname "lo" ip saddr 127.0.0.1 ip daddr 127.0.0.1 meta skuid 1102 tcp sport 4444 ct state established ct direction reply accept
         oifname @uplinks meta skuid 0 ip protocol udp udp sport 68 udp dport 67 accept
 
-        # I2Pd HTTPS reseeding needs DNS; browsers and Tor never use this rule.
-        oifname @uplinks meta skuid 1102 ip daddr @reseed_dns udp dport 53 ct direction original accept
-        oifname @uplinks meta skuid 1102 ip daddr @reseed_dns tcp dport 53 ct direction original accept
         oifname @uplinks ip daddr @nonpublic drop
 
-        # Tor circuits and i2pd NTCP2/reseed only. No ordinary user, general
+        # Tor circuits and i2pd NTCP2 peers only. No ordinary user, general
         # root traffic, UDP peer traffic, forwarding, or IPv6 exception.
         oifname @uplinks meta skuid { 1101, 1102 } ip protocol tcp tcp dport 53 drop
         oifname @uplinks meta skuid { 1101, 1102 } ip protocol tcp ct direction original accept

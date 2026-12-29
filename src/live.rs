@@ -542,6 +542,8 @@ fn privacy_router(network: PrivacyKind, command: PrivacyCommand) -> Result<(), S
         (I2p, Start) => b"start i2p\n",
         (I2p, Stop) => b"stop i2p\n",
         (I2p, Restart) => b"restart i2p\n",
+        (I2p, Reseed) => b"reseed i2p\n",
+        (Tor, Reseed) => return Err("Reseed is available only for I2P.".into()),
     };
     let unavailable = || "The router control service is unavailable.".to_owned();
     let uncertain =

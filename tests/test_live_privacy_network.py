@@ -28,7 +28,7 @@ class PrivacyBoot(unittest.TestCase):
         self.bin = self.root / "bin"
         self.bootlog = self.root / "bootlog"
         self.env = dict(os.environ, TEST_LOG=str(self.bootlog), TEST_STATE=str(self.run_dir))
-        for name in ("firewall.nft", "torrc", "i2pd.conf", "tunnels.conf", "dhcp-hook", "router-control.py"):
+        for name in ("firewall.nft", "torrc", "i2pd.conf", "tunnels.conf", "dhcp-hook", "router-control.py", "reseed.py"):
             put(self.conf / name, (CONFIG / name).read_text(), 0o755)
         put(self.root / "cmdline", "quiet plausible.privacy=1")
         (self.root / "sys/class/net/eth0/device").mkdir(parents=True)
@@ -120,8 +120,7 @@ esac
         p = self.run_script("dhcp-hook", ["bound"], **opts)
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
         self.assertTrue((self.run_dir / "private/leased").is_file())
-        self.assertEqual((self.root / "resolv.conf").read_text(),
-                         "nameserver 10.0.2.3\nnameserver 1.1.1.1\n")
+        self.assertFalse((self.root / "resolv.conf").exists())
         trace = self.bootlog.read_text()
         self.assertIn("IP -4 addr add 10.0.2.15/24 dev eth0", trace)
         self.assertIn("IP -4 route replace default via 10.0.2.2 dev eth0", trace)
@@ -138,7 +137,8 @@ esac
         nft = (CONFIG / "firewall.nft").read_text()
         self.assertEqual(nft.count("policy drop;"), 3)
         self.assertNotIn("meta skuid 1000", nft)
-        self.assertIn("1103 tcp dport 9050", nft)
+        self.assertIn("{ 1103, 1105 } tcp dport 9050", nft)
+        self.assertNotIn("reseed_dns", nft)
         self.assertIn("1104 tcp dport 4444", nft)
         for port in (7070, 9151, 9051, 4447, 7656):
             self.assertNotIn(str(port), nft)
@@ -153,6 +153,9 @@ esac
         self.assertEqual(i2p["httpproxy"]["port"], "4444")
         self.assertEqual(i2p["httpproxy"]["outproxy"], "")
         self.assertTrue(i2p["reseed"].getboolean("verify"))
+        self.assertEqual(i2p["reseed"]["file"], "/run/plausible-privacy/reseed.su3")
+        self.assertEqual(i2p["reseed"]["urls"], "")
+        self.assertEqual(i2p["reseed"]["yggurls"], "")
         for channel in ("http", "socksproxy", "sam", "bob", "i2cp", "i2pcontrol", "upnp"):
             self.assertFalse(i2p[channel].getboolean("enabled"))
 

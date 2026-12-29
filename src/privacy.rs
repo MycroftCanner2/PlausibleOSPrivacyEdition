@@ -47,11 +47,61 @@ impl Status {
                 self,
                 Self::Running | Self::Ready | Self::Stopped | Self::Failed
             ),
+            Reseed => false,
         }
     }
 
     fn can_open(self, kind: PrivacyKind) -> bool {
         self == Self::Ready || self == Self::Running && kind == PrivacyKind::I2p
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum ReseedStatus {
+    Unavailable,
+    Bundled,
+    Waiting,
+    Fetching,
+    Refreshed,
+    Failed,
+    Cooldown,
+}
+
+impl ReseedStatus {
+    fn parse(bytes: &[u8]) -> Self {
+        match bytes.strip_suffix(b"\n").unwrap_or(bytes) {
+            b"bundled" => Self::Bundled,
+            b"waiting" => Self::Waiting,
+            b"fetching" => Self::Fetching,
+            b"refreshed" => Self::Refreshed,
+            b"failed" => Self::Failed,
+            b"cooldown" => Self::Cooldown,
+            _ => Self::Unavailable,
+        }
+    }
+
+    fn label(self) -> &'static str {
+        match self {
+            Self::Unavailable => "Reseed: Status unavailable",
+            Self::Bundled => "Reseed: Bundled peer data",
+            Self::Waiting => "Reseed: Waiting to start",
+            Self::Fetching => "Reseed: Fetching peer data",
+            Self::Refreshed => "Reseed: Peer data refreshed",
+            Self::Failed => "Reseed: Last attempt failed",
+            Self::Cooldown => "Reseed: Retry cooldown",
+        }
+    }
+
+    fn can_request(self, kind: PrivacyKind, status: Status) -> bool {
+        kind == PrivacyKind::I2p
+            && matches!(
+                status,
+                Status::Starting | Status::Running | Status::Ready | Status::Failed
+            )
+            && matches!(
+                self,
+                Self::Bundled | Self::Waiting | Self::Refreshed | Self::Failed
+            )
     }
 }
 
@@ -96,7 +146,7 @@ pub(crate) fn browser_kind(kind: Kind) -> Option<PrivacyKind> {
 }
 
 #[cfg(target_os = "linux")]
-fn status_file(kind: PrivacyKind) -> Status {
+fn read_status(name: &str) -> Option<Vec<u8>> {
     use std::{
         fs::{OpenOptions, symlink_metadata},
         io::Read,
@@ -105,44 +155,48 @@ fn status_file(kind: PrivacyKind) -> Status {
     };
 
     let base = Path::new("/run/plausible-privacy");
-    let Ok(dir) = symlink_metadata(base) else {
-        return Status::Unavailable;
-    };
+    let dir = symlink_metadata(base).ok()?;
     if !dir.is_dir() || dir.uid() != 0 || dir.mode() & 0o022 != 0 {
-        return Status::Unavailable;
+        return None;
     }
-    let path = base.join(match kind {
-        PrivacyKind::Tor => "tor",
-        PrivacyKind::I2p => "i2p",
-    });
-    let Ok(file) = OpenOptions::new()
+    let file = OpenOptions::new()
         .read(true)
         .custom_flags(libc::O_NONBLOCK | libc::O_NOFOLLOW)
-        .open(path)
-    else {
-        return Status::Unavailable;
-    };
-    let Ok(meta) = file.metadata() else {
-        return Status::Unavailable;
-    };
+        .open(base.join(name))
+        .ok()?;
+    let meta = file.metadata().ok()?;
     if !meta.is_file() || meta.uid() != 0 || meta.mode() & 0o022 != 0 || meta.len() > 64 {
-        return Status::Unavailable;
+        return None;
     }
     let mut bytes = Vec::with_capacity(65);
-    if file.take(65).read_to_end(&mut bytes).is_err() || bytes.len() > 64 {
-        return Status::Unavailable;
-    }
-    Status::parse(&bytes)
+    file.take(65).read_to_end(&mut bytes).ok()?;
+    (bytes.len() <= 64).then_some(bytes)
 }
 
 #[cfg(not(target_os = "linux"))]
-fn status_file(_: PrivacyKind) -> Status {
-    Status::parse(b"unavailable")
+fn read_status(_: &str) -> Option<Vec<u8>> {
+    None
+}
+
+fn status_file(kind: PrivacyKind) -> Status {
+    let name = match kind {
+        PrivacyKind::Tor => "tor",
+        PrivacyKind::I2p => "i2p",
+    };
+    Status::parse(read_status(name).as_deref().unwrap_or_default())
+}
+
+fn reseed_file(kind: PrivacyKind) -> ReseedStatus {
+    if kind != PrivacyKind::I2p {
+        return ReseedStatus::Unavailable;
+    }
+    ReseedStatus::parse(read_status("reseed").as_deref().unwrap_or_default())
 }
 
 pub struct Manager {
     network: PrivacyKind,
     status: Status,
+    reseed: ReseedStatus,
     focus: usize,
     pressed: Option<usize>,
     checked: u64,
@@ -154,6 +208,7 @@ impl Manager {
         Self {
             network,
             status: status_file(network),
+            reseed: reseed_file(network),
             focus: 1,
             pressed: None,
             checked: 0,
@@ -163,10 +218,15 @@ impl Manager {
 
     fn refresh(&mut self) {
         let next = status_file(self.network);
-        if next != self.status || self.pending.is_some_and(|when| self.checked >= when + 4) {
+        let reseed = reseed_file(self.network);
+        if next != self.status
+            || reseed != self.reseed
+            || self.pending.is_some_and(|when| self.checked >= when + 4)
+        {
             self.pending = None;
         }
         self.status = next;
+        self.reseed = reseed;
         if self.focus == 0 && !self.status.can_open(self.network) {
             self.focus = 1;
         }
@@ -184,7 +244,12 @@ impl Manager {
 
     fn control(&mut self, command: PrivacyCommand) -> Action {
         self.refresh();
-        if self.status.can_control(command) {
+        let enabled = if command == PrivacyCommand::Reseed {
+            self.pending.is_none() && self.reseed.can_request(self.network, self.status)
+        } else {
+            self.status.can_control(command)
+        };
+        if enabled {
             self.pending = Some(self.checked);
             Action::PrivacyRouter(self.network, command)
         } else {
@@ -208,21 +273,26 @@ impl App for Manager {
     }
 
     fn menus(&self) -> Vec<Menu> {
-        vec![(
-            "&File",
-            vec![
-                Item::new("&Open Browser", "open").enabled(self.enable(0)),
-                Item::new("&Start Service", "start")
-                    .enabled(self.status.can_control(PrivacyCommand::Start)),
-                Item::new("S&top Service", "stop")
-                    .enabled(self.status.can_control(PrivacyCommand::Stop)),
-                Item::new("Resta&rt Service", "restart")
-                    .enabled(self.status.can_control(PrivacyCommand::Restart)),
-                Item::new("Re&fresh", "refresh"),
-                Item::sep(),
-                Item::new("E&xit", "close"),
-            ],
-        )]
+        let mut file = vec![
+            Item::new("&Open Browser", "open").enabled(self.enable(0)),
+            Item::new("&Start Service", "start")
+                .enabled(self.status.can_control(PrivacyCommand::Start)),
+            Item::new("S&top Service", "stop")
+                .enabled(self.status.can_control(PrivacyCommand::Stop)),
+            Item::new("Resta&rt Service", "restart")
+                .enabled(self.status.can_control(PrivacyCommand::Restart)),
+        ];
+        if self.network == PrivacyKind::I2p {
+            file.push(Item::new("Reseed &I2P", "reseed").enabled(
+                self.pending.is_none() && self.reseed.can_request(self.network, self.status),
+            ));
+        }
+        file.extend([
+            Item::new("Re&fresh", "refresh"),
+            Item::sep(),
+            Item::new("E&xit", "close"),
+        ]);
+        vec![("&File", file)]
     }
 
     fn draw(&self, c: &mut Canvas, r: Rect, active: bool, _: u64) {
@@ -282,6 +352,15 @@ impl App for Manager {
                 panel.x + 9,
                 panel.y + 46 + 16 * n as i32,
                 line,
+                Font::Normal,
+                text,
+            );
+        }
+        if self.network == PrivacyKind::I2p {
+            c.text(
+                panel.x + 9,
+                panel.y + 78,
+                self.reseed.label(),
                 Font::Normal,
                 text,
             );
@@ -348,6 +427,7 @@ impl App for Manager {
             Event::Command("start") => return self.control(PrivacyCommand::Start),
             Event::Command("stop") => return self.control(PrivacyCommand::Stop),
             Event::Command("restart") => return self.control(PrivacyCommand::Restart),
+            Event::Command("reseed") => return self.control(PrivacyCommand::Reseed),
             Event::Blur => self.pressed = None,
             _ => {}
         }
@@ -358,6 +438,25 @@ impl App for Manager {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reseed_requires_i2p_and_an_eligible_route_state() {
+        assert!(ReseedStatus::Bundled.can_request(PrivacyKind::I2p, Status::Running));
+        assert!(!ReseedStatus::Bundled.can_request(PrivacyKind::Tor, Status::Ready));
+        assert!(!ReseedStatus::Bundled.can_request(PrivacyKind::I2p, Status::Disabled));
+        assert!(ReseedStatus::Waiting.can_request(PrivacyKind::I2p, Status::Failed));
+        for bytes in [b"fetching".as_slice(), b"cooldown", b"ready\nfailed\n"] {
+            assert!(!ReseedStatus::parse(bytes).can_request(PrivacyKind::I2p, Status::Running));
+        }
+        assert_eq!(ReseedStatus::parse(b"refreshed\n"), ReseedStatus::Refreshed);
+        for kind in [PrivacyKind::Tor, PrivacyKind::I2p] {
+            let manager = Manager::new(kind);
+            assert_eq!(
+                manager.menus()[0].1.iter().any(|item| item.command == "reseed"),
+                kind == PrivacyKind::I2p,
+            );
+        }
+    }
 
     #[test]
     fn root_status_enum_is_strict_and_checks_tor_bootstrap() {

@@ -15,6 +15,11 @@ i2p_pid=
 control_pid=
 want_tor=1
 want_i2p=1
+reseed_pid=
+reseed_attempted=0
+reseed_requested=0
+reseed_manual=0
+reseed_finished=
 
 [ "$("$bb" id -u)" = 0 ] || exit 1
 case " $("$bb" cat /proc/cmdline) " in *" plausible.privacy=1 "*) ;; *) exit 1 ;; esac
@@ -59,6 +64,10 @@ cleanup() {
         wait "$dhcp" 2>/dev/null || :
     fi
     stop_routers
+    if [ -n "$reseed_pid" ]; then
+        kill "$reseed_pid" 2>/dev/null || :
+        wait "$reseed_pid" 2>/dev/null || :
+    fi
     if [ -n "$control_pid" ]; then
         kill "$control_pid" 2>/dev/null || :
         wait "$control_pid" 2>/dev/null || :
@@ -74,11 +83,12 @@ rm -f "$state/firewall-ready"
 status tor starting
 status i2p starting
 
-for binary in nft ip setpriv tor i2pd python3; do
+for binary in nft ip setpriv tor i2pd python3 curl openssl; do
     command -v "$binary" >/dev/null || exit 1
 done
 [ -s "$conf/firewall.nft" ] && [ -s "$conf/torrc" ] && [ -s "$conf/i2pd.conf" ] &&
-    [ -f "$conf/tunnels.conf" ] && [ -f "$conf/router-control.py" ] && [ -x "$conf/dhcp-hook" ] || exit 1
+    [ -f "$conf/tunnels.conf" ] && [ -f "$conf/router-control.py" ] &&
+    [ -f "$conf/reseed.py" ] && [ -x "$conf/dhcp-hook" ] || exit 1
 
 # A dedicated initramfs starts without configured links. Defensively down any
 # discovered interface before firewall validation (never up on error).
@@ -105,6 +115,13 @@ chown 1101:1101 /run/plausible-tor
 chown 1102:1102 /run/plausible-i2p
 chmod 0700 /run/plausible-tor /run/plausible-i2p
 [ -d /usr/share/i2pd/certificates/reseed ] || exit 1
+# Keep failed bootstrap at starting, not a network fallback. Tor remains
+# available even if the bundled I2P seed is missing or fails verification.
+if python3 -I -B "$conf/reseed.py" bundled > "$private/reseed.log" 2>&1; then
+    status reseed bundled
+else
+    status reseed waiting
+fi
 
 python3 -I -B "$conf/router-control.py" > "$private/control.log" 2>&1 &
 control_pid=$!
@@ -134,8 +151,8 @@ ip link set dev "$iface" address "$mac"
 printf '%s\n' "$iface" > "$private/interface"
 printf 'add element inet plausible_privacy uplinks { "%s" }\n' "$iface" | nft -f -
 ip link set dev "$iface" up
-# Retain link-layer DHCP needed for boot; send no hostname/saved client ID.
-"$bb" udhcpc -C -V '' -o -O subnet -O router -O dns -f -t 3 -T 3 -A 5 \
+# Retain link-layer DHCP needed for boot; no hostname, client ID or DNS.
+"$bb" udhcpc -C -V '' -o -O subnet -O router -f -t 3 -T 3 -A 5 \
     -i "$iface" -s "$conf/dhcp-hook" > "$private/dhcp.log" 2>&1 &
 dhcp=$!
 
@@ -175,7 +192,8 @@ apply_control() {
         tor:start|tor:restart) want_tor=1 ;;
         i2p:start|i2p:restart) want_i2p=1 ;;
         tor:stop) want_tor=0 ;;
-        i2p:stop) want_i2p=0 ;;
+        i2p:stop) want_i2p=0; reseed_requested=0 ;;
+        i2p:reseed) reseed_requested=1 ;;
         *) return 0 ;;
     esac
     case "$action" in stop|restart) stop_router "$service" ;; esac
@@ -189,9 +207,48 @@ proxy_listens() {
         END { exit !found }' /proc/net/tcp
 }
 
+poll_reseed() {
+    # Bring-up is not held hostage by downloads. A root child verifies before
+    # replacing the file; only its unprivileged fetch process uses Tor.
+    if [ -n "$reseed_pid" ] && ! kill -0 "$reseed_pid" 2>/dev/null; then
+        if wait "$reseed_pid"; then
+            status reseed refreshed
+            if [ "$reseed_manual" -eq 1 ] && [ "$want_i2p" -eq 1 ]; then
+                # Explicit manager action: replace only volatile RouterInfos,
+                # and only after a replacement SU3 was fully authenticated.
+                stop_router i2p
+                rm -rf -- /run/plausible-i2p/netDb
+            fi
+        else
+            status reseed failed
+        fi
+        reseed_pid=
+        read -r reseed_finished _ < /proc/uptime
+        reseed_finished=${reseed_finished%%.*}
+    fi
+    if [ -z "$reseed_pid" ] && [ "$want_i2p" -eq 1 ] && [ "$tor_ready" -eq 1 ] &&
+        { [ "$reseed_attempted" -eq 0 ] || [ "$reseed_requested" -eq 1 ]; }; then
+        read -r now _ < /proc/uptime
+        now=${now%%.*}
+        if [ -n "$reseed_finished" ] && [ "$((now - reseed_finished))" -lt 300 ]; then
+            # Keep the one queued request; process it when the
+            # monotonic cooldown expires and Tor is ready again.
+            status reseed cooldown
+            return 0
+        fi
+        reseed_attempted=1
+        reseed_manual=$reseed_requested
+        reseed_requested=0
+        status reseed fetching
+        python3 -I -B "$conf/reseed.py" refresh >> "$private/reseed.log" 2>&1 &
+        reseed_pid=$!
+    fi
+}
+
 while kill -0 "$dhcp" 2>/dev/null; do
     apply_control tor
     apply_control i2p
+    tor_ready=0
     if [ -f "$private/leased" ]; then
         if [ "$want_tor" -eq 0 ]; then
             status tor stopped
@@ -200,14 +257,19 @@ while kill -0 "$dhcp" 2>/dev/null; do
             if ! kill -0 "$tor_pid" 2>/dev/null; then
                 status tor failed
             elif proxy_listens 235A 1101; then # 9050
-                if grep -q 'Bootstrapped 100%' "$private/tor.log"; then status tor ready
+                if grep -q 'Bootstrapped 100%' "$private/tor.log"; then
+                    tor_ready=1
+                    status tor ready
                 else status tor running; fi
             else
                 status tor starting
             fi
         fi
+        poll_reseed
         if [ "$want_i2p" -eq 0 ]; then
             status i2p stopped
+        elif [ ! -s "$state/reseed.su3" ]; then
+            status i2p starting
         else
             [ -n "$i2p_pid" ] || launch_router i2p
             if ! kill -0 "$i2p_pid" 2>/dev/null; then

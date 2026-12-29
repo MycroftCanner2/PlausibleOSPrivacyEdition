@@ -7,36 +7,57 @@ here="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 root="$1"
 work="$2"
 manifest="$3"
-for tool in mmdebstrap tar gpg gpgv python3 dpkg-query; do
+for tool in mmdebstrap tar gpg gpgv python3 dpkg-query openssl; do
     command -v "$tool" >/dev/null || { echo "Privacy image needs $tool; see docs/LIVE.md." >&2; exit 1; }
 done
-if [[ -z "${LIVE_TOR_BROWSER_KEY:-}" ]]; then
-    command -v curl >/dev/null || { echo 'Install curl or supply LIVE_TOR_BROWSER_KEY.' >&2; exit 1; }
+command -v curl >/dev/null || { echo 'Privacy image needs curl.' >&2; exit 1; }
+# Explicit local archive is a convenience, not permission to build stale software.
+archive="${LIVE_TOR_BROWSER_ARCHIVE:-}"
+if [[ -z "$archive" ]]; then
+    archive="$(python3 -B "$here/fetch-tor-browser.py" "$work")"
+else
+    python3 -B "$here/fetch-tor-browser.py" --check-local "$archive"
 fi
-: "${LIVE_TOR_BROWSER_ARCHIVE:?Set LIVE_TOR_BROWSER_ARCHIVE to the Tor Project Linux x86-64 .tar.xz.}"
-signature="${LIVE_TOR_BROWSER_SIGNATURE:-$LIVE_TOR_BROWSER_ARCHIVE.asc}"
-[[ -f "$LIVE_TOR_BROWSER_ARCHIVE" && -f "$signature" ]] || {
-    echo 'The official Tor Browser archive and detached .asc signature are required.' >&2; exit 1;
-}
+signature="${LIVE_TOR_BROWSER_SIGNATURE:-$archive.asc}"
+[[ -f "$archive" && -f "$signature" ]] || { echo 'Missing Tor Browser archive or signature.' >&2; exit 1; }
+keys="$work/upstream-apt-keys"
+"$here/upstream-apt.sh" "$keys"
+mkdir -p "$keys/build-prefs"
+install -m 0644 "$here/upstream.preferences" "$keys/build-prefs/privacy"
+install -m 0755 "$here/assert-current.sh" "$keys/assert-current.sh"
+# mmdebstrap's setup hook runs before its first authenticated apt update.
+# Copy the exact host-path keyrings into the isolated root, for apt inside
+# the root as well as the bootstrap APT running outside it.
+export PLAUSIBLE_APT_KEYS="$keys"
 packages=(
-    tor i2pd nftables iproute2 kmod util-linux python3 ca-certificates
+    tor tor-geoipdb deb.torproject.org-keyring i2pd nftables iproute2 kmod util-linux python3 ca-certificates curl openssl
     xserver-xorg-core xserver-xorg-input-evdev xserver-xorg-video-fbdev
     xauth kbd twm x11-xkb-utils xkb-data xfonts-base fonts-dejavu-core firefox-esr libgtk-3-0t64 libdbus-glib-1-2
 )
 include="$(IFS=,; echo "${packages[*]}")"
 mmdebstrap --mode=unshare --variant=minbase --architectures=amd64 \
     --aptopt='APT::Install-Recommends "false"' --aptopt='Acquire::Languages "none"' \
+    --aptopt='APT::Update::Error-Mode "any"' --aptopt='Acquire::Check-Valid-Until "true"' \
     --include="$include" \
+    --setup-hook='mkdir -p "$1$PLAUSIBLE_APT_KEYS" "$1/etc/apt/preferences.d"; cp "$PLAUSIBLE_APT_KEYS/"*.gpg "$PLAUSIBLE_APT_KEYS/assert-current.sh" "$1$PLAUSIBLE_APT_KEYS/"; install -m 0644 "$PLAUSIBLE_APT_KEYS/build-prefs/privacy" "$1/etc/apt/preferences.d/plausible-upstream"' \
     --setup-hook='mkdir -p "$1/usr/sbin"; printf "#!/bin/sh\nexit 101\n" > "$1/usr/sbin/policy-rc.d"; chmod 755 "$1/usr/sbin/policy-rc.d"' \
+    --customize-hook='chroot "$1" "$PLAUSIBLE_APT_KEYS/assert-current.sh"' \
     trixie "$work/privacy-root.tar" \
-    "deb https://deb.debian.org/debian trixie main" \
-    "deb https://deb.debian.org/debian trixie-updates main" \
-    "deb https://deb.debian.org/debian-security trixie-security main"
+    "deb [signed-by=/usr/share/keyrings/debian-archive-keyring.gpg] https://deb.debian.org/debian trixie main" \
+    "deb [signed-by=/usr/share/keyrings/debian-archive-keyring.gpg] https://deb.debian.org/debian trixie-updates main" \
+    "deb [signed-by=/usr/share/keyrings/debian-archive-keyring.gpg] https://deb.debian.org/debian-security trixie-security main" \
+    "deb [signed-by=$keys/tor.gpg] https://deb.torproject.org/torproject.org trixie main" \
+    "deb [signed-by=$keys/i2pd.gpg] https://repo.i2pd.xyz/debian trixie main" \
+    "deb [signed-by=$keys/mozilla.gpg] https://packages.mozilla.org/apt mozilla main"
 tar --extract --file="$work/privacy-root.tar" --directory="$root" --no-same-owner
 dpkg-query --admindir="$root/var/lib/dpkg" -W -f='${binary:Package}\t${Version}\n' > "$manifest"
 rm -f "$work/privacy-root.tar"
+for pkg in tor i2pd firefox-esr; do
+    dpkg-query --admindir="$root/var/lib/dpkg" -W -f='installed: ${binary:Package} ${Version}\n' "$pkg"
+done
+python3 -I -B "$here/reseed.py" verify-bundle "$here/i2pseeds.su3" "$root/usr/share/i2pd/certificates/reseed"
 install -d -m 0755 "$root/etc/plausible-privacy" "$root/etc/plausible-privacy/browser"
-for name in net-init firewall.nft torrc i2pd.conf tunnels.conf router-control.py dhcp-hook; do
+for name in net-init firewall.nft torrc i2pd.conf tunnels.conf router-control.py reseed.py i2pseeds.su3 dhcp-hook; do
     [[ -f "$here/$name" ]] || { echo "Missing privacy component: $name" >&2; exit 1; }
     install -m 0644 "$here/$name" "$root/etc/plausible-privacy/$name"
 done
@@ -45,11 +66,21 @@ cp -R "$here/browser/." "$root/etc/plausible-privacy/browser/"
 install -d "$root/usr/lib/firefox-esr/distribution"
 install -m 0644 "$here/browser/i2p-policies.json" "$root/usr/lib/firefox-esr/distribution/policies.json"
 if [[ -n "${LIVE_TOR_BROWSER_KEY:-}" ]]; then
-    python3 "$here/install-tor-browser.py" "$LIVE_TOR_BROWSER_ARCHIVE" "$signature" "$root" --key "$LIVE_TOR_BROWSER_KEY"
+    python3 "$here/install-tor-browser.py" "$archive" "$signature" "$root" --key "$LIVE_TOR_BROWSER_KEY"
 else
-    python3 "$here/install-tor-browser.py" "$LIVE_TOR_BROWSER_ARCHIVE" "$signature" "$root"
+    python3 "$here/install-tor-browser.py" "$archive" "$signature" "$root"
 fi
 
+# Preserve a release manifest for the verified Tor Browser bundle as well.
+printf 'tor-browser\t%s\t%s\n' "$(basename "$archive")" "$(sha256sum "$archive" | awk '{print $1}')" >> "$manifest"
+# The live session is immutable; no runtime apt update mechanism is enabled.
+# Keep keys at the corresponding paths without a build-host temporary path.
+install -d "$root/etc/apt/keyrings"
+for vendor in tor i2pd mozilla; do
+    install -m 0644 "$keys/$vendor.gpg" "$root/etc/apt/keyrings/plausible-$vendor.gpg"
+    sed -i "s|$keys/$vendor.gpg|/etc/apt/keyrings/plausible-$vendor.gpg|g" "$root/etc/apt/sources.list"
+done
+rm -rf -- "$root$keys"
 # Keep the Debian userspace only. No installed services are used to boot this image.
 # Avoid importing build host state and remove unused set-ID privileges before
 # the root-owned cpio is created. Runtime launchers set UID/GID explicitly.

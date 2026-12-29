@@ -11,13 +11,9 @@ read -r chosen < "$state/interface"
 
 remove_lease() {
     rm -f "$state/leased"
-    # Even if the DNS set cannot be cleared, do clear IP state.
-    result=0
-    printf '%s\n' 'flush set inet plausible_privacy reseed_dns' | nft -f - || result=1
     # Clear addresses/routes managed by this lease; IPv6 is off globally.
     ip -4 route flush dev "$chosen" scope global 2>/dev/null || :
     ip -4 addr flush dev "$chosen" scope global 2>/dev/null || :
-    return "$result"
 }
 
 # Require genuine decimal dotted quads (no signs, suffixes or inet_aton forms).
@@ -58,31 +54,10 @@ case "${1-}" in
         set -- ${router-}
         [ "$#" -gt 0 ] && valid_ip "$1" || { remove_lease; exit 1; }
         gateway=$1
-        dns_elements=
-        resolver="$state/resolv.tmp"
-        firewall="$state/dns.tmp"
-        : > "$resolver"
-        printf '%s\n' 'flush set inet plausible_privacy reseed_dns' > "$firewall"
-        count=0
-        for address in ${dns-}; do
-            if valid_ip "$address"; then
-                # Ignore duplicates so nft activation cannot reject the set.
-                case " $dns_elements " in *" $address "*) continue ;; esac
-                dns_elements="$dns_elements $address"
-                printf 'nameserver %s\n' "$address" >> "$resolver"
-                printf 'add element inet plausible_privacy reseed_dns { %s }\n' "$address" >> "$firewall"
-                count=$((count + 1))
-                [ "$count" -lt 3 ] || break
-            fi
-        done
-        # Replace the root-owned resolver file, not a staging-time symlink.
+        # Do not install DHCP DNS, routes other than the gateway, or domains.
         remove_lease
         if ip -4 addr add "$ip/$length" dev "$chosen" &&
-            ip -4 route replace default via "$gateway" dev "$chosen" &&
-            nft -f "$firewall" &&
-            cp "$resolver" /etc/.plausible-resolv.tmp &&
-            chmod 0644 /etc/.plausible-resolv.tmp &&
-            mv -fT /etc/.plausible-resolv.tmp /etc/resolv.conf; then
+            ip -4 route replace default via "$gateway" dev "$chosen"; then
             : > "$state/leased"
         else
             remove_lease

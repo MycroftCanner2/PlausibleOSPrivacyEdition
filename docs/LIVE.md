@@ -14,24 +14,35 @@ unprivileged user namespaces for `mmdebstrap`, and a recent Rust toolchain:
 sudo apt update
 sudo apt install build-essential grub-common grub-pc-bin grub-efi-amd64-bin \
   cpio gzip xz-utils zstd kmod mtools xorriso python3 binutils \
-  mmdebstrap uidmap gnupg gpgv curl
+  mmdebstrap uidmap gnupg gpgv curl openssl
 rustup target add x86_64-unknown-linux-musl
 ```
 
-Download the **current Linux x86-64 Tor Browser** and matching **Signature**
-from the [Tor Project](https://www.torproject.org/download/). Put the
-`.tar.xz.asc` next to the archive, then run:
+Run the builder:
 
 ```sh
-LIVE_TOR_BROWSER_ARCHIVE=/path/to/tor-browser-linux-x86_64-VERSION.tar.xz ./build.sh
+./build.sh
 ```
 
-The build authenticates the bundle before unpacking it. It checks the
-[official signer fingerprint](https://support.torproject.org/tor-browser/getting-started/verifying-tor-browser/)
-and invokes GnuPG for verification. You can provide a local signing key or
-a signature at a different path with `LIVE_TOR_BROWSER_KEY` and
-`LIVE_TOR_BROWSER_SIGNATURE`. Use only a currently supported Tor Browser
-version. You cannot substitute a generic Firefox package for it.
+Each build queries the official stable Tor Browser release metadata and
+downloads that Linux x86-64 archive and its matching signature. It verifies
+the [published signer fingerprint](https://support.torproject.org/tor-browser/getting-started/verifying-tor-browser/)
+and GnuPG signature before unpacking, and matches the signed release notes
+to the selected version. It uses fresh authenticated stable repositories
+from [the Tor Project](https://support.torproject.org/little-t-tor/getting-started/installing/),
+[PurpleI2P](https://docs.i2pd.website/en/latest/user-guide/install/) and
+[Mozilla](https://support.mozilla.org/en-US/kb/manually-install-firefox-linux).
+APT trust is scoped to each publisher and package; no Debian fallback for
+these three applications. Firefox remains on the latest ESR release
+channel, not a beta or nightly. Versions and Tor Browser archive hash
+are recorded in `Privacy-packages.txt`. A failed repository refresh,
+unexpected key, signature failure or missing upstream package stops the build.
+
+For a previously downloaded official Tor Browser archive, set
+`LIVE_TOR_BROWSER_ARCHIVE` (matching `.asc` alongside it). Even that
+archive must match the current stable metadata. Optional key and detached
+signature paths are `LIVE_TOR_BROWSER_KEY` and `LIVE_TOR_BROWSER_SIGNATURE`.
+No generic Firefox substitution is allowed.
 
 The build does not install on the host or write to block devices. It uses
 authenticated Debian packages and the locked Rust dependencies. Set
@@ -82,8 +93,9 @@ cannot use either browser proxy. Each browser UID may connect only to its
 assigned loopback port. No browser may query LAN DNS, connect directly
 to another host, forward packets, or use IPv6 networking.
 
-Tor itself must contact relays. i2pd itself must contact I2P peers and may
-resolve its reseed hosts through the DHCP-provided DNS resolver. Wired
+Tor itself must contact relays. i2pd itself must contact I2P peers. Reseed HTTPS and its DNS resolution
+run through Tor using a dedicated restricted account; routers and browsers
+do not use the LAN DNS resolver. Wired
 DHCP and link-layer traffic are required to get online. These are
 infrastructure exceptions, not app traffic or a promise of anonymity. A
 locally administered MAC address is chosen per boot. Networks that require a
@@ -96,13 +108,30 @@ early filtering (see the [PrestiumOS license](PRESTIUM-LICENSE.txt)), a system T
 process, and distinct browser profiles. PlausibleOS supplies a separate
 initramfs supervisor and firewall suited to its RAM-only environment.
 
+## I2P reseed
+
+The image includes the signed SU3 bootstrap bundle from the referenced
+PrestiumOS tree. The build and first boot check its pinned digest and signer using
+i2pd's trusted reseed certificates. Once Tor has bootstrapped, a restricted
+helper tries to replace it with fresh, authenticated SU3 from the approved
+reseed servers through Tor SOCKS, including remote DNS. It validates the
+container, signer, timestamp, and RouterInfo entries, and prevents rollback.
+No unsigned seed, direct HTTP/DNS fallback, or unverified replacement is
+accepted. The pinned bundled seed can age; it is only a bootstrap fallback
+and the manager distinguishes its state from a successful refresh.
+Reseed updates remain in RAM. A requested refresh that succeeds restarts
+I2P with the authenticated seed and clears only its volatile router database.
+
 ## Verification
 
 `python3 -B scripts/live/privacy/test-build.py` checks build prerequisites,
 the firewall marker gate, and the bundle extractor without creating an ISO.
+Run `python3 -B scripts/live/privacy/test-fetch-tor-browser.py` for release
+metadata and download fixtures.
 Run `python3 -B tests/test_live_privacy_network.py` and
 `python3 -B scripts/live/privacy/browser/test_broker.py` for offline
 firewall/control and browser broker fixtures.
+Run `python3 -B tests/test_live_reseed.py` for offline signed SU3 tests.
 `python3 scripts/live/smoke.py dist/PlausibleOS-live-amd64.iso` checks
 desktop presentation, mouse movement and Help in a VM with networking
 disconnected. To test network reachability and leak resistance, exercise

@@ -16,6 +16,7 @@ REQUESTS = {
     for action in ("start", "stop", "restart")
     for service in ("tor", "i2p")
 }
+REQUESTS[b"reseed i2p\n"] = ("i2p", "reseed")
 MAX_REQUEST = max(map(len, REQUESTS))
 
 

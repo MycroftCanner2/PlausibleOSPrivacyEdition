@@ -1,0 +1,29 @@
+Package: tor tor-geoipdb deb.torproject.org-keyring
+Pin: origin "deb.torproject.org"
+Pin-Priority: 1001
+
+Package: i2pd
+Pin: origin "repo.i2pd.xyz"
+Pin-Priority: 1001
+
+Package: firefox-esr
+Pin: origin "packages.mozilla.org"
+Pin-Priority: 1001
+
+# Do not permit these packages from other origins (including Debian).
+Package: tor tor-geoipdb deb.torproject.org-keyring i2pd firefox-esr
+Pin: version *
+Pin-Priority: -1
+
+# Do not allow unrelated packages to come from these third-party archives.
+Package: *
+Pin: origin "deb.torproject.org"
+Pin-Priority: -1
+
+Package: *
+Pin: origin "repo.i2pd.xyz"
+Pin-Priority: -1
+
+Package: *
+Pin: origin "packages.mozilla.org"
+Pin-Priority: -1

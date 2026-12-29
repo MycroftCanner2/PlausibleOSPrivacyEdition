@@ -9,8 +9,8 @@ usage() {
 Usage: ./build.sh [OUTPUT.iso]
 Default: dist/PlausibleOS-live-amd64.iso
 Runs on x86-64 Debian Linux; never writes to block devices.
-Default privacy build: set LIVE_TOR_BROWSER_ARCHIVE to the official signed
-Linux x86-64 Tor Browser .tar.xz and keep its .asc next to it.
+Default privacy build: fetch current stable Tor Browser and signed packages.
+Optional LIVE_TOR_BROWSER_ARCHIVE supplies the current official archive.
 LIVE_PRIVACY=0 keeps the original offline-only image without browsers.
 Optional: LIVE_TOR_BROWSER_SIGNATURE, LIVE_TOR_BROWSER_KEY, LIVE_KERNEL_DEB and LIVE_BUSYBOX_DEB override build inputs;
           GRUB_LIBDIR and GRUB_FONT override GRUB module/font locations.
@@ -22,9 +22,7 @@ die() { printf 'build.sh: %s\n' "$*" >&2; exit 1; }
 [[ "$(uname -sm)" == 'Linux x86_64' ]] || die 'Use an x86-64 Linux build host. The Mac app still uses scripts/build-app.sh.'
 privacy="${LIVE_PRIVACY:-1}"
 [[ "$privacy" == 0 || "$privacy" == 1 ]] || die 'LIVE_PRIVACY must be 0 or 1.'
-if [[ "$privacy" == 1 && -z "${LIVE_TOR_BROWSER_ARCHIVE:-}" ]]; then
-    die 'Set LIVE_TOR_BROWSER_ARCHIVE to the official Linux x86-64 .tar.xz and its corresponding .asc, or set LIVE_PRIVACY=0 for an offline image.'
-fi
+
 for tool in cargo rustc dpkg-deb grub-mkimage mformat mmd mcopy xorriso cpio gzip python3 depmod modprobe xz zstd readelf sha256sum; do
     command -v "$tool" >/dev/null || die "Missing tool: $tool. See docs/LIVE.md."
 done
@@ -119,7 +117,7 @@ install -m 0755 "$app" "$work/root/bin/plausibleos"
 install -m 0755 scripts/live/init "$work/root/init"
 install -m 0644 scripts/live/modules "$work/root/etc/live-modules"
 if [[ "$privacy" == 1 ]]; then
-    for account in live:1000 plausibletor:1101 plausiblei2p:1102 torbrowser:1103 i2pbrowser:1104; do
+    for account in live:1000 plausibletor:1101 plausiblei2p:1102 torbrowser:1103 i2pbrowser:1104 plausiblereseed:1105; do
         name="${account%:*}"; id="${account#*:}"
         if awk -F: -v name="$name" -v id="$id" '$1==name || $3==id {found=1} END {exit !found}' \
             "$work/root/etc/passwd" "$work/root/etc/group"; then

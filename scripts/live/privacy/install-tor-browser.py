@@ -2,6 +2,7 @@
 """Install only an official, authenticated Linux x86-64 Tor Browser bundle."""
 import argparse
 import os
+import re
 from pathlib import Path, PurePosixPath
 import shutil
 import subprocess
@@ -44,6 +45,9 @@ def unpack(archive: Path, destination: Path) -> None:
 def install(archive: Path, signature: Path, root: Path, key: Path | None) -> None:
     archive = archive.resolve(strict=True)
     signature = signature.resolve(strict=True)
+    release = re.fullmatch(r"tor-browser-linux-x86_64-([0-9]+(?:\.[0-9]+){1,2})\.tar\.xz",archive.name)
+    if release is None:
+        raise ValueError("Use the current official versioned Tor Browser archive")
     opt = root / "opt"
     opt.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="plausible-tbb.") as scratch:
@@ -67,6 +71,11 @@ def install(archive: Path, signature: Path, root: Path, key: Path | None) -> Non
         try:
             unpack(archive, temp / "payload")
             bundle = temp / "payload" / "tor-browser"
+            notes = bundle / "Browser/TorBrowser/Docs/ChangeLog.txt"
+            with notes.open("r", encoding="utf-8") as source:
+                top = source.readline().strip()
+            if not re.match(r"^Tor Browser " + re.escape(release.group(1)) + r"(?:\s|$)", top):
+                raise ValueError("Signed bundle version does not match current release metadata")
             # Upstream wrapper switches to package mode for a read-only install.
             (bundle / "Browser" / "is-packaged-app").touch(exist_ok=True)
             bundle.rename(opt / "tor-browser")

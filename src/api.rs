@@ -92,6 +92,7 @@ pub enum PrivacyCommand {
     Start,
     Stop,
     Restart,
+    Reseed,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
