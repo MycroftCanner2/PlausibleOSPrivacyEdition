@@ -93,6 +93,10 @@ pif_clean.png	3135b42cf75b7416529f5fa336a45b1399efe88d8d86326a8681200123ac0fbc	w
 pifadv_clean.png	ea7c0c0dcd3785144d8aad1a70a330120ad3b50918207535fe54de789d38fe03	win pifedit	-w 4 -p 0.23 tab tab tab tab tab tab tab tab tab tab tab tab tab tab tab space , , , ,	pifadv_clean.png
 pifstandard_clean.png	2ffdc30e8f7113601ce40ccdd5c0519d8e671d6f1115bb2acc446ca3df094151	win pifedit	-w 4 -p 0.23 f10 m s , , , , enter , , , ,	pifstandard_clean.png
 print_clean.png	830828b02f7d7a554b15eca9f4b03f47aa1fb4d63e1d13b17b053c1f70fc1699	win printman	-	print_clean.png
+printtty_helpnpfile_clean.png	4fb99d46e1647b208bb49f1045e539eeaa0cf6ac6755e897b409ffa6b6d142e1	win notepad	-w 4 -p 0.23 f10 h c , , , , , f10 f , , , ,	printtty_helpnpfile_clean.png
+printtty_npf10_clean.png	13db62ea4bd5cb1e09a12507ab10fd17ab3ba59e7ce6c84ba6fd8406c69b5cf1	win notepad	-w 4 -p 0.23 f10 f , , , ,	printtty_npf10_clean.png
+printtty_pbfile_clean.png	a59e238d50c3b8c6c50fde567c21b11480dd8aef34ce0825d2c6c6c24fb1aeb4	win pbrush	-w 4 -p 0.23 f10 f , , , ,	printtty_pbfile_clean.png
+printtty_wfile_clean.png	bfda70ab77fe70e7de35791138896c676d7bef7a3f1beaf5c81ce60e8ab84189	win write	-w 4 -p 0.23 f10 f , , , ,	printtty_wfile_clean.png
 recorder_clean.png	f59593d9edd686b93d29be077a7a9e9c6542510199f469fb03cb40a131a8f428	win recorder	-	recorder_clean.png
 sci_clean.png	dd0b17276b3644d7736d7b16c392eb2788da890e2277d94a60b17f2c552a0553	win calc	-	sci_clean.png
 stocka_clean.png	fb0df87bdb2df49dea16517afde6799b124fc6824346f84ee1dd19f1bfdcc737	win	-w 4 -p 0.23 f10 w 3 , , ,	stocka_clean.png
@@ -152,6 +156,7 @@ waveplayerscale_clean.png	a42dac16d624da4dc9ac979526046cadde9435887eb88cd00f3434
 waveplayertime_clean.png	ecd05c352cafef61ce2b57903de21c77478a04171a9bb29cb5b17e5ac22ad45e	win MPLAYER.EXE CHECK.WAV	-w 4 -p 0.23 f10 s t , , , ,	waveplayertime_clean.png
 waverec11_clean.png	3888d76ce4729b8edaac331cdf3f0f18de2a41bbd184ad4af7280431b234ac2d	win SOUNDREC.EXE CHECK11.WAV	-	waverec11_clean.png
 wavesound_clean.png	0a1e7ad2a64a637c81f883e5a1aa14d23c90ad6a1a4f7851dadba003ddca4d5e	win soundrec	-	wavesound_clean.png
+wfilenoprinter_clean.png	64c2e343aed0ec97c35791c51a7eed8e7bd8c666f5fe3550d4f74c4677048372	win write	-w 4 -p 0.23 f10 f , , , ,	wfilenoprinter_clean.png
 wfind_clean.png	6cb69747952e34051053e99686d5027ec537c0bef391901fd34fd2ac710cd998	win write	-w 4 -p 0.23 a f10 n f , , , ,	wfind_clean.png
 wfonts_clean.png	4b086e0434e229535b6c62032bd2e67ebbce00b5c39e258ae6eb3ea82f07a8a3	win write	-w 4 -p 0.23 f10 c f , , , ,	wfonts_clean.png
 wfooter_clean.png	89e92da6b58f6aa93766f03721789a7c3983e80b6dd8fe66b92ca13dfc4408d8	win write	-w 4 -p 0.23 f10 d f , , , ,	wfooter_clean.png

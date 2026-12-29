@@ -21,6 +21,7 @@ mod edit;
 mod layout;
 mod model;
 mod picture;
+mod print;
 mod render;
 mod ruler;
 mod running;
@@ -194,6 +195,9 @@ impl Write {
 }
 
 impl App for Write {
+    fn print_job(&self) -> Result<crate::printing::PrintJob, String> {
+        self.print_doc()
+    }
     fn title(&self) -> String {
         if let Some(r) = &self.running {
             if r.footer {

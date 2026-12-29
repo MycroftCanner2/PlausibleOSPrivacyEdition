@@ -41,7 +41,7 @@ pub fn host_test() -> Result<(), String> {
         return Err("AppKit probe exited early".into());
     }
     println!(
-        "Host OK: hidden AppKit window, Metal presentation, VGA restore, window drag, focus, Unicode editing, Open and Save As cancellation, guarded quit, private AppKit/Paintbrush/Clipboard Viewer exchange"
+        "Host OK: hidden AppKit window, Metal presentation, VGA restore, window drag, focus, Unicode editing, Open and Save As cancellation, PDFKit print preparation, guarded quit, private AppKit/Paintbrush/Clipboard Viewer exchange"
     );
     Ok(())
 }
@@ -196,6 +196,14 @@ fn verify_input(session: &mut Session, el: &ActiveEventLoop) -> Result<(), Strin
         .any(|action| matches!(action,HostAction::SetClipboard(text) if text=="Aéπ"))
     {
         return Err("Native typing, IME or copy did not round-trip".into());
+    }
+    // Only inspect the operation. Diagnostics never start the modal sheet.
+    let print = session.desktop.event(Input::Key(Key::Char('p'), command));
+    let [HostAction::Print(document)] = print.as_slice() else {
+        return Err("Command-P did not prepare one document".into());
+    };
+    if super::print::inspect(document)? != 1 || super::print::inspect(document)? != 1 {
+        return Err("Expected one page of Notepad text".into());
     }
     verify_picker(session, true)?;
     if session

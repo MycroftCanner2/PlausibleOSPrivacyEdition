@@ -28,6 +28,12 @@ Open and Save As use the Windows file dialog. Choose Mac to switch to the native
 
 Try opening a text file in Notepad. Paintbrush reads BMP, PNG, JPEG, indexed PCX and monochrome MSP pictures. You can save in any of those formats except JPEG. Write can open and save Write documents.
 
+## Printing
+
+Choose File > Print or press Command+P in Notepad, Paintbrush, Write or Help. The Mac panel lets you choose a printer or save a PDF. File > Print Setup changes the paper settings for this session. Use Page Setup for the document margins.
+
+Paintbrush prints the full picture at its original size. A large picture spans several sheets. Control+P still shows View Picture.
+
 ## Tools in Main
 
 Windows Setup shows the original driver names. Choose Options > Show Native Devices to see the current desktop size, keyboard layout and mouse settings. Press F5 to refresh the layout.
@@ -40,4 +46,4 @@ PIF Editor opens and saves DOS program settings. Choose Mode to edit standard or
 
 ## About this port
 
-PlausibleOS runs on Apple Silicon. The programs in its groups are Rust ports. Some commands and hardware features are unavailable. Original DOS and Windows executables require a separate x86 runtime.
+PlausibleOS runs on Apple Silicon. Program Manager launches the Rust ports. The two original Games shortcuts are present, but the games are unavailable. Some commands and hardware features are unavailable. Original DOS and Windows executables require a separate x86 runtime.

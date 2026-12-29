@@ -1,6 +1,8 @@
 //! Native counterpart of WINHELP/HELP3.1/SRC/FRAME paragraph layout.
 //! Rebuild a topic's display frames from its typed runs when the viewport
 //! changes. Keep all positions in unscrolled client pixels for hit testing.
+mod print;
+
 use super::topics::{self, Run, Target, Topic};
 use crate::gdi::*;
 use std::collections::HashMap;
@@ -137,6 +139,11 @@ struct Frame {
     area: Rect,
     object: Object,
     link: Option<usize>,
+}
+#[derive(Clone, Copy)]
+enum Output {
+    Screen(Option<usize>),
+    Printer,
 }
 pub(super) struct Page {
     frames: Vec<Frame>,
@@ -391,6 +398,9 @@ impl Page {
             .map(|f| f.area)
     }
     pub fn paint(&self, c: &mut Canvas, viewport: Rect, offset: i32, selected: Option<usize>) {
+        self.draw_frames(c, viewport, offset, Output::Screen(selected));
+    }
+    fn draw_frames(&self, c: &mut Canvas, viewport: Rect, offset: i32, output: Output) {
         c.push_clip(viewport);
         for f in &self.frames {
             let r = f.area.offset(viewport.x, viewport.y - offset);
@@ -408,7 +418,9 @@ impl Page {
                     face.draw(c, r.x, r.y, text, color);
                     if let Some(i) = f.link {
                         let line = r.y + face.ascent() + 1;
-                        if self.links[i].popup {
+                        // WINPMLYR/TEXTOUT.C DisplaySplText prints a note
+                        // hotspot in the same solid underline as a jump.
+                        if self.links[i].popup && matches!(output, Output::Screen(_)) {
                             let origin = self.bounds(i).map_or(r.x, |a| viewport.x + a.x);
                             for x in r.x..r.right() {
                                 if (x - origin) & 3 < 2 {
@@ -421,7 +433,9 @@ impl Page {
                     }
                 }
             }
-            if f.link.is_some() && f.link == selected {
+            if let Output::Screen(Some(selected)) = output
+                && f.link == Some(selected)
+            {
                 c.invert(r);
             }
         }

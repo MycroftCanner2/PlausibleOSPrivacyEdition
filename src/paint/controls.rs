@@ -158,6 +158,29 @@ pub(super) enum Unit {
     Pels,
 }
 
+/// FIXEDPT.C StrToNum, for the nonnegative dimensions accepted by
+/// Image Attributes and Page Setup. Keep at most two fractional digits.
+pub(super) fn hundredths(value: &str) -> Option<i32> {
+    let text = value.trim().replace(',', "");
+    let (whole, frac) = text.split_once('.').unwrap_or((&text, ""));
+    if text.is_empty()
+        || !whole
+            .bytes()
+            .chain(frac.bytes())
+            .all(|c| c.is_ascii_digit())
+    {
+        return None;
+    }
+    let integer = if whole.is_empty() {
+        0i32
+    } else {
+        whole.parse::<i32>().ok()?
+    };
+    let mut digits = frac.bytes().map(|c| i32::from(c - b'0'));
+    let fract = digits.next().unwrap_or(0) * 10 + digits.next().unwrap_or(0);
+    integer.checked_mul(100)?.checked_add(fract)
+}
+
 /// FIXEDPT.C uses hundredths internally. Keep calculations integral so
 /// switching units does not depend on the host's floating-point formatting.
 impl Unit {
@@ -178,18 +201,10 @@ impl Unit {
         format!("{}.{:02}", n / 100, n % 100)
     }
     fn pels(self, value: &str) -> Option<i32> {
-        let text = value.replace(',', "");
         if self == Unit::Pels {
-            return text.parse().ok();
+            return value.replace(',', "").parse().ok();
         }
-        let (whole, fract) = text.split_once('.').unwrap_or((&text, ""));
-        let integer = if whole.is_empty() {
-            0
-        } else {
-            whole.parse::<i64>().ok()?
-        };
-        let frac = format!("{fract}00");
-        let n = 100 * integer + frac.get(..2)?.parse::<i64>().ok()?;
+        let n = i64::from(hundredths(value)?);
         let inches = if self == Unit::Inches {
             n
         } else {
@@ -399,17 +414,10 @@ impl Dialog {
                 p.refresh_text();
             }
             Panel::Page => {
-                // PRINTDLG.C PageSetDlg stores US margins in inches.
-                // Validate against Letter media in the absence of a printer.
-                let margins = self.values[..4]
-                    .iter()
-                    .map(|f| Unit::Inches.pels(f.text()))
-                    .collect::<Option<Vec<_>>>()
-                    .ok_or("Enter valid margins.")?;
-                if margins[0] + margins[1] >= 1056 || margins[2] + margins[3] >= 816 {
-                    return Err("The margins leave no room for the image.");
-                }
-                p.page_setup = std::array::from_fn(|i| self.values[i].text().to_owned());
+                // PRINTDLG.C PageSetDlg validates all four fields first.
+                let settings = std::array::from_fn(|i| self.values[i].text().to_owned());
+                print::compute_print_rect(&settings)?;
+                p.page_setup = settings;
             }
             Panel::Attributes => {
                 let w = self.unit.pels(self.values[0].text()).unwrap_or(0);

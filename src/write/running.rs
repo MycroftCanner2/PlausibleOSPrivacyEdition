@@ -15,7 +15,7 @@ pub(super) struct Running {
     pub main: Box<Write>,
     pub footer: bool,
     pos: Position,
-    first: bool,
+    pub(super) first: bool,
     active: bool,
     distance: Field,
 }
@@ -31,7 +31,7 @@ impl Running {
         self.first != doc.head(self.footer).is_some_and(RunningHead::first_page)
             || self.distance.text() != inches(doc.head_distance(self.footer))
     }
-    fn offset(&self) -> Result<i32, String> {
+    pub(super) fn offset(&self) -> Result<i32, String> {
         let doc = &self.main.state.doc;
         let n = if self.distance.text() == inches(doc.head_distance(self.footer)) {
             doc.head_distance(self.footer)

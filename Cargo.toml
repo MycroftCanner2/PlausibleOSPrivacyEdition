@@ -5,6 +5,7 @@ edition = "2024"
 publish = false
 
 [dependencies]
+flate2 = "1"
 encoding_rs = "0.8"
 ab_glyph = "0.2"
 libc = "0.2"

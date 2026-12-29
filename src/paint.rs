@@ -15,6 +15,7 @@ mod layout;
 mod msp;
 mod pcx;
 mod pick;
+mod print;
 mod raster;
 #[cfg(test)]
 mod tests;
@@ -191,6 +192,15 @@ pub fn clipboard_size_supported(w: i32, h: i32) -> bool {
 }
 
 impl Paint {
+    // SETTITLE.C SetTitle and MESSAGES/USA/PBRUSH.RC IDSuntitled.
+    fn display_name(&self) -> &str {
+        if self.doc.path.is_none() && self.doc.name == "Untitled.bmp" {
+            "(Untitled)"
+        } else {
+            &self.doc.name
+        }
+    }
+
     fn place_clip(&mut self, clip: &Canvas) {
         let page = &self.doc.page;
         let x = (self.scroll.0 / self.zoom).min((page.w - clip.w).max(0));
@@ -411,13 +421,11 @@ impl Paint {
 
 impl App for Paint {
     fn title(&self) -> String {
-        // SETTITLE.C SetTitle and IDSuntitled in MESSAGES/USA/PBRUSH.RC
-        let name = if self.doc.path.is_none() && self.doc.name == "Untitled.bmp" {
-            "(Untitled)"
-        } else {
-            &self.doc.name
-        };
-        format!("Paintbrush - {name}")
+        format!("Paintbrush - {}", self.display_name())
+    }
+    fn print_job(&self) -> Result<crate::printing::PrintJob, String> {
+        // PRINTDLG.C PrintFileDlg defaults to IDWHOLE, 100%, one proof.
+        self.print_image()
     }
     fn cursor(&self, x: i32, y: i32) -> Cursor {
         if self.pointer.virtual_cursor {

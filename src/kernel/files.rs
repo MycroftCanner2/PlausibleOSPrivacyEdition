@@ -216,11 +216,23 @@ fn install_new(source: &Path, path: &Path) -> io::Result<()> {
 /// Complete a save in the same directory. This native extension replaces
 /// DOS in-place truncation so a failed transfer leaves the old file intact.
 pub fn write_file(path: &Path, bytes: &[u8]) -> Result<(), String> {
-    write_document(path, bytes).map_err(|e| format!("{}\n{e}", path.display()))
+    write_document(path, bytes, true).map_err(|e| format!("{}\n{e}", path.display()))
 }
 
-fn write_document(path: &Path, bytes: &[u8]) -> io::Result<()> {
+/// Create an output without replacing an existing name. install_new also
+/// checks at installation time in case the name appeared during the write.
+pub(crate) fn create_file(path: &Path, bytes: &[u8]) -> Result<(), String> {
+    write_document(path, bytes, false).map_err(|e| format!("{}\n{e}", path.display()))
+}
+
+fn write_document(path: &Path, bytes: &[u8], replace: bool) -> io::Result<()> {
     let prior = match fs::symlink_metadata(path) {
+        Ok(_) if !replace => {
+            return Err(io::Error::new(
+                ErrorKind::AlreadyExists,
+                "Choose a new output name.",
+            ));
+        }
         Ok(meta) => {
             regular(&meta)?;
             if meta.permissions().readonly() {

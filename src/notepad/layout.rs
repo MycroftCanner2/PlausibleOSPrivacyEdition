@@ -98,62 +98,60 @@ pub(super) struct Layout {
     pub limit: Option<usize>,
 }
 
+// NPPRINT.C reads EM_LINEINDEX and EM_LINELENGTH for each displayed
+// edit line. Expose the same rows lazily so an oversized print job can
+// stop at the page limit without materializing an entire visual index.
+pub(super) fn edit_rows(text: &str, limit: Option<usize>) -> impl Iterator<Item = Row> + '_ {
+    let mut pos = 0;
+    let mut end = 0;
+    std::iter::from_fn(move || {
+        if pos > text.len() {
+            return None;
+        }
+        if pos >= end {
+            end = text[pos..]
+                .find(['\r', '\n'])
+                .map_or(text.len(), |n| pos + n);
+        }
+        let start = pos;
+        let mut cut = end;
+        let mut width = 0;
+        if let Some(limit) = limit {
+            // NpReCreate switches the multiline edit control from
+            // ES_AUTOHSCROLL to wrapping. Break on blanks where possible.
+            let mut last_break = None;
+            for (offset, g) in text[start..end].grapheme_indices(true) {
+                let next = advance(width, g);
+                if next > limit && offset > 0 {
+                    (cut, width) = last_break.unwrap_or((start + offset, width));
+                    break;
+                }
+                width = next;
+                if matches!(g, " " | "\t") {
+                    last_break = Some((start + offset + g.len(), width));
+                }
+            }
+        } else {
+            width = columns(&text[start..end]);
+        }
+        pos = if cut < end {
+            cut
+        } else if text[end..].starts_with("\r\n") {
+            end + 2
+        } else {
+            end + 1
+        };
+        Some(Row {
+            start,
+            end: cut,
+            width,
+        })
+    })
+}
+
 impl Layout {
     pub fn build(ed: &Editor, limit: Option<usize>) -> Self {
-        let text = &ed.text;
-        let mut rows = Vec::new();
-        let mut p = 0;
-        loop {
-            let end = text[p..].find(['\r', '\n']).map_or(text.len(), |n| p + n);
-            if let Some(limit) = limit {
-                // NpReCreate switches the multiline edit control from
-                // ES_AUTOHSCROLL to wrapping. Break on blanks where possible.
-                while p < end {
-                    let mut width = 0;
-                    let mut cut = end;
-                    let mut last_break = None;
-                    for (offset, g) in text[p..end].grapheme_indices(true) {
-                        let next = advance(width, g);
-                        if next > limit && offset > 0 {
-                            (cut, width) = last_break.unwrap_or((p + offset, width));
-                            break;
-                        }
-                        width = next;
-                        if matches!(g, " " | "\t") {
-                            last_break = Some((p + offset + g.len(), width));
-                        }
-                    }
-                    rows.push(Row {
-                        start: p,
-                        end: cut,
-                        width,
-                    });
-                    p = cut;
-                }
-                if rows.last().is_none_or(|row| row.end != end) {
-                    rows.push(Row {
-                        start: p,
-                        end,
-                        width: 0,
-                    });
-                }
-            } else {
-                rows.push(Row {
-                    start: p,
-                    end,
-                    width: columns(&text[p..end]),
-                });
-            }
-            if end == text.len() {
-                break;
-            }
-            p = end
-                + if text[end..].starts_with("\r\n") {
-                    2
-                } else {
-                    1
-                };
-        }
+        let rows: Vec<_> = edit_rows(&ed.text, limit).collect();
         let width = rows.iter().map(|r| r.width).max().unwrap_or(0);
         Self {
             lines: rows,

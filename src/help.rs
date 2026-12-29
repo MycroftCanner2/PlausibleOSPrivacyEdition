@@ -397,6 +397,11 @@ impl App for Help {
     fn title(&self) -> String {
         self.current.book.title.clone()
     }
+    // WINAPP/HMESSAGE.C PrintHelpFile uses the active topic, even after a
+    // jump to another Help project. The desktop owns the native print sheet.
+    fn print_job(&self) -> Result<crate::printing::PrintJob, String> {
+        Page::print_topic(self.current.current())
+    }
     fn overlay_only(&self) -> bool {
         self.search_first
     }

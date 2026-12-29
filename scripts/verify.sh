@@ -33,6 +33,22 @@ cmp "$exe" dist/PlausibleOS.app/Contents/MacOS/PlausibleOS
   "$exe" --metal-test
   "$exe" --host-test
 )
+# Exercise PDF output from the unpacked executable with no window, no print
+# job and no writes outside this check directory.
+printf 'PlausibleOS\nPage one\n' > "$check/Doc.txt"
+"$exe" --pdf "$check/Doc.txt" "$check/Doc.pdf"
+"$exe" --pdf assets/brand/Janus.png "$check/Bitmap.pdf"
+for result in "$check/Doc.pdf" "$check/Bitmap.pdf"; do
+  test "$(head -c 8 "$result")" = '%PDF-1.4'
+  test "$(tail -c 6 "$result")" = '%%EOF'
+  if command -v qpdf >/dev/null 2>&1; then qpdf --check "$result"; fi
+done
+cp "$check/Doc.pdf" "$check/before"
+if "$exe" --pdf assets/brand/Janus.png "$check/Doc.pdf" 2>"$check/stderr"; then
+  echo "Unexpected replacement of an existing PDF" >&2
+  exit 1
+fi
+cmp "$check/before" "$check/Doc.pdf"
 # Verify the actual packaged renderer against the frames just checked
 # pixel-by-pixel by cargo test. The two Rust PNG encoders are identical.
 while read -r view name frame; do

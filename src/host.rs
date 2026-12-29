@@ -5,6 +5,7 @@ mod clipboard;
 mod gpu;
 mod input;
 mod layout;
+mod print;
 mod probe;
 mod sheet;
 
@@ -135,6 +136,8 @@ struct Session {
     tick_at: Instant,
     occluded: bool,
     sheet: Option<Sheet>,
+    printing: bool,
+    after_print: VecDeque<Native>,
 }
 
 impl Session {
@@ -165,7 +168,8 @@ impl Session {
         } else {
             Desktop::with_profile
         };
-        let desktop = create(layout.desktop.width as i32, layout.desktop.height as i32);
+        let mut desktop = create(layout.desktop.width as i32, layout.desktop.height as i32);
+        desktop.attach_printer();
         window.set_ime_allowed(true);
         window.request_redraw();
         let now = Instant::now();
@@ -189,6 +193,8 @@ impl Session {
             tick_at: now,
             occluded: false,
             sheet: None,
+            printing: false,
+            after_print: VecDeque::new(),
         })
     }
 
@@ -226,6 +232,21 @@ impl Session {
                 HostAction::GetClipboard => self.clipboard.paste(false),
                 HostAction::GetClipboardBitmap => self.clipboard.paste(true),
                 // Diagnostics never open system panels or play sounds.
+                HostAction::Print(_) | HostAction::PrintSetup => {
+                    if !self.probe && self.sheet.is_none() && !self.printing {
+                        self.native_cursor(true);
+                        let result = if let HostAction::Print(doc) = action {
+                            print::show(&self.window, &doc)
+                        } else {
+                            print::setup(&self.window)
+                        };
+                        match result {
+                            Ok(()) => self.printing = true,
+                            Err(error) => self.desktop.print_error(error),
+                        }
+                    }
+                    continue;
+                }
                 HostAction::Open(_) if self.probe => Input::Opened(None),
                 HostAction::Save(..) if self.probe => Input::Saved(None),
                 HostAction::Open(extensions) => {
@@ -277,6 +298,16 @@ impl Session {
 
     fn menu_action(&mut self, el: &ActiveEventLoop, event: Native) {
         match event {
+            Native::PrintDone => {
+                self.printing = false;
+                self.mods = Mods::default();
+                self.window.request_redraw();
+                while let Some(event) = self.after_print.pop_front() {
+                    self.menu_action(el, event);
+                }
+            }
+            Native::Quit | Native::Open(_) if self.printing => self.after_print.push_back(event),
+            _ if self.printing => {}
             Native::SheetReady => self.poll_sheet(el),
             Native::About => self.dispatch(el, Input::About),
             Native::Open(path) => self.dispatch(el, Input::Drop(path)),
@@ -349,10 +380,10 @@ impl Session {
         let (x, y) = self.layout.point(self.pointer);
         let mods = self.mods;
         match event {
-            WindowEvent::CloseRequested => self.dispatch(el, Input::Quit),
+            WindowEvent::CloseRequested => self.menu_action(el, Native::Quit),
+            WindowEvent::DroppedFile(path) => self.menu_action(el, Native::Open(path)),
             WindowEvent::Resized(size) => self.resize(el, size),
             WindowEvent::ScaleFactorChanged { .. } => self.resize(el, self.window.inner_size()),
-            WindowEvent::DroppedFile(path) => self.dispatch(el, Input::Drop(path)),
             // winit starts by sending Focused(false) before the initial key
             // event. AppKit may also repeat focus notifications for sheets.
             WindowEvent::Focused(focused) if self.focused != focused => {
@@ -376,6 +407,7 @@ impl Session {
             }
             WindowEvent::RedrawRequested if !self.occluded => {
                 let pointer = (self.sheet.is_none()
+                    && !self.printing
                     && self.inside
                     && self.layout.contains(x, y)
                     && self.focused)
@@ -391,6 +423,7 @@ impl Session {
                 self.native_cursor(true);
                 self.window.request_redraw();
             }
+            _ if self.printing => {}
             WindowEvent::ModifiersChanged(state) => self.mods = input::modifiers(state),
             WindowEvent::CursorMoved { position, .. } => {
                 let was_inside = self.inside;

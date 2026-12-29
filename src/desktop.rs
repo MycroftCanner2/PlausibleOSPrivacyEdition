@@ -26,6 +26,7 @@ enum Focus {
 mod dialogs;
 mod documents;
 use dialogs::Dialog;
+pub use documents::export_pdf;
 use documents::{Continuation, Picker};
 
 #[derive(Debug, Copy, Clone)]
@@ -52,6 +53,7 @@ pub struct Desktop {
     file_dialog: Option<(crate::commdlg::FileDialog, HostAction)>,
     picker: Option<(Handle, Picker)>,
     host: Vec<HostAction>,
+    printer: bool,
     paste_to: Option<Handle>,
     selected_icon: Option<Handle>,
     task_list: Option<tasklist::TaskList>,
@@ -61,6 +63,16 @@ impl Desktop {
     pub fn new(w: i32, h: i32) -> Self {
         Self::start(w, h, None)
     }
+    /// The reference VGA installation has no printer driver. A live Mac
+    /// session attaches the PDF printer even when no physical queue exists.
+    pub fn attach_printer(&mut self) {
+        self.printer = true;
+    }
+
+    pub fn print_error(&mut self, error: String) {
+        self.message("Print".into(), error)
+    }
+
     pub fn with_profile(w: i32, h: i32) -> Self {
         let profile = std::env::var_os("HOME")
             .map(|h| PathBuf::from(h).join("Library/Application Support/PlausibleOS/PROGMAN.INI"));
@@ -96,6 +108,7 @@ impl Desktop {
             file_dialog: None,
             picker: None,
             host: vec![],
+            printer: false,
             paste_to: None,
             selected_icon: None,
             task_list: None,

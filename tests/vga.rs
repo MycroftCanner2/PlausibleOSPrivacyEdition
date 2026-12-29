@@ -535,6 +535,7 @@ fn keyboard_workflows() {
         (Kind::Write, "wfind", "a f10 n f", 0, false),
         (Kind::Write, "wfonts", "f10 c f", 0, false),
         (Kind::Write, "wfooter", "f10 d f", 0, false),
+        (Kind::Write, "wfilenoprinter", "f10 f", 0, false),
         (Kind::Write, "wgo", "a f4", 550, false),
         (Kind::Write, "wheader", "f10 d h", 550, false),
         (Kind::Write, "windent", "f10 p i", 0, false),
@@ -704,4 +705,29 @@ fn program_groups() {
         changed += compare(&mut d, name);
     }
     assert_eq!(changed, 0);
+}
+
+/// Device-dependent menus. The reference used the generic TTY driver,
+/// while the live Mac session supplies a PDF printer. Neither test spools.
+#[test]
+fn printer_installed() {
+    let mut n = 0;
+    for (kind, name, keys, ms) in [
+        (Kind::Notepad, "printtty_npf10", "f10 f", 0),
+        (Kind::Paint, "printtty_pbfile", "f10 f", 550),
+        (Kind::Write, "printtty_wfile", "f10 f", 0),
+        (Kind::Notepad, "printtty_helpnpfile", "f10 h c f10 f", 550),
+    ] {
+        let mut d = Desktop::standalone(kind);
+        d.attach_printer();
+        d.event(Input::Move(320, 240, Mods::default()));
+        sequence(&mut d, keys);
+        d.event(Input::Tick(ms));
+        let mut c = d.render().clone();
+        if kind == Kind::Paint {
+            plausibleos::pointer::draw_cursor(&mut c, 320, 240, d.cursor(320, 240));
+        }
+        n += compare_frame(&c, name);
+    }
+    assert_eq!(n, 0);
 }

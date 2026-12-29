@@ -42,6 +42,7 @@ pub(super) enum Native {
     Reset,
     Fullscreen,
     SheetReady,
+    PrintDone,
 }
 
 static EVENTS: OnceLock<EventLoopProxy<Native>> = OnceLock::new();

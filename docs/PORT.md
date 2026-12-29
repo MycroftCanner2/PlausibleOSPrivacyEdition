@@ -29,6 +29,14 @@ Return an Action to request desktop services. Open, Save, Save As, New, Close an
 
 Use the original source for behavior, resources for graphics, a behavioral test for the state transition and a reference capture for the final pixels. Keep adaptations explicit. For example, the [WinHelp scanner](../src/help/topics/rtf.rs) reads the supplied project files offline. At runtime [Help](../src/help.rs) follows resolved internal links and opens glossary entries from the included library. It has no macro interpreter.
 
+## Printing
+
+The Mac session explicitly attaches a printer to USER. The driver-free VGA installation keeps its original menu behavior. When a printer is present USER handles Print and Print Setup independently. Command+P follows the Print path without changing the original Control shortcuts or bypassing a modal dialog.
+
+The [print device](../src/printing.rs) adapts the PRNTCTL.C document and page boundaries to an in-memory PDF. Each app lays out the document independently from the screen. Notepad expands tabs and substitutes page fields. Write recomputes paragraph breaks and running heads. Paintbrush tiles the full bitmap. Help reflows the active topic and finds a break between display frames. Every successful page becomes a compressed RGB image. An error discards the entire job. The CLI uses the same application loaders, renderers and exclusive KERNEL file installation.
+
+[PDFKit and AppKit](../src/host/print.rs) use the prepared PDF to present a print sheet. Page Setup gets a private copy of session settings. Cancel discards it. Success keeps the accepted copy until exit. Neither changes the Mac defaults. File-open and quit requests wait for the print sheet to close. Print Manager queries CUPS independently.
+
 ## Platform boundaries
 
 * No guest CPU, protected-mode kernel, segmented address space, legacy executable loader or emulated hardware runs as part of the app.

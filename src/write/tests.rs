@@ -357,7 +357,7 @@ fn vga_running_heads_and_header_round_trip() {
     assert!(a.state.doc.head(true).is_some());
 }
 
-fn sample_picture() -> Doc {
+pub(super) fn sample_picture() -> Doc {
     // PICINFOX for a two-color 4x3 image. Include multiple CHPs within
     // the raw row data, a layout also found in APPS/WRITE/FILESPEC.WRI.
     let mut raw = vec![0; 46];

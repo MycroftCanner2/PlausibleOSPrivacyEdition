@@ -101,8 +101,10 @@ def locations(text, symbol, kind):
     if kind == ".ASM":
         pattern = rf'^[ \t]*(?:cProc(?:VDO)?[ \t]+{name}\b|{name}:|{name}[ \t]+(?i:proc)\b)'
     elif kind == ".C":
+        # K&R array parameters may use parenthesized indirection, for
+        # example struct PLD (**hrgpld)[] in WRITE/PRINT2.C.
         pattern = (rf'^[ \t]*(?:\w+[ \t*]+)*\**{name}[ \t\n]*'
-                   r'\([^();{}]*\)\s*(?:[A-Za-z_]\w*[\w, \t*\[\]]*;\s*)*\{')
+                   r'\([^();{}]*\)\s*(?:[A-Za-z_]\w*(?:[\w, \t*\[\]]|\(\*+[A-Za-z_]\w*\))*;\s*)*\{')
     else:
         pattern = rf'^[ \t]*(?:pub(?:\([^)]*\))?\s+)?(?:const\s+)?fn\s+{name}\b'
     return [text.count('\n', 0, m.start())+1 for m in re.finditer(pattern, text, re.M)]

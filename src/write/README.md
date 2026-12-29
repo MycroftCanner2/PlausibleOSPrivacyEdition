@@ -13,6 +13,7 @@ Paths in this table are relative to `WIN31/APPS/WRITE`.
 | `layout.rs`, `render.rs` | `FORM1.C`, `FORMAT2.C`, `DISP.C`, `PAGEINFO.C` | Line breaks, justification, page marks, text and selection |
 | `ruler.rs` | `RULER.C`, `VGABTNS.BMP`, `VGAMARKS.BMP` | Inch ticks, spacing, alignment, indents and tab stops |
 | `search.rs` | `SEARCH.C`, `CH.H` | Wildcards, special characters, find, replace and capitalization |
+| `print.rs` | `PRINT.C`, `PRINT2.C`, `PRINT3.C`, `PRINTDLG.C` | Repagination, widow and orphan adjustment, page fields, running heads and bitmap bands |
 | `running.rs` | `RUNNING.C`, `CREATEWW.C` | Header and footer editing, page fields and print-on-first-page flags |
 | `picture.rs`, `render.rs` | `PICTURE.C`, `PICTURE2.C`, `PICTDRAG.C`, `WINDDEFS.H` | Embedded monochrome bitmaps, placement and resizing |
 | `commands.rs`, `dialogs.rs` | `MENU.C`, `DIAPARA.C`, `FONTDLG.C`, `MESSAGES/USA/WRITE.RC` and `WRITE.DLG` | Menus, shortcuts and VGA dialogs |
@@ -23,7 +24,7 @@ The common font chooser uses `WIN31/SDK/COMMDLG/FONT.C` and its original `FONT.B
 
 A Rust character position represents one character, one whole CR/LF pair or one complete bitmap record. The file reader converts Windows ANSI and byte offsets to these positions. The writer maps them back, including the hidden paragraph terminators of headers and footers. Original picture payloads and their character runs stay separate from ordinary text. Unchanged WRI files retain their original bytes on Save As.
 
-Write rejects OLE streams, unsupported picture formats and malformed tables before replacing the current document. WRI save also rejects text outside Windows ANSI. Ctrl+Shift+T exports a separate UTF-8 text copy. Formatted documents require WRI for a normal save. Printer output and the Win16 OLE server are unavailable.
+Write rejects OLE streams, unsupported picture formats and malformed tables before replacing the current document. WRI save also rejects text outside Windows ANSI. Ctrl+Shift+T exports a separate UTF-8 text copy. Formatted documents require WRI for a normal save. Print and Repaginate share the same page layout. File → Print opens the Mac print panel. The Win16 OLE server is unavailable.
 
 ## Verification
 

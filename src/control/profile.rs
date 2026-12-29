@@ -310,19 +310,24 @@ mod tests {
         gdi::{Canvas, GRAY},
     };
     use std::fs;
-    use std::time::{SystemTime, UNIX_EPOCH};
+    use std::sync::atomic::{AtomicUsize, Ordering};
 
     struct Temp(PathBuf);
     impl Temp {
         fn new() -> Self {
-            let n = SystemTime::now()
-                .duration_since(UNIX_EPOCH)
-                .unwrap()
-                .as_nanos();
-            let path =
-                std::env::temp_dir().join(format!("plausible-control-{}-{n}", std::process::id()));
-            fs::create_dir(&path).unwrap();
-            Self(path)
+            // Concurrent tests can observe the same wall-clock tick. Allocate
+            // disjoint names and never adopt a directory left by an old run.
+            static NEXT: AtomicUsize = AtomicUsize::new(0);
+            loop {
+                let n = NEXT.fetch_add(1, Ordering::Relaxed);
+                let path = std::env::temp_dir()
+                    .join(format!("plausible-control-{}-{n}", std::process::id()));
+                match fs::create_dir(&path) {
+                    Ok(()) => return Self(path),
+                    Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+                    Err(e) => panic!("Unable to isolate Control Panel profile test: {e}"),
+                }
+            }
         }
         fn profile(&self) -> PathBuf {
             self.0.join("PlausibleOS/CONTROL.INI")

@@ -35,12 +35,24 @@ Double-click **dist/PlausibleOS.app** in Finder. The script also creates **dist/
 
 Program Manager, Clock and Control Panel keep app-local settings under `~/Library/Application Support/PlausibleOS/`. A fresh profile starts at the original VGA layout. Changing these controls leaves the Mac's wallpaper and system preferences alone.
 
+## Print or save a PDF
+
+In Notepad, Write, Paintbrush and Help, use **Command+P** or **File → Print** to open the Mac print panel. Choose **PDF → Save as PDF** to keep a copy. **File → Print Setup** opens Mac paper settings for this session. The document's own Page Setup controls margins. Paintbrush keeps **Control+P** for View Picture.
+
+To export directly without a window, supply an existing text, WRI or Paintbrush document and a new output path.
+
+```sh
+dist/PlausibleOS.app/Contents/MacOS/PlausibleOS --pdf notes.txt notes.pdf
+```
+
+Pages use the app's 96 dpi bitmap fonts and graphics on US Letter paper. The PDF contains raster pages without a searchable text layer. The Mac panel can fit them to a different paper size. Paintbrush tiles the whole picture at 100%. Jobs are limited to 256 pages and 64 MiB. The command refuses to replace an existing file and never submits a print job.
+
 ## What's implemented
 
 | Area | Native behavior and boundaries |
 |---|---|
 | Desktop | Overlapping windows, MDI program groups, shortcuts, saved positions, StartUp, system menus, minimize, maximize, drag, resize, task switching and prompts for unsaved work. |
-| Notepad and Write | Text editing, search, page setup and file interchange. [Write](src/write/README.md) has a ruler, character and paragraph formatting, headers, footers and monochrome pictures. Printing and OLE activation are outside this build. |
+| Notepad and Write | Text editing, search, page setup and file interchange. [Write](src/write/README.md) has a ruler, character and paragraph formatting, headers, footers and monochrome pictures. OLE activation is unavailable. |
 | Paintbrush | Drawing tools, selection, text, zoom, palettes, BMP, PNG, indexed PCX and monochrome MSP. JPEG import only. |
 | Calculator and organizers | Standard and scientific calculation, Calendar, Cardfile, analog and digital Clock, Character Map. Legacy formats keep their Windows text and color limits. |
 | Main | File Manager browses macOS directories and supports confirmed single-file operations. Clipboard Viewer exchanges text and bitmaps. Print Manager reads CUPS queues. Setup shows device information. PIF Editor reads and writes settings. |

@@ -255,7 +255,6 @@ impl Write {
                     'j' => "justify",
                     '+' | '=' => "larger",
                     '-' => "smaller",
-                    'p' => "printsetup",
                     _ => return Action::None,
                 };
                 return self.command(cmd);

@@ -32,6 +32,35 @@ pub fn association(path: &Path) -> Result<Kind, String> {
         _=>Ok(Kind::Notepad),
     }
 }
+/// Offline counterpart of File > Print. Only the regular document loader
+/// runs. No profile, recent-document list, window or print service is used.
+pub fn export_pdf(input: &Path, output: &Path) -> Result<(), String> {
+    if !output
+        .extension()
+        .is_some_and(|ext| ext.eq_ignore_ascii_case("pdf"))
+    {
+        return Err("Choose a .pdf output name.".into());
+    }
+    let kind = association(input)?;
+    if !matches!(kind, Kind::Notepad | Kind::Paint | Kind::Write)
+        || input
+            .extension()
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("pdf"))
+    {
+        return Err("Choose a Notepad, Paintbrush or Write document.".into());
+    }
+    if !std::fs::symlink_metadata(input)
+        .map_err(|e| e.to_string())?
+        .is_file()
+    {
+        return Err("Please select a regular file.".into());
+    }
+    let mut app = create_app(kind, None);
+    app.load(input)?;
+    let document = app.print_job()?.finish()?;
+    crate::kernel::create_file(output, &document.pdf)
+}
+
 impl Desktop {
     pub(super) fn open_path(&mut self, path: PathBuf) {
         self.open_with(path, None, false);

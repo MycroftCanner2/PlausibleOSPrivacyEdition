@@ -208,3 +208,60 @@ fn all_topics_layout_and_draw_with_narrow_reflow() {
         }
     }
 }
+
+#[test]
+fn print_commands_without_native_interception_keep_setup_fallback() {
+    for command in ["print", "print_setup"] {
+        let mut help = Help::new(Kind::Notepad);
+        let start = help.current.key();
+        send(&mut help, Event::Command(command));
+        assert!(help.print.visible());
+        key(&mut help, Key::Escape);
+        assert!(!help.print.visible());
+        assert_eq!(help.current.key(), start);
+    }
+}
+
+#[test]
+fn print_active_topic_from_start_without_changing_view_or_history() {
+    let mut help = Help::new(Kind::Notepad);
+    // Exercise a real cross-project jump to a long, linked topic.
+    let destination = topics::books()
+        .iter()
+        .filter(|book| book.id != help.original.id)
+        .find_map(|book| {
+            let topic = book.topics.iter().position(|topic| {
+                let page = Page::build(topic, crate::printing::PAGE_W - 2 * crate::printing::DPI);
+                page.height > crate::printing::PAGE_H && !page.links.is_empty()
+            })?;
+            Some(Place {
+                book,
+                topic,
+                scroll: 0,
+            })
+        })
+        .unwrap();
+    help.jump(destination, true);
+    let before = help.print_job().unwrap();
+    assert!(before.len() > 1);
+    assert!(help.page.borrow().is_none());
+    let doc = before.finish().unwrap();
+    assert_eq!(doc.title, destination.current().title);
+
+    help.current.scroll = 106;
+    help.focused = Some(0);
+    help.notes.insert(help.current.key(), "Private note".into());
+    let view = draw(&help, 0);
+    // Borrowing the cache also checks that printing never replaces it.
+    let cached = help.page.borrow();
+    let after = help.print_job().unwrap().finish().unwrap();
+    assert_eq!(after.pdf.len(), doc.pdf.len());
+    assert!(after.pdf == doc.pdf);
+    drop(cached);
+    assert_eq!(help.current.key(), destination.key());
+    assert_eq!(help.current.scroll, 106);
+    assert_eq!(help.focused, Some(0));
+    assert_eq!(help.back.len(), 1);
+    assert_eq!(help.history.len(), 2);
+    assert_eq!(checksum(&view, CLIENT), checksum(&draw(&help, 0), CLIENT));
+}

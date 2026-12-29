@@ -233,6 +233,18 @@ impl Desktop {
         let mut bar = menu::headings(r, &menus, win.aligned())[i];
         bar.h += 1;
         let mut items = items.clone();
+        if self.has_printer(id) {
+            for item in &mut items {
+                match item.command {
+                    "print" => {
+                        item.enabled = true;
+                        item.command = "@print";
+                    }
+                    "printsetup" | "print_setup" => item.command = "@print_setup",
+                    _ => {}
+                }
+            }
+        }
         // HELP_INDEX, HELP_PARTIALKEY and HELP_HELPONHELP are common to
         // the Win16 programs, even where their local resource IDs differ.
         if win.kind != Kind::Help && menu::plain(title) == "Help" {
@@ -354,6 +366,26 @@ impl Desktop {
             );
         }
     }
+    fn has_printer(&self, id: Handle) -> bool {
+        self.printer
+            && matches!(
+                self.win(id).kind,
+                Kind::Notepad | Kind::Paint | Kind::Write | Kind::Readme | Kind::Help
+            )
+    }
+
+    fn print_document(&mut self, id: Handle) {
+        match self
+            .win(id)
+            .app
+            .print_job()
+            .and_then(crate::printing::PrintJob::finish)
+        {
+            Ok(document) => self.host.push(HostAction::Print(document)),
+            Err(e) => self.print_error(e),
+        }
+    }
+
     fn choose(&mut self, id: Handle) {
         if let Some(command) = self.popup.as_ref().and_then(Popup::command) {
             self.clear_menu();
@@ -371,6 +403,8 @@ impl Desktop {
                 "@size" => self.track(id, Hit::Size(0, 0), None),
                 "@close" => self.close(id),
                 "@switch" => self.show_tasks(None),
+                "@print" => self.print_document(id),
+                "@print_setup" => self.host.push(HostAction::PrintSetup),
                 "@help" => self.help(id, "contents"),
                 "@search_help" => self.help(id, "search"),
                 "@use_help" => self.help(id, "use_help"),
@@ -435,6 +469,23 @@ impl Desktop {
         } else {
             self.win(id).app.menus()
         };
+        // Keep Win16 Ctrl+P (View Picture in Paintbrush) separate from
+        // the Mac shortcut. Disabled File menus expose no print command.
+        if m.cmd
+            && !m.shift
+            && !m.alt
+            && !m.ctrl
+            && k == Key::Char('p')
+            && self.capture.is_none()
+            && self.has_printer(id)
+            && menus
+                .iter()
+                .flat_map(|(_, items)| items)
+                .any(|i| i.command == "print")
+        {
+            self.clear_menu();
+            return self.print_document(id);
+        }
         if m.alt
             && !m.ctrl
             && let Key::Char(ch) = k

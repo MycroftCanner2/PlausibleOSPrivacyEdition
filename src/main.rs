@@ -14,11 +14,13 @@ const USAGE: &str = "PlausibleOS for Apple Silicon
 
   PlausibleOS [FILE...]
   PlausibleOS --snapshot VIEW OUTPUT.png
+  PlausibleOS --pdf INPUT OUTPUT.pdf
   PlausibleOS --metal-test
   PlausibleOS --host-test
 
 Views: desktop, accessories, about, janus, help, notepad, write, paint, calc, scientific.
-Snapshots draw the live desktop without opening a window or reading saved settings.";
+Snapshots draw the live desktop without opening a window or reading saved settings.
+PDF export accepts text, Write and Paintbrush files. Existing files are never replaced.";
 
 fn snapshot(view: &str, path: &Path) -> Result<(), String> {
     let mut desktop = Desktop::new(640, 480);
@@ -95,6 +97,9 @@ fn run(args: Vec<OsString>) -> Result<(), String> {
         Some("--version" | "-V") => {
             println!("PlausibleOS {}", env!("CARGO_PKG_VERSION"));
             Ok(())
+        }
+        Some("--pdf") if args.len() == 3 => {
+            plausibleos::desktop::export_pdf(Path::new(&args[1]), Path::new(&args[2]))
         }
         Some("--snapshot") if args.len() == 3 => {
             snapshot(&args[1].to_string_lossy(), Path::new(&args[2]))

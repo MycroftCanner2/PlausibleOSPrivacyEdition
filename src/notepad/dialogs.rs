@@ -273,13 +273,20 @@ pub(crate) struct Setup {
     focus: usize,
 }
 impl Setup {
+    /// NPPRINT.C::PageSetupDlgProc, the last committed chPageText values.
+    /// Inches are stored in left, right, top, bottom order after the formats.
+    pub(crate) fn page_settings(&self) -> [String; 6] {
+        self.saved
+            .clone()
+            .unwrap_or_else(|| ["&f", "Page &p", ".75", ".75", "1", "1"].map(str::to_owned))
+    }
+
     pub fn show(&mut self, page: bool) {
         self.page = Some(page);
         if page {
             self.pos.open(Rect::new(16, -8, 294, 183));
-            let defaults = ["&f", "Page &p", ".75", ".75", "1", "1"].map(str::to_owned);
-            let saved = self.saved.as_ref().unwrap_or(&defaults);
-            for (field, value) in self.fields.iter_mut().zip(saved) {
+            let saved = self.page_settings();
+            for (field, value) in self.fields.iter_mut().zip(&saved) {
                 field.set_text(value);
             }
             self.focus(0);
@@ -307,18 +314,19 @@ impl Setup {
     }
     fn accept(&mut self) -> Action {
         if self.page == Some(true) {
-            // NPPRINT.C::CheckMarginNums checks syntax only when no printer
-            // device context is available. Do not save a partial form.
-            for i in 2..6 {
-                let margin = self.fields[i].text();
-                if !margin.chars().all(|c| c.is_ascii_digit() || c == '.')
-                    || margin.matches('.').count() > 1
-                {
+            let settings = std::array::from_fn(|i| self.fields[i].text().to_owned());
+            if let Err(index) = super::print::check_margins(&settings) {
+                if let Some(i) = index {
                     self.focus(i);
-                    return Action::Message("Notepad".into(),"The Margin values are not in the correct format. Make sure they are numeric.".into());
                 }
+                // MESSAGES/USA/NOTEPAD.RC::IDS_BADMARG
+                return Action::Message("Notepad".into(), concat!(
+                    "The Margin values are not correct. Either they are not numeric characters ",
+                    "or they don't fit the dimensions of the page. Try either entering a number ",
+                    "or decreasing the margins."
+                ).into());
             }
-            self.saved = Some(std::array::from_fn(|i| self.fields[i].text().to_owned()));
+            self.saved = Some(settings);
         }
         self.page = None;
         Action::None

@@ -1,6 +1,6 @@
 //! MESSAGES/USA/WRITE.RC and MENU.C: Write's menu, Set*Menu helpers,
-//! GetRgtsvChpSel and the command switch. OLE and printer-device entries
-//! remain visible but have no device/embedding subsystem on this host.
+//! GetRgtsvChpSel and the command switch. The desktop enables Print
+//! when a host print device is available.
 use super::*;
 const HELP: &str = concat!(
     "Select text, then use Character or Paragraph.\n",
@@ -168,22 +168,19 @@ impl Write {
                 return Action::Export("write_text", name.to_string_lossy().into_owned());
             }
             "close" => return Action::Close,
-            "printsetup" => return self.fail("No printer is installed."),
+            "printsetup" => {
+                return self.fail(
+                    "Choose Print from the File menu to select a printer and printing options.",
+                );
+            }
             "repaginate" => {
+                let pages = match self.repaginate() {
+                    Ok(pages) => pages,
+                    Err(error) => return self.fail(error),
+                };
                 self.remember(Change::Formatting);
-                self.state.doc.pages.clear();
+                self.state.doc.pages = pages;
                 self.refresh();
-                let mut previous = 0;
-                for line in &self.layout.lines {
-                    if line.page != previous {
-                        let Ok(n) = u16::try_from(line.page) else {
-                            self.undo(false);
-                            return self.fail("Too many pages.");
-                        };
-                        self.state.doc.pages.push((n, line.start));
-                        previous = line.page;
-                    }
-                }
                 let n = self.state.doc.pages.len();
                 return Action::Message(
                     "Repaginate".into(),

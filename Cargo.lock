@@ -1282,6 +1282,7 @@ dependencies = [
  "core-graphics-types 0.2.0",
  "core-text",
  "encoding_rs",
+ "flate2",
  "image",
  "libc",
  "metal",

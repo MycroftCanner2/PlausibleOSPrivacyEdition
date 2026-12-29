@@ -335,3 +335,92 @@ fn run_with_quoted_mac_path_dispatches_to_selected_editor() {
         }
     }
 }
+
+#[test]
+fn printer_setup_and_document_print_are_separate_host_requests() {
+    for kind in [
+        Kind::Notepad,
+        Kind::Write,
+        Kind::Paint,
+        Kind::Help,
+        Kind::Readme,
+    ] {
+        let mut desktop = Desktop::standalone(kind);
+        desktop.attach_printer();
+        if matches!(kind, Kind::Notepad | Kind::Write) {
+            desktop.event(Input::Text("A printable edit".into()));
+        }
+        let screen = desktop.render().pixels.clone();
+        alt(&mut desktop, 'f');
+        assert!(
+            matches!(
+                key(&mut desktop, Key::Char('r')).as_slice(),
+                [HostAction::PrintSetup]
+            ),
+            "setup {kind:?}"
+        );
+        alt(&mut desktop, 'f');
+        let menu = key(&mut desktop, Key::Char('p'));
+        let command = cmd(&mut desktop, 'p');
+        let ([HostAction::Print(a)], [HostAction::Print(b)]) =
+            (menu.as_slice(), command.as_slice())
+        else {
+            panic!("missing File > Print or Cmd+P in {kind:?}");
+        };
+        assert!(!a.title.is_empty());
+        assert!(a.pdf.starts_with(b"%PDF-1.4"));
+        assert!(a.pdf == b.pdf, "inconsistent command dispatch in {kind:?}");
+        assert!(
+            desktop.render().pixels == screen,
+            "printing changed {kind:?}"
+        );
+    }
+}
+
+#[test]
+fn printing_preserves_dirty_edits_and_respects_modals() {
+    let mut d = Desktop::standalone(Kind::Notepad);
+    d.event(Input::Text("Do not discard".into()));
+    assert!(
+        !cmd(&mut d, 'p')
+            .iter()
+            .any(|a| matches!(a, HostAction::Print(_)))
+    );
+    d.attach_printer();
+    assert!(matches!(
+        cmd(&mut d, 'p').as_slice(),
+        [HostAction::Print(_)]
+    ));
+    assert!(!exits(&d.event(Input::Quit)));
+    assert!(cmd(&mut d, 'p').is_empty());
+    key(&mut d, Key::Escape);
+    assert_eq!(select_copy(&mut d), "Do not discard");
+}
+
+#[test]
+fn export_uses_regular_documents_and_exclusive_destinations() {
+    use plausibleos::desktop::export_pdf;
+    let scratch = Scratch::new();
+    let input = scratch.0.join("Janus.txt");
+    let output = scratch.0.join("two words.PDF");
+    let exe = scratch.0.join("fake.exe");
+    let link = scratch.0.join("link.pdf");
+    let bytes = "Page of text with é.\n".repeat(75);
+    fs::write(&input, &bytes).unwrap();
+    fs::write(&exe, &bytes).unwrap();
+    std::os::unix::fs::symlink(&input, &link).unwrap();
+    assert!(export_pdf(&exe, &output).is_err());
+    assert!(export_pdf(&input, &input).is_err());
+    assert!(export_pdf(&input, &link).is_err());
+    assert!(!output.exists());
+    export_pdf(&input, &output).unwrap();
+    let pdf = fs::read(&output).unwrap();
+    assert!(pdf.starts_with(b"%PDF-1.4\n"));
+    assert!(pdf.ends_with(b"%%EOF\n"));
+    assert!(pdf.windows(b"/Count 2 ".len()).any(|w| w == b"/Count 2 "));
+    fs::write(&output, "preserve").unwrap();
+    assert!(export_pdf(&input, &output).is_err());
+    assert_eq!(fs::read_to_string(output).unwrap(), "preserve");
+    assert_eq!(fs::read_to_string(input).unwrap(), bytes);
+    assert_eq!(fs::read_dir(&scratch.0).unwrap().count(), 4);
+}

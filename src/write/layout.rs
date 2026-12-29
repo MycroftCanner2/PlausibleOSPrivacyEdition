@@ -223,7 +223,7 @@ impl Layout {
         let mut width = px(doc.width) + SEL * 2;
         let mut pages = doc.pages.iter().copied().peekable();
         loop {
-            let mut line = format_line(doc, start);
+            let mut line = format_line(doc, start, PAGE_NUMBER);
             while let Some(&(number, cp)) = pages.peek() {
                 if cp >= line.end && cp != line.start {
                     break;
@@ -297,7 +297,7 @@ fn tab(doc: &Doc, pap: &Pap, index: usize, x: i32) -> i32 {
     }
 }
 
-fn format_line(doc: &Doc, start: usize) -> Line {
+pub(super) fn format_line(doc: &Doc, start: usize, page_field: &str) -> Line {
     let para = &doc.paras[doc.para_index(start)];
     let pap = &para.pap;
     // PICTURE2.C FormatGraphics. USER clips successive picture bands.
@@ -335,7 +335,7 @@ fn format_line(doc: &Doc, start: usize) -> Line {
             tab(doc, pap, start + i, x)
         } else if is_page_number(*unit) {
             let strike = Strike::select(doc, unit.style);
-            PAGE_NUMBER.chars().map(|ch| strike.width(ch)).sum()
+            page_field.chars().map(|ch| strike.width(ch)).sum()
         } else {
             Strike::select(doc, unit.style).width(ch)
         };

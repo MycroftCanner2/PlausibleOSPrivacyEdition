@@ -5,6 +5,7 @@
 
 mod document;
 mod layout;
+mod print;
 pub(crate) mod scroll;
 pub use scroll::scrollbar;
 
@@ -91,17 +92,25 @@ impl Default for Notepad {
 // NPDATE.C::GetDateTime and InsertDateTime, USA WIN.INI defaults. The
 // original uses DOS 2Ch/2Ah. Here we read the Mac's local clock instead.
 fn date_time(t: OffsetDateTime) -> String {
+    let (time, date) = date_time_parts(t);
+    format!("{time}  {date}")
+}
+
+// NPDATE.C::GetDateTimeWrapper supplies these parts separately for printing.
+fn date_time_parts(t: OffsetDateTime) -> (String, String) {
     let hour = match t.hour() % 12 {
         0 => 12,
         h => h,
     };
     let suffix = if t.hour() < 12 { "AM" } else { "PM" };
-    format!(
-        "{hour}:{:02}{suffix}  {}/{}/{:02}",
-        t.minute(),
-        u8::from(t.month()),
-        t.day(),
-        t.year().rem_euclid(100)
+    (
+        format!("{hour}:{:02}{suffix}", t.minute()),
+        format!(
+            "{}/{}/{:02}",
+            u8::from(t.month()),
+            t.day(),
+            t.year().rem_euclid(100)
+        ),
     )
 }
 fn local_now() -> OffsetDateTime {
@@ -637,19 +646,25 @@ impl Notepad {
         self.changed(v);
         Action::None
     }
-}
 
-impl App for Notepad {
-    fn title(&self) -> String {
-        // NOTEPAD.C::SetTitle / PFileInPath. Uppercase only the displayed
-        // basename; a case-sensitive APFS path must remain intact.
-        let name = self
-            .file
+    // NOTEPAD.C::SetTitle / PFileInPath. Uppercase only the displayed
+    // basename. A case-sensitive APFS path must remain intact.
+    fn display_name(&self) -> String {
+        self.file
             .as_deref()
             .and_then(Path::file_name)
             .map(|s| s.to_string_lossy().to_uppercase())
-            .unwrap_or_else(|| "(Untitled)".to_owned());
-        format!("Notepad - {name}")
+            .unwrap_or_else(|| "(Untitled)".to_owned())
+    }
+}
+
+impl App for Notepad {
+    fn print_job(&self) -> Result<crate::printing::PrintJob, String> {
+        self.np_print(local_now())
+    }
+
+    fn title(&self) -> String {
+        format!("Notepad - {}", self.display_name())
     }
 
     // NOTEPAD.RC::ID_MENUBAR and NOTEPAD.C::NpResetMenu. Paste is always

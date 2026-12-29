@@ -87,20 +87,7 @@ impl Write {
                     pic.draw(c, view, gx - 1, top);
                     continue;
                 }
-                let strike = Strike::select(doc, unit.style);
-                if is_page_number(unit) {
-                    let mut x = gx;
-                    for ch in PAGE_NUMBER.chars() {
-                        strike.draw(c, x, baseline, ch, BLACK);
-                        x += strike.width(ch)
-                    }
-                } else {
-                    strike.draw(c, gx, baseline, unit.ch, BLACK)
-                }
-                if unit.style.underline() && width > 0 {
-                    let uy = baseline + 1 - 4 * unit.style.script().signum() as i32;
-                    c.line(gx, uy, gx + width - 1, uy, BLACK);
-                }
+                unit.draw_glyph(c, doc, gx, baseline, width, PAGE_NUMBER);
             }
             if index + 1 == self.layout.lines.len() {
                 let cp = doc.len();
@@ -147,10 +134,40 @@ impl Write {
     }
 }
 
+impl Unit {
+    // Shared by DisplayFli and PrintFli. The caller supplies the measured
+    // field text and selects screen or paper coordinates.
+    pub(super) fn draw_glyph(
+        self,
+        c: &mut Canvas,
+        doc: &Doc,
+        gx: i32,
+        baseline: i32,
+        width: i32,
+        field: &str,
+    ) {
+        let unit = self;
+        let strike = Strike::select(doc, unit.style);
+        if is_page_number(unit) {
+            let mut x = gx;
+            for ch in field.chars() {
+                strike.draw(c, x, baseline, ch, BLACK);
+                x += strike.width(ch)
+            }
+        } else {
+            strike.draw(c, gx, baseline, unit.ch, BLACK)
+        }
+        if unit.style.underline() && width > 0 {
+            let uy = baseline + 1 - 4 * unit.style.script().signum() as i32;
+            c.line(gx, uy, gx + width - 1, uy, BLACK);
+        }
+    }
+}
+
 impl Picture {
     // PICTURE.C MM_BITMAP branch. Win16 DDB rows are top to bottom,
     // word aligned, high bit first. A set bit is the background color.
-    fn draw(&self, c: &mut Canvas, view: Rect, x: i32, y: i32) {
+    pub(super) fn draw(&self, c: &mut Canvas, view: Rect, x: i32, y: i32) {
         let r = Rect::new(x, y, self.dx, self.dy).intersect(view);
         for yy in r.y..r.bottom() {
             let ys = mono_span(yy - y, self.height, self.dy, true);

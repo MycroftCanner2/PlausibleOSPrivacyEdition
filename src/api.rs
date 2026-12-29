@@ -64,6 +64,8 @@ pub enum Input {
 }
 #[derive(Debug, Clone)]
 pub enum HostAction {
+    Print(crate::printing::PrintDocument),
+    PrintSetup,
     Quit,
     SetClipboard(String),
     GetClipboard,
@@ -215,6 +217,10 @@ pub trait App {
     }
     fn audible(&self) -> bool {
         true
+    }
+    /// Print a snapshot. A native sheet can outlive this window.
+    fn print_job(&self) -> Result<crate::printing::PrintJob, String> {
+        Err("Printing is unavailable in this application.".into())
     }
     fn dirty(&self) -> bool {
         false

@@ -7,6 +7,6 @@
 mod files;
 mod handles;
 
-pub(crate) use files::unchanged;
+pub(crate) use files::{create_file, unchanged};
 pub use files::{read_file, write_file};
 pub use handles::{Handle, HandleTable};

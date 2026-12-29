@@ -59,6 +59,12 @@ LABELS = {
         "recorder": "Recorder",
         "tty": "Terminal",
     },
+    "Printer installed": {
+        "printtty_npf10": "Notepad File menu",
+        "printtty_pbfile": "Paintbrush File menu",
+        "printtty_wfile": "Write File menu",
+        "printtty_helpnpfile": "Help File menu",
+    },
     "Multimedia": {
         "wavemedia": "Media Player",
         "waveplayerloaded": "Wave file loaded",
@@ -146,6 +152,7 @@ LABELS = {
     "Write": {
         "wtype": "Two lines of text",
         "wruler": "Ruler",
+        "wfilenoprinter": "File menu without a printer",
         "wmenu": "Menu bar",
         "wfind": "Find",
         "wreplace": "Replace",

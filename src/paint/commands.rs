@@ -18,7 +18,7 @@ impl Paint {
                     i("Save &As...", "save_as"),
                     sep(),
                     i("Page Se&tup...", "page_setup"),
-                    i("&Print...", "").enabled(false),
+                    i("&Print...", "print").enabled(false),
                     i("P&rint Setup...", "print_setup"),
                     sep(),
                     i("E&xit", "exit"),
