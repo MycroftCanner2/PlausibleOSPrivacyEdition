@@ -51,6 +51,13 @@ class PrivacyBuild(unittest.TestCase):
         pins=(here/"upstream.preferences").read_text()
         self.assertIn('Pin-Priority: -1',pins)
 
+    def test_minimal_image_includes_indexed_core_fonts(self):
+        stage = (here / "stage-root.sh").read_text()
+        self.assertIn("xfonts-base xfonts-75dpi", stage)
+        self.assertIn("for directory in misc 75dpi", stage)
+        self.assertIn("for index in fonts.dir fonts.alias", stage)
+        self.assertIn('[[ -s "$root/usr/share/fonts/X11/$directory/$index" ]]', stage)
+
     def test_bootstrap_keyrings_are_traversable_with_private_build_tree(self):
         # Exercise the actual stage and its setup hook, without downloads or
         # creating a namespace. Modes represent the unrelated mapped/sqv UID.

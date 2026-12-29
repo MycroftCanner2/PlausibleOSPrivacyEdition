@@ -9,6 +9,8 @@ RandomPlacement
 TitleFont "fixed"
 MenuFont "fixed"
 IconFont "fixed"
+IconManagerFont "fixed"
+ResizeFont "fixed"
 Color {
     BorderColor "#000080"
     BorderTileForeground "#a8a8a8"

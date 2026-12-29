@@ -88,6 +88,17 @@ class BrowserBrokerTests(unittest.TestCase):
         self.assertEqual(broker.ACTIONS[b"tor classic\n"], ("tor", "classic"))
         self.assertEqual(broker.ACTIONS[b"i2p\n"], ("i2p", "dark"))
 
+    def test_themes_declare_every_core_bitmap_font(self):
+        # TWM falls back to "variable" for omitted font settings; Debian
+        # minbase previously installed misc but not the Helvetica aliases.
+        for _, (_, config, _, _) in broker.THEMES.items():
+            theme = Path(__file__).with_name(config).read_text()
+            for name in ("TitleFont", "MenuFont", "IconFont", "IconManagerFont", "ResizeFont"):
+                self.assertIn(f'{name} "fixed"', theme.splitlines())
+        xorg = Path(__file__).with_name("xorg.conf").read_text()
+        for path in ("/usr/share/fonts/X11/misc", "/usr/share/fonts/X11/75dpi", "built-ins"):
+            self.assertIn(f'FontPath "{path}"', xorg)
+
     def test_x11_ready_requires_root_server_identity_and_correct_protocol(self):
         cookie = bytes(range(16))
         packet = broker.x11_setup_request(cookie)

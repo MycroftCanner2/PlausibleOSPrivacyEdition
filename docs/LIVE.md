@@ -104,6 +104,10 @@ and does not disable Tor Browser or LibreWolf fingerprinting defenses.
 This is not a guarantee of anonymity; a modified browser configuration
 is not an independently audited Tor Browser distribution.
 
+The image explicitly includes the X11 misc and 75dpi bitmap fonts. The
+build checks their font indexes, and TWM uses the fixed bitmap font for
+every decoration with the C locale. Browser locale settings are unchanged.
+
 Each browser gets a local DBus session on a new RAM-only machine ID.
 Xorg also gets a separate local system bus under its own restricted UID.
 That bus has no IP listener, service activation directories, or access

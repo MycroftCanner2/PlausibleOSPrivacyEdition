@@ -506,13 +506,18 @@ class Session:
             "GDK_BACKEND": "x11", "MOZ_ENABLE_WAYLAND": "0",
             "LIBGL_ALWAYS_SOFTWARE": "1",
         }
-        self.manager = self.run_client("window manager", [TWM, "-f", CONF / twm_name], environment, home)
+        # TWM's Xlib font-set loader can fail on a minimal UTF-8 image
+        # when a required charset has no bitmap font. Local WM decorations
+        # and the English startup notice need only the C core font set.
+        # Keep the browser's own locale, privacy preferences and routing intact.
+        chrome_environment = environment | {"LANG": "C", "LC_ALL": "C"}
+        self.manager = self.run_client("window manager", [TWM, "-f", CONF / twm_name], chrome_environment, home)
         time.sleep(0.35)
         self.poll_children()
         if self.manager.poll() is not None and self.xorg.poll() is None and firewall_ready():
             log("Privacy browser: retro window manager failed; retrying its packaged default.")
             self.startup_diagnostics()
-            self.manager = self.run_client("window manager", [TWM], environment, home)
+            self.manager = self.run_client("window manager", [TWM], chrome_environment, home)
             time.sleep(0.35)
         if reason := self.failure():
             self.startup_diagnostics()
@@ -530,7 +535,7 @@ class Session:
                 [XMESSAGE, "-center", "-timeout", "75", "-buttons", "Dismiss:0",
                  "-title", "PlausibleOS Privacy Browser", "-bg", notice_bg, "-fg", notice_fg,
                  f"Starting {label}...\nPlease wait while the browser loads."],
-                environment, home)
+                chrome_environment, home)
         except OSError:
             pass
         browser_environment = environment | settings
