@@ -1,0 +1,69 @@
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--blue:#000080;--silver:#c0c0c0;--up:inset 2px 2px white,inset -2px -2px #575757;--down:inset 2px 2px #666,inset -2px -2px white}
+body{margin:0;font:16px Arial,Helvetica,sans-serif;background:#087f80}
+#desktop{min-height:100svh;display:grid;place-items:center;padding:4vh 3vw}
+main{width:min(1060px,100%);min-width:0;background:var(--silver);border:2px solid;outline:1px solid white;padding:4px;box-shadow:6px 6px #003f42}
+header,.title{color:#fff;background:var(--blue);display:flex;line-height:29px;text-align:center;border:1px solid black;font-size:18px}
+header strong{flex:1;padding-left:32px}
+button,.button{display:inline-block;cursor:pointer;font:inherit;color:black;background:var(--silver);box-shadow:var(--up);border:1px solid black;text-decoration:none;padding:7px 16px}
+button:active,.button:active{box-shadow:var(--down)}
+button:focus-visible,a:focus-visible{outline:2px dotted #c00;outline-offset:2px}
+header button{width:32px;font-size:14px;padding:0}
+nav{display:flex;background:white;border:1px solid;border-top:0}
+nav a{color:black;padding:5px 14px;text-decoration:none}
+nav a:hover,aside a:hover span,aside a[aria-current] span{background:var(--blue);color:white}
+.workspace{display:grid;grid-template-columns:105px minmax(0,1fr);padding:18px 18px 18px 0;border:1px solid;border-top:none}
+aside{display:flex;flex-direction:column;justify-content:space-around;align-items:center}
+aside a,#restore{display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;min-width:64px;min-height:70px;color:black;text-decoration:none}
+aside span{padding:2px 4px}
+aside img,#restore img{width:44px;height:44px;image-rendering:pixelated}
+.window{background:#fffdf6;border:1px solid;box-shadow:2px 2px #666}
+.title{font-weight:bold;font-size:16px;justify-content:center;line-height:24px;border:0;border-bottom:1px solid black}
+section{padding:clamp(18px,3.5vw,46px);min-height:475px;font-size:18px;line-height:1.44}
+#main{display:grid;grid-template-columns:1.4fr 1fr;gap:4%;align-items:center}
+.copy{min-width:0}
+.labs{font-size:clamp(14px,1.8vw,21px);font-weight:900;font-style:italic;letter-spacing:-.06em;color:black;text-decoration:none}
+h1{font:700 clamp(43px,6.5vw,82px)/1 'Times New Roman',serif;letter-spacing:-.07em;margin:12px 0 1px}
+.version{font:italic bold clamp(22px,2.5vw,34px) 'Times New Roman',serif}
+.stripe{margin:20px 0 24px;height:8px;width:124px;background:linear-gradient(to right,#c72b15 25%,#10824d 25% 50%,#1a42ac 50% 75%,#f5bb06 75%)}
+h2{font:700 clamp(25px,3.4vw,39px)/1.1 'Times New Roman',serif;margin:0 0 16px;letter-spacing:-.04em}
+#main h2{font-size:clamp(22px,2.5vw,30px);color:var(--blue);font-style:italic;margin-bottom:8px}
+p{margin:12px 0 18px}
+.box img,.pair img{display:block;width:100%;border:1px solid black}
+.box{box-shadow:5px 5px var(--blue)}
+.actions,.pair,.command,footer{display:flex;gap:14px;align-items:center}
+.actions{flex-wrap:wrap;margin-top:22px}
+.button{font:16px Arial,sans-serif;min-width:108px;text-align:center;border-radius:3px;padding:10px 16px}
+.primary{outline:2px solid;font-weight:bold}
+.command{background:black;color:#fff;padding:12px;font:16px monospace;justify-content:space-between;margin:24px 0}
+.pair a{flex:1}
+.pair img{image-rendering:pixelated}
+footer{gap:4px;margin-top:4px;font-size:14px}
+footer span{padding:5px 12px;box-shadow:var(--down)}
+#status{flex:1}
+#restore{color:white;box-shadow:none;border:0;background:var(--blue);padding:12px}
+main.full{width:100%;min-height:100svh;display:flex;flex-direction:column}
+.full .workspace{flex:1}
+.full section{max-width:1080px;margin:auto}
+#desktop:has(.full){padding:0}
+@media(max-width:800px){
+#desktop{padding:10px;align-items:start}
+.workspace{display:block;padding:0 7px 8px}
+aside{flex-direction:row;padding:4px 0}
+aside a{font-size:14px;min-width:0;gap:3px}
+aside img{width:32px;height:32px}
+nav a{padding:7px 10px;font-size:15px}
+section{min-height:0;font-size:16px}
+#main{grid-template-columns:1fr;gap:24px}
+.box{max-width:330px;margin:auto}
+h1{font-size:clamp(39px,12vw,70px)}
+.stripe{margin:14px 0}
+.pair{flex-direction:column}
+.actions{gap:9px}
+.button{min-width:0;padding:9px 11px;font-size:15px}
+header,.title{font-size:15px}
+footer span{padding:6px 8px}
+.command{font-size:13px;flex-wrap:wrap}
+section{overflow-wrap:anywhere}
+}

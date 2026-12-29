@@ -1,0 +1,32 @@
+const $ = selector => document.querySelector(selector);
+const main = $('main');
+function navigate() {
+  const id = location.hash.slice(1);
+  const sections = [...document.querySelectorAll('section')];
+  const current = sections.find(s => s.id === id) || sections[0];
+  sections.forEach(s => s.hidden = s !== current);
+  $('#caption').textContent = current.id === 'main' ? 'PlausibleOS' : current.querySelector('h2').textContent;
+  for (const a of document.querySelectorAll('aside a')) {
+    if (a.hash === '#' + current.id) a.setAttribute('aria-current','page');
+    else a.removeAttribute('aria-current');
+  }
+  $('#status').textContent = 'Ready';
+  window.scrollTo(0,0);
+}
+addEventListener('hashchange',navigate);
+navigate();
+$('#home').onclick = () => location.hash = 'main';
+$('#min').onclick = () => { main.hidden = true; $('#restore').hidden = false; $('#restore').focus(); };
+$('#restore').onclick = () => { main.hidden = false; $('#restore').hidden = true; $('#min').focus(); };
+$('#max').onclick = e => {
+  const full = main.classList.toggle('full');
+  e.target.textContent = full ? '◆' : '▲';
+  e.target.title = full ? 'Restore' : 'Maximize';
+  e.target.setAttribute('aria-label',e.target.title);
+};
+$('#copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($('code').textContent);
+    $('#status').textContent = 'Copied';
+  } catch { $('#status').textContent = 'Select the command and copy it.'; }
+};
