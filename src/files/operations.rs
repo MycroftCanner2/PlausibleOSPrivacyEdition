@@ -5,11 +5,11 @@
 use super::{Entry, FileType, Listing, Location};
 use std::{
     ffi::{CStr, CString, OsStr},
-    fs::{self, File, Metadata, OpenOptions},
+    fs::{self, File, Metadata},
     io::{self, ErrorKind},
     os::unix::{
         ffi::OsStrExt,
-        fs::{MetadataExt, OpenOptionsExt, PermissionsExt},
+        fs::{MetadataExt, PermissionsExt},
         io::{AsRawFd, FromRawFd},
     },
     path::{Component, Path, PathBuf},
@@ -18,6 +18,8 @@ use std::{
         mpsc::{self, Receiver},
     },
 };
+#[cfg(target_os = "macos")]
+use std::{fs::OpenOptions, os::unix::fs::OpenOptionsExt};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(super) enum Operation {
@@ -443,9 +445,12 @@ fn move_exclusive(from: &File, old: &CStr, to: &File, new: &CStr) -> io::Result<
         )
     };
     #[cfg(target_os = "linux")]
-    // SAFETY: identical descriptor and lifetime requirements to renameatx_np.
+    // The static musl target does not export the libc wrapper. Use the same
+    // kernel operation and preserve atomic no-replace behavior.
+    // SAFETY: both descriptors and their path strings live across the syscall.
     let result = unsafe {
-        libc::renameat2(
+        libc::syscall(
+            libc::SYS_renameat2,
             from.as_raw_fd(),
             old.as_ptr(),
             to.as_raw_fd(),

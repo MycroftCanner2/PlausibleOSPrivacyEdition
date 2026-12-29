@@ -4,6 +4,10 @@
 
 mod confirm;
 mod controls;
+#[cfg(target_os = "macos")]
+mod native;
+#[cfg(not(target_os = "macos"))]
+#[path = "media/no_device.rs"]
 mod native;
 mod recorder;
 mod track;

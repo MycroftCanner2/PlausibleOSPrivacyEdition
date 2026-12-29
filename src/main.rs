@@ -3,16 +3,15 @@ use plausibleos::{
     api::{Input, Key, Kind, Mods},
     desktop::Desktop,
 };
-use std::{
-    env,
-    ffi::OsString,
-    path::{Path, PathBuf},
-    process::ExitCode,
-};
+use std::{env, ffi::OsString, path::Path, process::ExitCode};
 
-const USAGE: &str = "PlausibleOS for Apple Silicon
+#[cfg(target_os = "macos")]
+use std::path::PathBuf;
+
+const USAGE: &str = "PlausibleOS
 
   PlausibleOS [FILE...]
+  PlausibleOS --live (Linux framebuffer)
   PlausibleOS --snapshot VIEW OUTPUT.png
   PlausibleOS --pdf INPUT OUTPUT.pdf
   PlausibleOS --metal-test
@@ -135,6 +134,8 @@ fn run(args: Vec<OsString>) -> Result<(), String> {
         Some("--snapshot") if args.len() == 3 => {
             snapshot(&args[1].to_string_lossy(), Path::new(&args[2]))
         }
+        #[cfg(target_os = "linux")]
+        Some("--live") if args.len() == 1 => plausibleos::live::run(),
         #[cfg(target_os = "macos")]
         Some("--metal-test") if args.len() == 1 => plausibleos::host::metal_test(),
         #[cfg(target_os = "macos")]
@@ -153,7 +154,7 @@ fn run(args: Vec<OsString>) -> Result<(), String> {
             }
             #[cfg(not(target_os = "macos"))]
             {
-                Err("The native application requires macOS and Metal.".into())
+                Err("Use --live on Linux to run the framebuffer desktop.".into())
             }
         }
     }

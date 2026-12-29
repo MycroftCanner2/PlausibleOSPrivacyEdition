@@ -35,7 +35,14 @@ On first launch, Janus Navigator opens [win.pdl.wtf](https://win.pdl.wtf/) insid
 
 ![Janus Navigator showing the bundled homepage](docs/screenshots/Navigator.png)
 
-## Try it
+## Boot PlausibleOS Live
+
+On x86-64 Debian Linux, run `./build.sh` to make a bootable BIOS/UEFI ISO.
+It boots the PlausibleOS desktop from RAM without an installer. The desktop
+and programs use the same Rust core as the Mac app. See [Live build and boot
+instructions](docs/LIVE.md) for dependencies, VM setup, and hardware limits.
+
+## Try it on macOS
 
 Build on an Apple Silicon Mac with the Apple command line tools and a recent Rust toolchain. The app targets macOS 12 or newer. Development and hardware verification used an M4 Max.
 

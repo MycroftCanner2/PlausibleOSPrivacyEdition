@@ -1,0 +1,15 @@
+# Framebuffer fallbacks and common VM/PC input only.
+bochs
+virtio_pci
+virtio_gpu
+virtio_input
+evdev
+i8042
+atkbd
+psmouse
+xhci_pci
+ehci_pci
+ohci_pci
+uhci_hcd
+usbhid
+hid_generic

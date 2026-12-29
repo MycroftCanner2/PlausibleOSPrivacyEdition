@@ -14,6 +14,8 @@ pub mod help;
 pub mod host;
 pub mod icons;
 pub mod kernel;
+#[cfg(target_os = "linux")]
+pub mod live;
 pub mod mainapps;
 pub mod manager;
 pub mod media;

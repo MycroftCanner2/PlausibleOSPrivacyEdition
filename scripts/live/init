@@ -1,0 +1,55 @@
+#!/bin/busybox sh
+# PID 1 of the RAM-only live system. Never mount local block devices.
+export PATH=/bin:/sbin
+bb=/bin/busybox
+$bb mkdir -p /proc /sys /dev /tmp /home/live
+$bb mount -t proc -o nosuid,nodev,noexec proc /proc || exit 1
+$bb mount -t sysfs -o nosuid,nodev,noexec sysfs /sys || exit 1
+$bb mount -t devtmpfs -o nosuid,noexec devtmpfs /dev || exit 1
+$bb chmod 1777 /tmp
+$bb chown 1000:1000 /home/live
+$bb chmod 0700 /home/live
+
+fail() {
+    printf 'PlausibleOS: %s\n' "$1" >&2
+    printf 'PlausibleOS: %s\nRestart to try a different boot option.\n' "$1" > /dev/tty1 2>/dev/null
+    while :; do $bb sleep 3600; done
+}
+
+# A short allowlist, not a general device or network discovery service.
+while IFS= read -r name; do
+    case "$name" in ""|\#*) continue ;; esac
+    $bb modprobe "$name" 2>/dev/null || :
+done < /etc/live-modules
+n=0
+while [ ! -c /dev/fb0 ] && [ "$n" -lt 5 ]; do
+    $bb sleep 1
+    n=$((n+1))
+done
+[ -c /dev/fb0 ] || fail 'No framebuffer. Try firmware framebuffer mode or a supported VM.'
+[ -c /dev/tty1 ] || fail 'No Linux virtual console.'
+# Don't give the desktop access to storage devices or to the root account.
+for node in /dev/fb0 /dev/tty1 /dev/input/event*; do
+    [ -c "$node" ] || continue
+    $bb chown 1000:1000 "$node"
+    $bb chmod 0600 "$node"
+done
+
+# Suppress console echo/cursor while the desktop owns graphics and keyboard.
+printf '\033[?25l\033[9;0]' >/dev/tty1
+$bb stty -echo -icanon </dev/tty1 2>/dev/null || :
+export PLAUSIBLE_LIVE_GRAB_INPUT=1
+export HOME=/home/live USER=live LOGNAME=live XDG_CONFIG_HOME=/home/live/.config
+export XDG_DATA_HOME=/home/live/.local/share XDG_CACHE_HOME=/home/live/.cache
+cd /home/live || fail 'Could not open the RAM home directory.'
+# stdout/stderr stay on the boot console (serial in a VM). stdin is the VT.
+$bb setsid $bb su -p -s /bin/sh live -c 'exec /bin/busybox setpriv --nnp /bin/plausibleos --live' < /dev/tty1 &
+desktop=$!
+trap 'kill "$desktop" 2>/dev/null || :' TERM INT
+wait "$desktop"
+result=$?
+if [ "$result" -ne 0 ]; then
+    fail 'Desktop stopped. See the boot console for details.'
+fi
+$bb poweroff -f
+while :; do $bb sleep 3600; done
