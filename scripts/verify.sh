@@ -66,6 +66,7 @@ dark-max DarkManager -
 dark-about DarkAbout -
 dark-pi Pi -
 dark-providers Providers -
+dark-browser Navigator -
 accessories Accessories stockacc
 help Help stockhelpcontents
 notepad Notepad stocknp

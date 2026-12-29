@@ -11,6 +11,7 @@ pub fn create_app(kind: Kind, profile: Option<PathBuf>) -> Box<dyn App> {
             None if crate::control::brand_active() => crate::manager::Manager::native(),
             None => crate::manager::Manager::default(),
         }),
+        Browser => Box::new(crate::browser::Browser::new(profile.is_some())),
         Pi => Box::new(crate::pi::Pi::new(profile.is_some())),
         Calc => Box::new(crate::calc::Calc::default()),
         Notepad => Box::new(crate::notepad::Notepad::default()),
@@ -60,6 +61,15 @@ impl Window {
             Manager => (68, 48, 512, 336, 360, 240),
             // HINIT.C starts WinHelp in the right two thirds of the display.
             Help => (w / 3, 2, w - w / 3 - 2, h - 4, 332, 194),
+            // JANUS.C WinMain centers a 660 by 520 frame on larger displays.
+            Browser => (
+                (w - 660).max(0) / 2,
+                (h - 520).max(0) / 2,
+                w.min(660),
+                h.min(520),
+                468,
+                321,
+            ),
             Pi => (16, 32, 608, 406, 538, 361),
             Calc => (154, 110, 261, 269, 261, 269),
             Notepad => (28, 22, 608, 386, 224, 156),
@@ -81,7 +91,7 @@ impl Window {
             MediaPlayer => (22, 22, 398, 127, 398, 127),
             SoundRecorder => (22, 22, 317, 140, 317, 140),
         };
-        let (dx, dy) = if kind == Help {
+        let (dx, dy) = if matches!(kind, Help | Browser) {
             (0, 0)
         } else {
             ((w - 640) / 2, (h - 480) / 2)
@@ -137,10 +147,11 @@ impl Window {
         let center = slot.x + slot.w / 2 + 2;
         crate::icons::draw(c, center - 16, slot.y + 2, self.kind);
         let name = self.app.title();
-        let label = if self.kind == Kind::Manager && crate::control::brand_active() {
-            "PlausibleOS"
-        } else {
-            name.trim_end()
+        let label = match self.kind {
+            Manager if crate::control::brand_active() => "PlausibleOS",
+            // An arbitrary page title can overflow the parked icon slot.
+            Browser => "Janus Navigator",
+            _ => name.trim_end(),
         };
         let f = Font::Normal;
         let top = slot.y + 36;

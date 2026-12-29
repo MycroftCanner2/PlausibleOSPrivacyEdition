@@ -83,6 +83,16 @@ impl Desktop {
         }
         Self::start(w, h, profile)
     }
+    /// The host calls this only on ordinary launches, after file-open
+    /// arguments have been checked. Headless desktops have no profile.
+    pub fn welcome(&mut self) {
+        if let Some(dir) = self.profile.as_deref().and_then(Path::parent)
+            && std::fs::create_dir_all(dir).is_ok()
+            && std::fs::File::create_new(dir.join("browser-welcome.seen")).is_ok()
+        {
+            self.launch(Kind::Browser);
+        }
+    }
     fn start(w: i32, h: i32, profile: Option<PathBuf>) -> Self {
         let (w, h) = (w.max(640), h.max(480));
         let mut windows = HandleTable::default();
@@ -489,6 +499,15 @@ impl Desktop {
             Action::Open => self.before(id, Continuation::Open),
             Action::Save | Action::SaveAs => {
                 self.save(id, matches!(action, Action::SaveAs), Continuation::Nothing)
+            }
+            Action::Browse(address) => {
+                if !tick
+                    && self.active() == Some(id)
+                    && self.win(id).kind == Kind::Browser
+                    && let Some(url) = crate::browser::external_url(&address)
+                {
+                    self.host.push(HostAction::Browse(url));
+                }
             }
             Action::OpenFile(path) => self.open_path(path),
             Action::LaunchFile(kind, path) => self.open_with(path, Some(kind), false),

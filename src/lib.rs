@@ -1,6 +1,7 @@
 pub mod accessories;
 pub mod api;
 mod brand;
+pub mod browser;
 pub mod calc;
 pub mod chrome;
 pub mod commdlg;

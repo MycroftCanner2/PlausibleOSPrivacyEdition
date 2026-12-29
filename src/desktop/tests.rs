@@ -137,3 +137,54 @@ fn pi_launches_from_main_and_uses_native_workspace_picker() {
     assert_eq!(desktop.active_kind(), Some(Kind::Pi));
     assert!(desktop.dialog.is_some());
 }
+
+#[test]
+fn janus_launches_from_main_and_only_forwards_explicit_web_links() {
+    crate::control::use_brand();
+    let mut d = Desktop::new(640, 480);
+    d.welcome();
+    assert_eq!(d.active_kind(), Some(Kind::Manager));
+    let client = d.active_client().unwrap();
+    let icon = crate::manager::Manager::native()
+        .icon_rect(Kind::Browser, client.w, client.h)
+        .unwrap();
+    let (x, y) = (client.x + icon.x + 16, client.y + icon.y + 16);
+    for _ in 0..2 {
+        d.event(Input::Down(x, y, Mouse::Left, Mods::default()));
+        d.event(Input::Up(x, y, Mouse::Left, Mods::default()));
+    }
+    assert_eq!(d.active_kind(), Some(Kind::Browser));
+    let id = d.active().unwrap();
+    assert_eq!(d.win(id).normal, Rect::new(0, 0, 640, 480));
+    let r = d.active_client().unwrap();
+    let url = "https://win.pdl.wtf/";
+    d.handle_action(id, Action::Browse("file:///tmp/a".into()), r, false);
+    d.handle_action(id, Action::Browse(url.into()), r, true);
+    assert!(d.host.is_empty());
+    d.handle_action(id, Action::Browse(url.into()), r, false);
+    assert!(matches!(d.host.as_slice(), [HostAction::Browse(text)] if text==url));
+}
+
+#[test]
+fn welcome_runs_once_without_writing_program_manager_settings() {
+    // Start an offline instance first, so welcome reactivates that window
+    // without making the test depend on a website or a live profile.
+    let mut desktop = Desktop::new(640, 480);
+    desktop.launch(Kind::Browser);
+    desktop.launch(Kind::Manager);
+    let dir = std::env::temp_dir().join(format!(
+        "plausible-welcome-{}-{:?}",
+        std::process::id(),
+        std::thread::current().id()
+    ));
+    let profile = dir.join("PROGMAN.INI");
+    desktop.profile = Some(profile.clone());
+    desktop.welcome();
+    assert_eq!(desktop.active_kind(), Some(Kind::Browser));
+    desktop.launch(Kind::Manager);
+    desktop.welcome();
+    assert_eq!(desktop.active_kind(), Some(Kind::Manager));
+    assert!(!profile.exists());
+    std::fs::remove_file(dir.join("browser-welcome.seen")).unwrap();
+    std::fs::remove_dir(dir).unwrap();
+}

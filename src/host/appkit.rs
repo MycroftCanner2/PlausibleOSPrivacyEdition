@@ -314,3 +314,32 @@ pub(super) fn beep() {
     // SAFETY: Delivered from the live main-thread event handler only.
     unsafe { NSBeep() }
 }
+
+// Only for an explicit handoff from Janus Navigator. First launch stays
+// within the PlausibleOS desktop and never reaches NSWorkspace.
+pub(super) fn browse(raw: &str) -> bool {
+    let Ok(url) = url::Url::parse(raw) else {
+        return false;
+    };
+    if !matches!(url.scheme(), "http" | "https")
+        || !url.has_host()
+        || !url.username().is_empty()
+        || url.password().is_some()
+    {
+        return false;
+    }
+    let Ok(address) = std::ffi::CString::new(url.as_str()) else {
+        return false;
+    };
+    // SAFETY: Main-thread callback. Both autoreleased objects live through
+    // openURL: and the UTF-8 string is copied by NSString.
+    unsafe {
+        let link: Id = msg_send![Class::get("NSURL").unwrap(),URLWithString:string(&address)];
+        if link.is_null() {
+            return false;
+        }
+        let workspace: Id = msg_send![Class::get("NSWorkspace").unwrap(), sharedWorkspace];
+        let ok: objc::runtime::BOOL = msg_send![workspace,openURL:link];
+        ok == YES
+    }
+}

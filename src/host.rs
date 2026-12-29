@@ -69,6 +69,9 @@ impl ApplicationHandler<Native> for Host {
         }
         match Session::start(el, false) {
             Ok(mut session) => {
+                if self.files.is_empty() {
+                    session.desktop.welcome();
+                }
                 for path in self.files.drain(..) {
                     session.dispatch(el, Input::Drop(path));
                 }
@@ -244,6 +247,12 @@ impl Session {
                             Ok(()) => self.printing = true,
                             Err(error) => self.desktop.print_error(error),
                         }
+                    }
+                    continue;
+                }
+                HostAction::Browse(url) => {
+                    if !self.probe && !appkit::browse(&url) {
+                        appkit::beep();
                     }
                     continue;
                 }

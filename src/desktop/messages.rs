@@ -70,12 +70,18 @@ impl Desktop {
                     if self.win(id).icon.is_none()
                         || matches!(
                             self.win(id).kind,
-                            Kind::Calendar | Kind::MediaPlayer | Kind::SoundRecorder | Kind::Pi
+                            Kind::Calendar
+                                | Kind::MediaPlayer
+                                | Kind::SoundRecorder
+                                | Kind::Pi
+                                | Kind::Browser
                         )
                     {
                         self.dispatch(id, Event::Tick(ms));
                         redraw |= match kind {
-                            Kind::Pi => self.win(id).icon.is_none() && old / 200 != ms / 200,
+                            Kind::Pi | Kind::Browser => {
+                                self.win(id).icon.is_none() && old / 200 != ms / 200
+                            }
                             Kind::Clock | Kind::Calendar => old / 1000 != ms / 1000,
                             Kind::Files | Kind::MediaPlayer | Kind::SoundRecorder => {
                                 old / 200 != ms / 200
@@ -338,8 +344,8 @@ impl Desktop {
             k => k,
         };
         self.clear_menu();
-        // Pi carries its own instructions rather than a stock WinHelp book.
-        if kind == Kind::Pi && command == "contents" {
+        // Native additions have their own instructions outside the WinHelp archive.
+        if matches!(kind, Kind::Pi | Kind::Browser) && command == "contents" {
             self.dispatch(caller, Event::Command("help"));
             return;
         }

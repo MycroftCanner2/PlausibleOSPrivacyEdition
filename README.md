@@ -2,7 +2,8 @@
 
 <p align="center">
   <img src="docs/screenshots/RetailBox.png" alt="Mock PlausibleOS 3.1 retail box with a Best Buy sticker for $89.99" width="360"><br>
-  <em>Security thru obscurity.</em>
+  <em>Security thru obscurity.</em><br>
+  <a href="https://pos.pdl.wtf/">pos.pdl.wtf</a>
 </p>
 
 PlausibleOS runs the Windows 3.1 desktop and a set of its applications inside one native Apple Silicon Mac app. Program Manager, Notepad, Paintbrush and Calculator share a Rust window manager, rasterizer and document layer. macOS supplies the application window, Metal, input devices, files and the pasteboard.
@@ -27,6 +28,12 @@ Open **Main → Pi → Providers** or run `PI` from Program Manager. Pick a pres
 Pi saves provider names, URLs and model IDs in `Pi.json` under the app settings folder. API keys go in macOS Keychain. **Enter** sends a prompt and **Esc** stops a request. Save the transcript before changing providers or workspaces. Either change starts a new chat.
 
 Pi starts in chat mode. **Workspace** lets you choose a folder. Pi sends approved file results to your provider. The Mac port leaves out DOS commands, DLL reloads and the original bundled models.
+
+## Janus Navigator
+
+On first launch, Janus Navigator opens [win.pdl.wtf](https://win.pdl.wtf/) inside PlausibleOS. The original pages and GIFs also work offline. Reopen it from **Main → Janus Navigator** or run `JANUS`. For sites that need JavaScript, use the Mac browser command in the File menu.
+
+![Janus Navigator showing the bundled homepage](docs/screenshots/Navigator.png)
 
 ## Try it
 

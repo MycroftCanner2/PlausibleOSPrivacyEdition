@@ -11,9 +11,11 @@ flate2 = "1"
 encoding_rs = "0.8"
 ab_glyph = "0.2"
 libc = "0.2"
-image = { version = "0.25", default-features = false, features = ["bmp", "png", "ico", "jpeg", "tiff"] }
+image = { version = "0.25", default-features = false, features = ["bmp", "png", "ico", "gif", "jpeg", "tiff"] }
 time = { version = "0.3", features = ["local-offset", "formatting", "macros"] }
 unicode-segmentation = "1.12"
+scraper = { version = "0.25", default-features = false }
+url = "2"
 
 [target.'cfg(target_os = "macos")'.dependencies]
 security-framework = "3.7"

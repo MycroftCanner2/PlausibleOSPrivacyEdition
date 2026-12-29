@@ -61,6 +61,7 @@ const PROGRAMS: &[Program] = &[
     app(Kind::Charmap, "Character Map", "CHARMAP.EXE"),
     app(Kind::Help, "Windows Help", "WINHELP.EXE"),
     app(Kind::Pi, "Pi", "PI.EXE"),
+    app(Kind::Browser, "Janus Navigator", "JANUS.EXE"),
 ];
 
 fn program(kind: Kind) -> &'static Program {
@@ -96,6 +97,7 @@ fn resolve(text: &str) -> Option<Kind> {
             "cmd" | "command" | "command.com" => Some(Kind::Prompt),
             "clipbrd" | "clipboard" => Some(Kind::Clipboard),
             "files" => Some(Kind::Files),
+            "browser" | "browser.exe" | "web browser" => Some(Kind::Browser),
             _ => None,
         })
 }

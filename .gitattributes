@@ -1,0 +1,2 @@
+# Preserve the original DOS site byte for byte offline.
+assets/browser/*.HTM -text whitespace=cr-at-eol

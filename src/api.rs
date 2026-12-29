@@ -72,7 +72,8 @@ pub enum HostAction {
     Beep,
     SetClipboardBitmap(Canvas),
     GetClipboardBitmap,
-    Folder, // responds with Input::Opened, like the file picker
+    Browse(String), // user-selected HTTP(S) link in the default Mac browser
+    Folder,         // responds with Input::Opened, like the file picker
     Open(Vec<&'static str>),
     Save(String, Vec<&'static str>), // filename, extensions without dot
     Redraw,                          // desktop changed, if app uses this for ticks
@@ -104,6 +105,7 @@ pub enum Kind {
     SoundRecorder,
     Help,
     Pi,
+    Browser,
 }
 #[derive(Debug, Clone)]
 pub enum Action {
@@ -114,6 +116,7 @@ pub enum Action {
     ResizeClient(i32, i32),
     Launch(Kind),
     LaunchMinimized(Kind),
+    Browse(String),
     OpenFile(PathBuf),
     LaunchFile(Kind, PathBuf),
     LaunchFileMinimized(Kind, PathBuf),

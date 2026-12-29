@@ -8,7 +8,8 @@ use crate::kernel::{read_file, write_file};
 use std::fmt::Write;
 
 const LEGACY: &str = "; PlausibleOS Program Manager 1";
-const HEADER: &str = "; PlausibleOS Program Manager 2";
+const PI_LAYOUT: &str = "; PlausibleOS Program Manager 2";
+const HEADER: &str = "; PlausibleOS Program Manager 3";
 const LIMIT: usize = 2 * 1024 * 1024;
 
 // PMGSEG.C WriteINIFile and PMINIT.C ReadConfigFile. Save the normal
@@ -41,12 +42,13 @@ impl Manager {
     /// Keep the source-build groups unchanged for classic VGA captures.
     pub(crate) fn native() -> Self {
         let mut manager = Self::default();
-        manager.install_pi();
+        manager.install(Kind::Pi);
+        manager.install(Kind::Browser);
         manager
     }
 
-    fn install_pi(&mut self) {
-        let target = Target::Native(Kind::Pi);
+    fn install(&mut self, kind: Kind) {
+        let target = Target::Native(kind);
         if self
             .groups
             .iter()
@@ -114,9 +116,9 @@ impl Manager {
         // including their version. Upgrade only when saving new records.
         let header = if !self.save_settings
             && let Some(old) = self.profile.as_ref().and_then(|p| p.loaded.as_deref())
-            && old.lines().next() == Some(LEGACY)
+            && let Some(version) = old.lines().next()
         {
-            LEGACY
+            version
         } else {
             HEADER
         };
@@ -201,7 +203,7 @@ impl Manager {
         }
         let mut lines = s.lines();
         let version = lines.next()?;
-        if !matches!(version, LEGACY | HEADER) || lines.next()? != "[Settings]" {
+        if !matches!(version, LEGACY | PI_LAYOUT | HEADER) || lines.next()? != "[Settings]" {
             return None;
         }
         let mut m = Self::default();
@@ -219,7 +221,8 @@ impl Manager {
         }
         match section {
             None => {
-                m.install_pi();
+                m.install(Kind::Pi);
+                m.install(Kind::Browser);
                 return Some(m);
             }
             Some("[Groups]") => {}
@@ -295,9 +298,13 @@ impl Manager {
         {
             return None;
         }
-        // Version two records the user's choice to move or delete Pi.
+        // Add only shortcuts introduced after this layout was written.
+        // A missing older shortcut may have been deliberately deleted.
         if version == LEGACY {
-            m.install_pi();
+            m.install(Kind::Pi);
+        }
+        if version != HEADER {
+            m.install(Kind::Browser);
         }
         Some(m)
     }
@@ -361,7 +368,7 @@ mod tests {
         assert!(Manager::parse("unrecognized").is_none());
     }
     #[test]
-    fn pi_migrates_legacy_main_once_without_moving_existing_icons() {
+    fn migrate_legacy_main_once_without_moving_existing_icons() {
         let path = std::env::temp_dir().join(format!(
             "plausible-pi-layout-{}-{:?}.ini",
             std::process::id(),
@@ -373,10 +380,15 @@ mod tests {
         {
             let shell = Manager::with_settings(path.clone());
             let items = &shell.groups[3].items;
-            assert_eq!(items.len(), 9);
+            assert_eq!(items.len(), 10);
             for (a, b) in items.iter().zip(&original.groups[3].items) {
                 assert_eq!((a.target, a.x, a.y), (b.target, b.x, b.y));
             }
+            let browser = &items[9];
+            assert_eq!(
+                (browser.target, browser.x, browser.y),
+                (Target::Native(Kind::Browser), 246, 72)
+            );
             let pi = &items[8];
             assert_eq!((pi.target, pi.x, pi.y), (Target::Native(Kind::Pi), 171, 72));
             assert!(matches!(
@@ -387,12 +399,38 @@ mod tests {
         assert_eq!(std::fs::read_to_string(&path).unwrap(), old);
         {
             let mut shell = Manager::with_settings(path.clone());
-            shell.groups[3].items.pop();
+            shell.groups[3].items.truncate(8);
         }
         let restored = Manager::with_settings(path.clone());
         assert!(restored.icon_rect(Kind::Pi, 504, 290).is_none());
+        assert!(restored.icon_rect(Kind::Browser, 504, 290).is_none());
         drop(restored);
         std::fs::remove_file(path).unwrap();
+    }
+
+    #[test]
+    fn existing_pi_layout_only_gains_the_browser() {
+        let old = Manager::default().encode().replacen(HEADER, PI_LAYOUT, 1);
+        let upgraded = Manager::parse(&old).unwrap();
+        assert!(upgraded.icon_rect(Kind::Pi, 504, 290).is_none());
+        assert!(upgraded.icon_rect(Kind::Browser, 504, 290).is_some());
+        for name in [
+            "JANUS",
+            "janus.exe",
+            "BROWSER",
+            "browser.exe",
+            "Web Browser",
+        ] {
+            assert!(matches!(
+                run::command(name, false),
+                Some(Action::Launch(Kind::Browser))
+            ));
+        }
+        let mut moved = Manager::native();
+        let item = moved.groups[3].items.pop().unwrap();
+        moved.groups[2].items.push(item);
+        let upgraded = Manager::parse(&moved.encode().replacen(HEADER, PI_LAYOUT, 1)).unwrap();
+        assert_eq!(upgraded.encode(), moved.encode());
     }
 
     #[test]
