@@ -9,7 +9,10 @@ The root-owned browser broker accepts a fixed action from the live desktop
 account (UID 1000) on the local browser request socket. It checks the live
 network firewall marker and the selected router state before switching
 to VT2. The client sends exactly `tor\n`, `i2p\n`, `tor classic\n` or `i2p classic\n`, shuts down the write
-side, and reads one reply. The broker permits only one browser at a time.
+side, and reads one reply. The broker permits only one browser at a time. A startup notice offers
+Cancel; the broker returns to the desktop if startup fails or no usable
+browser window appears before the deadline. It never reports success for
+an unmapped browser process.
 Browser, window manager, and profile run as the selected unprivileged
 browser account. Xorg listens locally and requires the per-session
 authorization token. The profiles reside under `/run` and are removed

@@ -18,6 +18,9 @@ CONFIG = Path(os.environ.get(
 spec = importlib.util.spec_from_file_location("live_reseed", CONFIG / "reseed.py")
 reseed = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(reseed)
+build_spec = importlib.util.spec_from_file_location("build_reseed", CONFIG / "fetch-i2p-build-seed.py")
+build_reseed = importlib.util.module_from_spec(build_spec)
+build_spec.loader.exec_module(build_reseed)
 
 
 class Reseed(unittest.TestCase):
@@ -36,13 +39,18 @@ class Reseed(unittest.TestCase):
             check=True, stderr=subprocess.DEVNULL, capture_output=False, timeout=45,
         )
 
-    def fixture(self, timestamp=None, include_path=False):
-        version = str(timestamp if timestamp is not None else int(time.time())).encode().ljust(16, b"\0")
+    def fixture(self, timestamp=None, include_path=False, router_timestamp=None):
+        timestamp = timestamp if timestamp is not None else int(time.time())
+        version = str(timestamp).encode().ljust(16, b"\0")
+        # Real RouterIdentity field layout with dummy keys; i2pd still
+        # authenticates each actual RouterInfo separately on consumption.
+        router = bytearray(395)
+        struct.pack_into(">Q", router, 387, (timestamp if router_timestamp is None else router_timestamp) * 1000)
         signer = self.signer.encode()
         zipped = io.BytesIO()
         with zipfile.ZipFile(zipped, "w", zipfile.ZIP_DEFLATED) as archive:
             for number in range(20):
-                archive.writestr(f"routerInfo-A{number}.dat", b"not real RouterInfo; local fixture only")
+                archive.writestr(f"routerInfo-A{number}.dat", router)
             if include_path:
                 archive.writestr("../escape", b"x")
         z = zipped.getvalue()
@@ -91,11 +99,59 @@ class Reseed(unittest.TestCase):
             self.assertEqual(current.read_bytes(), old)
             with patch.object(reseed, "download", return_value=self.fixture(int(time.time()) - 50)), \
                     patch.object(reseed, "SOURCES", (("https://fake.invalid/", (self.signer,)),)), \
-                    patch.object(reseed, "verify_seed", wraps=lambda data, keys:
-                                      original_verify(data, keys, certs=self.root)):
+                    patch.object(reseed, "CERTS", self.root):
                 with self.assertRaises(reseed.BadSeed):
                     reseed.refresh()
             self.assertEqual(current.read_bytes(), old)
+            stale_routers = self.fixture(router_timestamp=int(time.time()) - reseed.MAX_AGE - 1)
+            with patch.object(reseed, "download", return_value=stale_routers), \
+                    patch.object(reseed, "SOURCES", (("https://fake.invalid/", (self.signer,)),)), \
+                    patch.object(reseed, "CERTS", self.root):
+                with self.assertRaises(reseed.BadSeed):
+                    reseed.refresh()
+            self.assertEqual(current.read_bytes(), old)
+
+    def test_fresh_build_seed_and_runtime_fallback_are_verified(self):
+        seed = self.fixture()
+        stale = self.fixture(router_timestamp=int(time.time()) - reseed.MAX_AGE - 1)
+        future = self.fixture(router_timestamp=int(time.time()) + reseed.ROUTER_FUTURE_SKEW + 5)
+        with self.assertRaises(reseed.BadSeed):
+            reseed.verify_fresh_seed(future, (self.signer,), certs=self.root)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            output = root / "build-seed.su3"
+            source = (("https://fixture.invalid/", (self.signer,)),)
+            with patch.object(build_reseed, "download", return_value=stale), \
+                    patch.object(build_reseed, "SOURCES", source):
+                self.assertFalse(build_reseed.prefetch(self.root, output))
+            self.assertFalse(output.exists())
+            with patch.object(build_reseed, "download", return_value=seed), \
+                    patch.object(build_reseed, "SOURCES", source):
+                self.assertTrue(build_reseed.prefetch(self.root, output))
+            self.assertEqual(output.read_bytes(), seed)
+            with patch.object(reseed, "STATE", root), patch.object(reseed, "BUILD_SEED", output), \
+                    patch.object(reseed, "SOURCES", source), patch.object(reseed, "CERTS", self.root), \
+                    patch.object(reseed, "verify_bundle", return_value=(b"pinned fallback", 0)) as fallback:
+                reseed.bundled()
+                self.assertEqual(reseed.active_path().read_bytes(), seed)
+                fallback.assert_not_called()
+                reseed.active_path().unlink()
+                output.write_bytes(stale)
+                reseed.bundled()
+                self.assertEqual(reseed.active_path().read_bytes(), b"pinned fallback")
+                fallback.assert_called_once()
+
+    def test_build_download_uses_bounded_https_no_redirect(self):
+        def fake_run(cmd, **kwargs):
+            self.assertEqual(cmd[cmd.index("--proto") + 1], "=https")
+            self.assertEqual(cmd[cmd.index("--max-redirs") + 1], "0")
+            self.assertNotIn("--location", cmd)
+            self.assertNotIn("--socks5-hostname", cmd)  # build host only
+            self.assertEqual(kwargs["timeout"], 18)
+            Path(cmd[cmd.index("--output") + 1]).write_bytes(b"fixture")
+            return subprocess.CompletedProcess(cmd, 0, stdout="200")
+        with patch.object(build_reseed.subprocess, "run", side_effect=fake_run):
+            self.assertEqual(build_reseed.download("https://fixture.invalid/"), b"fixture")
 
     def test_transport_sends_only_socks5h_with_no_direct_fallback(self):
         def fake_run(cmd, **kwargs):
@@ -111,6 +167,5 @@ class Reseed(unittest.TestCase):
             self.assertEqual(reseed.download("https://fake.invalid/i2pseeds.su3"), b"fixture")
 
 
-original_verify = reseed.verify_seed
 if __name__ == "__main__":
     unittest.main()

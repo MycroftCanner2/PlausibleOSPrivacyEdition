@@ -124,7 +124,10 @@ def browser_command(kind, profile):
     if kind == "tor":
         extra = {
             "TOR_SKIP_LAUNCH": "1", "TOR_SOCKS_HOST": "127.0.0.1",
-            "TOR_SOCKS_PORT": str(PORTS["tor"]), "TOR_HIDE_UPDATE_CHECK_UI": "1",
+            "TOR_SOCKS_PORT": str(PORTS["tor"]),
+            # The broker has already checked the system router's readiness.
+            # Tor Browser must not wait for the deliberately absent control port.
+            "TOR_SKIP_CONTROLPORTTEST": "1", "TOR_HIDE_UPDATE_CHECK_UI": "1",
         }
         binary = TOR / "start-tor-browser"
         cwd = TOR
@@ -406,6 +409,21 @@ class Session:
             pass
         return False
 
+    def await_browser_window(self, env, cwd, timeout=65):
+        """Report success only for a mapped browser; never strand the desktop."""
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            if reason := self.failure():
+                self.startup_diagnostics()
+                raise RuntimeError(reason)
+            if stop_requested or (self.notice is not None and self.notice.poll() == 10):
+                raise RuntimeError("browser launch cancelled")
+            if self.visible_browser(env, cwd):
+                return
+            time.sleep(0.5)
+        self.startup_diagnostics()
+        raise RuntimeError("browser window did not become visible before the startup deadline")
+
     def start_system_bus(self):
         # Xorg's DBus core needs a responsive local system bus, even with
         # static input devices. Start a separate, unprivileged bus with no
@@ -532,7 +550,7 @@ class Session:
         try:
             label = "Tor Browser" if self.kind == "tor" else "I2P Browser (LibreWolf)"
             self.notice = self.run_client("startup notice",
-                [XMESSAGE, "-center", "-timeout", "75", "-buttons", "Dismiss:0",
+                [XMESSAGE, "-center", "-timeout", "75", "-buttons", "Cancel:10",
                  "-title", "PlausibleOS Privacy Browser", "-bg", notice_bg, "-fg", notice_fg,
                  f"Starting {label}...\nPlease wait while the browser loads."],
                 chrome_environment, home)
@@ -541,25 +559,11 @@ class Session:
         browser_environment = environment | settings
         self.browser = self.run_client("browser", [DBUS_SESSION, "--", *command], browser_environment, cwd)
         log("Privacy browser: browser process running; waiting for its window")
-        deadline = time.monotonic() + 65
-        visible = False
-        while time.monotonic() < deadline:
-            if reason := self.failure():
-                self.startup_diagnostics()
-                raise RuntimeError(reason)
-            if stop_requested:
-                raise RuntimeError("browser launch interrupted")
-            if self.visible_browser(browser_environment, cwd):
-                visible = True
-                break
-            time.sleep(0.5)
+        self.await_browser_window(browser_environment, cwd)
         stop_process(self.notice)
         self.launch_complete = True
         self.launch_output.clear()
-        if visible:
-            log("Privacy browser: browser window is visible")
-        else:
-            log("Privacy browser: window still starting; leaving the running browser open")
+        log("Privacy browser: browser window is visible")
 
     def ended(self):
         return self.failure() is not None

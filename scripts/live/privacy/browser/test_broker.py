@@ -1,6 +1,7 @@
 """Unit tests for the fixed-action interface; no listener, network, or Xorg."""
 import json
 import os
+import re
 from pathlib import Path
 import socket
 import struct
@@ -53,6 +54,7 @@ class BrowserBrokerTests(unittest.TestCase):
         command, env, cwd = browser_command("tor", profile)
         self.assertEqual(command[0], str(TOR / "start-tor-browser"))
         self.assertEqual(env["TOR_SKIP_LAUNCH"], "1")
+        self.assertEqual(env["TOR_SKIP_CONTROLPORTTEST"], "1")
         self.assertEqual(env["TOR_SOCKS_HOST"], "127.0.0.1")
         self.assertEqual(env["TOR_SOCKS_PORT"], str(PORTS["tor"]))
         self.assertEqual(cwd, TOR)
@@ -88,6 +90,24 @@ class BrowserBrokerTests(unittest.TestCase):
         self.assertEqual(broker.ACTIONS[b"tor classic\n"], ("tor", "classic"))
         self.assertEqual(broker.ACTIONS[b"i2p\n"], ("i2p", "dark"))
 
+    def test_theme_colors_keep_browser_text_legible(self):
+        def luminance(color):
+            rgb = [int(color[i:i+2], 16) / 255 for i in (0, 2, 4)]
+            linear = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in rgb]
+            return sum(v * w for v, w in zip(linear, (0.2126, 0.7152, 0.0722)))
+        for css_name, *_ in broker.THEMES.values():
+            css = Path(__file__).with_name(css_name).read_text()
+            palette = dict(re.findall(r"--po-([a-z-]+): #([0-9a-f]{6});", css))
+            for fg, bg in (("text", "field"), ("text", "toolbar"), ("text", "surface"),
+                           ("muted", "field"), ("selected-text", "selected")):
+                high, low = sorted((luminance(palette[fg]), luminance(palette[bg])), reverse=True)
+                self.assertGreaterEqual((high + 0.05) / (low + 0.05), 4.5, (css_name, fg, bg))
+            for key, value in (("toolbar-field-text-color-focus", "text"),
+                               ("toolbar-field-border-color-focus", "selected"),
+                               ("urlbarview-background-color-selected", "selected"),
+                               ("urlbarview-text-color-selected", "selected-text")):
+                self.assertIn(f"--{key}: var(--po-{value}) !important;", css)
+
     def test_themes_declare_every_core_bitmap_font(self):
         # TWM falls back to "variable" for omitted font settings; Debian
         # minbase previously installed misc but not the Helvetica aliases.
@@ -95,6 +115,8 @@ class BrowserBrokerTests(unittest.TestCase):
             theme = Path(__file__).with_name(config).read_text()
             for name in ("TitleFont", "MenuFont", "IconFont", "IconManagerFont", "ResizeFont"):
                 self.assertIn(f'{name} "fixed"', theme.splitlines())
+            self.assertIn('UsePPosition "on"', theme.splitlines())
+            self.assertIn('DontMoveOff', theme.splitlines())
         xorg = Path(__file__).with_name("xorg.conf").read_text()
         for path in ("/usr/share/fonts/X11/misc", "/usr/share/fonts/X11/75dpi", "built-ins"):
             self.assertIn(f'FontPath "{path}"', xorg)
@@ -171,6 +193,26 @@ class BrowserBrokerTests(unittest.TestCase):
         with patch.object(broker.subprocess, "run", side_effect=[
                 SimpleNamespace(stdout=tree), SimpleNamespace(stdout="Map State: IsUnMapped")]):
             self.assertFalse(session.visible_browser({}, Path("/tmp")))
+
+    def test_browser_launch_reports_success_only_when_mapped(self):
+        session = broker.Session("i2p", Path("/tmp/unused"))
+        with patch.object(session, "failure", return_value=None), patch.object(
+                session, "visible_browser", side_effect=[False, True]) as visible, patch.object(
+                broker.time, "sleep"):
+            session.await_browser_window({}, Path("/tmp"), timeout=1)
+            self.assertEqual(visible.call_count, 2)
+        with patch.object(session, "failure", return_value=None), patch.object(
+                session, "visible_browser", return_value=False), patch.object(
+                broker.time, "monotonic", side_effect=[0, 0.5, 1]), patch.object(
+                broker.time, "sleep"), patch.object(session, "startup_diagnostics"):
+            with self.assertRaisesRegex(RuntimeError, "did not become visible"):
+                session.await_browser_window({}, Path("/tmp"), timeout=1)
+        session.notice = SimpleNamespace(poll=lambda: 10)
+        with patch.object(session, "failure", return_value=None), patch.object(
+                session, "visible_browser") as visible:
+            with self.assertRaisesRegex(RuntimeError, "launch cancelled"):
+                session.await_browser_window({}, Path("/tmp"), timeout=1)
+            visible.assert_not_called()
 
     def test_private_system_bus_has_no_service_activation_or_ip_listener(self):
         config = ET.parse(Path(__file__).with_name("system-bus.conf")).getroot()

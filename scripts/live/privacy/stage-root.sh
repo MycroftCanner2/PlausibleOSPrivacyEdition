@@ -78,6 +78,16 @@ for name in net-init firewall.nft torrc i2pd.conf tunnels.conf router-control.py
     [[ -f "$here/$name" ]] || { echo "Missing privacy component: $name" >&2; exit 1; }
     install -m 0644 "$here/$name" "$root/etc/plausible-privacy/$name"
 done
+# This direct HTTPS fetch occurs only on the build host, which already
+# downloads signed packages. The downloader is not copied into the image.
+# The signed pinned seed remains intact; a failed prefetch is nonfatal.
+build_seed="$root/etc/plausible-privacy/build-seed.su3"
+rm -f -- "$build_seed"
+if python3 -I -B "$here/fetch-i2p-build-seed.py" "$root/usr/share/i2pd/certificates/reseed" "$build_seed"; then
+    printf 'i2p-build-seed\t%s\n' "$(sha256sum "$build_seed" | awk '{print $1}')" >> "$manifest"
+else
+    echo 'WARNING: No fresh authenticated I2P build seed; live system will use the pinned bundle and retry via Tor.' >&2
+fi
 chmod 0755 "$root/etc/plausible-privacy/"{net-init,dhcp-hook}
 cp -R "$here/browser/." "$root/etc/plausible-privacy/browser/"
 # Keep the vendor's bundled policies (including extension and privacy

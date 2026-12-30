@@ -16,7 +16,8 @@ control_pid=
 want_tor=1
 want_i2p=1
 reseed_pid=
-reseed_attempted=0
+reseed_refreshed=0
+reseed_reload_pending=0
 reseed_requested=0
 reseed_manual=0
 reseed_finished=
@@ -168,6 +169,8 @@ launch_router() {
     tor_pid=$!
     ;;
     i2p)
+    # This launch reads the currently published seed, not a previous generation.
+    reseed_reload_pending=0
     (umask 077
         export HOME=/run/plausible-i2p
         exec setpriv --reuid=1102 --regid=1102 --clear-groups --no-new-privs --bounding-set=-all --inh-caps=-all --ambient-caps=-all \
@@ -207,17 +210,31 @@ proxy_listens() {
         END { exit !found }' /proc/net/tcp
 }
 
+reload_i2p_seed() {
+    # A verified replacement is already published; clear only volatile
+    # RouterInfos after the current process has stopped, never its keys.
+    stop_router i2p
+    rm -rf -- /run/plausible-i2p/netDb
+    reseed_reload_pending=0
+}
+
 poll_reseed() {
     # Bring-up is not held hostage by downloads. A root child verifies before
     # replacing the file; only its unprivileged fetch process uses Tor.
     if [ -n "$reseed_pid" ] && ! kill -0 "$reseed_pid" 2>/dev/null; then
         if wait "$reseed_pid"; then
             status reseed refreshed
-            if [ "$reseed_manual" -eq 1 ] && [ "$want_i2p" -eq 1 ]; then
-                # Explicit manager action: replace only volatile RouterInfos,
-                # and only after a replacement SU3 was fully authenticated.
-                stop_router i2p
-                rm -rf -- /run/plausible-i2p/netDb
+            reseed_refreshed=1
+            if [ "$want_i2p" -eq 1 ]; then
+                if [ "$reseed_manual" -eq 1 ]; then
+                    reload_i2p_seed
+                elif [ -n "$i2p_pid" ]; then
+                    # i2pd reads a local SU3 during NetDb startup only.
+                    # The pinned bundle can be too old to use. Wait for a
+                    # startup failure from this process before reloading,
+                    # so a healthy router and its tunnels stay untouched.
+                    reseed_reload_pending=1
+                fi
             fi
         else
             status reseed failed
@@ -226,8 +243,14 @@ poll_reseed() {
         read -r reseed_finished _ < /proc/uptime
         reseed_finished=${reseed_finished%%.*}
     fi
+    if [ "$reseed_reload_pending" -eq 1 ] && [ "$want_i2p" -eq 1 ] &&
+        [ -n "$i2p_pid" ] &&
+        { ! kill -0 "$i2p_pid" 2>/dev/null ||
+          grep -Fq "Reseed: Failed to reseed from $state/reseed.su3" "$private/i2p.log"; }; then
+        reload_i2p_seed
+    fi
     if [ -z "$reseed_pid" ] && [ "$want_i2p" -eq 1 ] && [ "$tor_ready" -eq 1 ] &&
-        { [ "$reseed_attempted" -eq 0 ] || [ "$reseed_requested" -eq 1 ]; }; then
+        { [ "$reseed_refreshed" -eq 0 ] || [ "$reseed_requested" -eq 1 ]; }; then
         read -r now _ < /proc/uptime
         now=${now%%.*}
         if [ -n "$reseed_finished" ] && [ "$((now - reseed_finished))" -lt 300 ]; then
@@ -236,7 +259,6 @@ poll_reseed() {
             status reseed cooldown
             return 0
         fi
-        reseed_attempted=1
         reseed_manual=$reseed_requested
         reseed_requested=0
         status reseed fetching

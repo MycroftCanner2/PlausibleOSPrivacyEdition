@@ -54,11 +54,19 @@ case "${1-}" in
         set -- ${router-}
         [ "$#" -gt 0 ] && valid_ip "$1" || { remove_lease; exit 1; }
         gateway=$1
+        # An unchanged DHCP renewal is not a link transition. Removing
+        # the lease marker or address here would disrupt live circuits and
+        # may make the supervisor stop both routers mid-renewal.
+        lease="$ip/$length $gateway"
+        if [ -r "$state/leased" ] && [ "$(cat "$state/leased")" = "$lease" ]; then
+            exit 0
+        fi
         # Do not install DHCP DNS, routes other than the gateway, or domains.
         remove_lease
         if ip -4 addr add "$ip/$length" dev "$chosen" &&
             ip -4 route replace default via "$gateway" dev "$chosen"; then
-            : > "$state/leased"
+            printf '%s\n' "$lease" > "$state/leased.tmp"
+            mv -fT "$state/leased.tmp" "$state/leased"
         else
             remove_lease
             exit 1

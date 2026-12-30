@@ -114,14 +114,16 @@ That bus has no IP listener, service activation directories, or access
 to ordinary system services. Before launching a browser the broker
 verifies that its own root Xorg process accepts the session's X11 cookie.
 A local notice stays visible while the actual Mozilla browser window is
-loading. The broker detects a mapped browser window instead of assuming
-a forked process is a usable GUI. Startup failure diagnostics are bounded;
+loading. Cancel closes an unfinished launch. The broker reports success
+only after a real browser window maps; a failed launch or a startup
+deadline returns to Program Manager. Startup failure diagnostics are bounded;
 later browser output is discarded. Alt+F4 or the title-bar close button
 returns to Program Manager.
 Close the browser window to return to the desktop. Only one browser
 console runs at a time. Tor Browser uses an external Tor daemon; its
 built-in connection or identity controls can be unavailable without a
-control port. There is no browser-to-router control port, shared profile,
+control port. The launcher disables the bundled daemon and its control-port
+startup test; the system Tor SOCKS listener remains mandatory. There is no browser-to-router control port, shared profile,
 stock Firefox fallback for Tor, or native Janus route to the Internet.
 
 ## What the firewall covers
@@ -152,7 +154,13 @@ initramfs supervisor and firewall suited to its RAM-only environment.
 
 The image includes the signed SU3 bootstrap bundle from the referenced
 PrestiumOS tree. The build and first boot check its pinned digest and signer using
-i2pd's trusted reseed certificates. Once Tor has bootstrapped, a restricted
+i2pd's trusted reseed certificates. At build time, the build host also attempts
+to fetch a recent SU3 from the approved HTTPS reseed sources. It validates the
+signature against the installed i2pd certificates, the timestamp and the peer
+record publication times. At boot, the optional image seed is verified again.
+An invalid, missing or stale image seed falls back to the signed pinned copy.
+The build downloader is not installed in the ISO and does not change the
+Tor-only runtime reseed route. Once Tor has bootstrapped, a restricted
 helper tries to replace it with fresh, authenticated SU3 from the approved
 reseed servers through Tor SOCKS, including remote DNS. It validates the
 container, signer, timestamp, and RouterInfo entries, and prevents rollback.
@@ -161,6 +169,11 @@ accepted. The pinned bundled seed can age; it is only a bootstrap fallback
 and the manager distinguishes its state from a successful refresh.
 Reseed updates remain in RAM. A requested refresh that succeeds restarts
 I2P with the authenticated seed and clears only its volatile router database.
+An automatic refresh retries after a five-minute cooldown if it fails.
+If the current router reports that its initial local seed failed, a verified
+replacement triggers recovery; a healthy running router is not restarted
+merely because new seed data arrived. An unchanged DHCP lease renewal does
+not remove the address or stop either router.
 
 ## Verification
 

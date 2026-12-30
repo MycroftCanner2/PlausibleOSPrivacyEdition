@@ -133,6 +133,113 @@ esac
             self.assertNotEqual(p.returncode, 0)
             self.assertFalse((self.run_dir / "private/leased").exists())
 
+    def test_dhcp_same_lease_renewal_preserves_live_routes(self):
+        put(self.run_dir / "private/interface", "eth0\n")
+        opts = dict(interface="eth0", ip="10.0.2.15", subnet="255.255.255.0", router="10.0.2.2")
+        first = self.run_script("dhcp-hook", ["bound"], **opts)
+        self.assertEqual(first.returncode, 0, first.stderr)
+        marker = self.run_dir / "private/leased"
+        self.assertEqual(marker.read_text(), "10.0.2.15/24 10.0.2.2\n")
+        inode = marker.stat().st_ino
+        trace = self.bootlog.read_text()
+        renew = self.run_script("dhcp-hook", ["renew"], **opts)
+        self.assertEqual(renew.returncode, 0, renew.stderr)
+        self.assertEqual(self.bootlog.read_text(), trace)  # no ip commands
+        self.assertEqual(marker.stat().st_ino, inode)  # no lease transition
+        changed = self.run_script("dhcp-hook", ["renew"], **dict(opts, router="10.0.2.3"))
+        self.assertEqual(changed.returncode, 0, changed.stderr)
+        self.assertIn("IP -4 route replace default via 10.0.2.3 dev eth0", self.bootlog.read_text()[len(trace):])
+        self.assertEqual(marker.read_text(), "10.0.2.15/24 10.0.2.3\n")
+
+    def run_reseed_poll(self, steps):
+        # Execute the production poll and reload functions, not a duplicate
+        # implementation. Substitute only the external process/file boundary.
+        source = (CONFIG / "net-init").read_text()
+        start = source.index("reload_i2p_seed() {")
+        end = source.index('\nwhile kill -0 "$dhcp"', start)
+        functions = source[start:end].replace("/run/plausible-i2p", str(self.root / "i2p"))
+        functions = functions.replace("/proc/uptime", str(self.root / "uptime"))
+        private = self.run_dir / "private"
+        put(private / "i2p.log", "normal startup\n")
+        put(self.root / "i2p/netDb/routerInfo-test.dat", "volatile")
+        put(self.root / "i2p/router.keys", "identity")
+        put(self.root / "uptime", "1000.0 100.0\n")
+        put(self.bin / "python3", '#!/bin/sh\necho FETCH >> "$TEST_LOG"\nexit 0\n', 0o755)
+        setup = f'''set -eu
+PATH="{self.bin}:/usr/bin:/bin"
+private="{private}"
+state="{self.run_dir}"
+conf="{self.conf}"
+want_i2p=1
+reseed_pid=
+reseed_manual=0
+reseed_requested=0
+reseed_refreshed=0
+reseed_finished=
+reseed_reload_pending=0
+i2p_pid=$$
+tor_ready=0
+status() {{ printf '%s %s\n' "$1" "$2" >> "$TEST_LOG"; }}
+stop_router() {{ printf 'STOP %s\n' "$1" >> "$TEST_LOG"; i2p_pid=; }}
+complete_refresh() {{ (exit "$1") & reseed_pid=$!; sleep 0.05; poll_reseed; }}
+'''
+        result = subprocess.run(["sh", "-s"], input=setup + functions + "\n" + steps,
+                                text=True, capture_output=True, timeout=5, env=self.env)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((self.root / "i2p/router.keys").read_text(), "identity")
+        return self.bootlog.read_text()
+
+    def test_auto_refresh_retains_healthy_i2p_but_recovers_failed_bootstrap(self):
+        trace = self.run_reseed_poll('''
+complete_refresh 0
+[ "$reseed_refreshed" = 1 ]
+[ -n "$i2p_pid" ]
+[ "$reseed_reload_pending" = 1 ]
+# The old process may finish its initial local seed load after refresh.
+printf 'Reseed: Failed to reseed from %s/reseed.su3\n' "$state" > "$private/i2p.log"
+poll_reseed
+[ -z "$i2p_pid" ]
+[ "$reseed_reload_pending" = 0 ]
+poll_reseed
+''')
+        self.assertEqual(trace.count("STOP i2p"), 1)
+        self.assertLess(trace.index("reseed refreshed"), trace.index("STOP i2p"))
+        self.assertFalse((self.root / "i2p/netDb").exists())
+
+    def test_manual_refresh_failure_retains_db_and_auto_failure_retries(self):
+        trace = self.run_reseed_poll('''
+reseed_manual=1
+complete_refresh 1
+[ "$reseed_refreshed" = 0 ]
+[ -n "$i2p_pid" ]
+# Cooldown uses monotonic uptime, not wall clock or an immediate retry.
+tor_ready=1
+poll_reseed
+[ -z "$reseed_pid" ]
+printf '1300.0 100.0\n' > "${state%/state}/uptime"
+poll_reseed
+[ -n "$reseed_pid" ]
+sleep 0.05
+poll_reseed
+[ "$reseed_refreshed" = 1 ]
+''')
+        self.assertIn("reseed failed", trace)
+        self.assertIn("reseed cooldown", trace)
+        self.assertEqual(trace.count("FETCH"), 1)
+        self.assertNotIn("STOP i2p", trace)
+        self.assertTrue((self.root / "i2p/netDb/routerInfo-test.dat").is_file())
+
+    def test_manual_verified_refresh_restarts_i2p_once(self):
+        trace = self.run_reseed_poll('''
+reseed_manual=1
+complete_refresh 0
+[ "$reseed_refreshed" = 1 ]
+[ -z "$i2p_pid" ]
+poll_reseed
+''')
+        self.assertEqual(trace.count("STOP i2p"), 1)
+        self.assertFalse((self.root / "i2p/netDb").exists())
+
     def test_proxy_ports_and_no_admin_exceptions(self):
         nft = (CONFIG / "firewall.nft").read_text()
         self.assertEqual(nft.count("policy drop;"), 3)

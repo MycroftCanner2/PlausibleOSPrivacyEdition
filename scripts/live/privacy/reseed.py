@@ -18,9 +18,11 @@ CONFIG = Path("/etc/plausible-privacy")
 STATE = Path("/run/plausible-privacy")
 CERTS = Path("/usr/share/i2pd/certificates/reseed")
 BUNDLED = CONFIG / "i2pseeds.su3"
+BUILD_SEED = CONFIG / "build-seed.su3"
 BUNDLED_SHA256 = "ba0ab819b162cac4394d3c3175a6363fa791bc135fbe6726eb52878f07347fe9"
 MAX_BYTES = 10 * 1024 * 1024
-MAX_AGE = 14 * 24 * 3600
+MAX_AGE = 7 * 24 * 3600
+ROUTER_FUTURE_SKEW = 120  # i2pd NetDb expiration threshold
 TOR = "127.0.0.1:9050"
 UID = 1105
 SOURCES = (
@@ -69,7 +71,8 @@ def verify_signature(body, signature, signer, certs):
         raise BadSeed("SU3 signature mismatch")
 
 
-def verify_seed(data, signers, *, certs=CERTS, allow_old=False, now=None):
+def verify_seed(data, signers, *, certs=CERTS, allow_old=False, now=None,
+                max_age=MAX_AGE, require_recent_routers=False):
     if not 40 <= len(data) <= MAX_BYTES or data[:6] != b"I2Psu3" or data[7] != 0:
         raise BadSeed("invalid SU3 header")
     sig_type, sig_size = struct.unpack_from(">HH", data, 8)
@@ -92,7 +95,8 @@ def verify_seed(data, signers, *, certs=CERTS, allow_old=False, now=None):
         raise BadSeed("unapproved SU3 signer or version")
     ts = int(version)
     now = time.time() if now is None else now
-    if ts > now + 24 * 3600 or (now - ts > MAX_AGE and not allow_old):
+    max_future = ROUTER_FUTURE_SKEW if require_recent_routers else 24 * 3600
+    if ts >= now + max_future or (now - ts > max_age and not allow_old):
         raise BadSeed("SU3 timestamp is outside the allowed window")
     verify_signature(data[:end], data[end:], signer, certs)
     try:
@@ -105,9 +109,33 @@ def verify_seed(data, signers, *, certs=CERTS, allow_old=False, now=None):
                     or sum(item.file_size for item in entries) > 16 * 1024 * 1024
                     or archive.testzip() is not None):
                 raise BadSeed("SU3 has invalid RouterInfo zip entries")
+            if require_recent_routers:
+                # RouterIdentity = fixed 384-byte key fields, a 3-byte
+                # certificate header and certificate payload. Its following
+                # eight bytes are the signed RouterInfo publication time.
+                # A fresh SU3 wrapper around obsolete routers is not a
+                # usable bootstrap; i2pd rejects a majority >270h old.
+                recent = 0
+                for item in entries:
+                    info = archive.read(item)
+                    if len(info) < 395:
+                        raise BadSeed("truncated RouterInfo identity")
+                    offset = 387 + struct.unpack_from(">H", info, 385)[0]
+                    if offset + 8 > len(info):
+                        raise BadSeed("invalid RouterInfo certificate length")
+                    published = struct.unpack_from(">Q", info, offset)[0] / 1000
+                    if now - max_age <= published < now + ROUTER_FUTURE_SKEW:
+                        recent += 1
+                if recent <= len(entries) // 2:
+                    raise BadSeed("too few recent RouterInfos for bootstrap")
     except (zipfile.BadZipFile, RuntimeError, NotImplementedError) as exc:
         raise BadSeed("SU3 RouterInfo zip is malformed") from exc
     return ts
+
+
+def verify_fresh_seed(data, signers, *, certs=CERTS, now=None):
+    return verify_seed(data, signers, certs=certs, now=now,
+                       max_age=MAX_AGE, require_recent_routers=True)
 
 
 def active_path():
@@ -136,6 +164,18 @@ def verify_bundle(path, certs=CERTS):
 
 def bundled():
     if active_path().is_file():
+        return
+    # The optional build-host download is independent of the pinned seed.
+    # Authenticate it again against installed signer certificates at every
+    # boot. An expired/missing/invalid candidate never replaces the fallback.
+    try:
+        data = read_seed(BUILD_SEED)
+        verify_fresh_seed(data, tuple(signer for _, names in SOURCES for signer in names), certs=CERTS)
+    except (BadSeed, OSError, subprocess.SubprocessError):
+        print("No recent authenticated build seed; using the pinned bundle.")
+    else:
+        publish(data)
+        print("Using a recent authenticated build seed.")
         return
     data, stamp = verify_bundle(BUNDLED)
     publish(data)
@@ -177,7 +217,7 @@ def refresh():
     for url, signers in SOURCES:
         try:
             data = download(url)
-            stamp = verify_seed(data, signers)
+            stamp = verify_fresh_seed(data, signers, certs=CERTS)
             if stamp < current_stamp:
                 raise BadSeed("download is older than the current seed")
             publish(data)
