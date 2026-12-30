@@ -12,6 +12,7 @@ import signal
 import socket
 import stat
 import struct
+import sys
 import subprocess
 import tempfile
 import time
@@ -28,7 +29,7 @@ XORG = Path("/usr/lib/xorg/Xorg")
 XAUTH = Path("/usr/bin/xauth")
 TWM = Path("/usr/bin/twm")
 XMESSAGE = Path("/usr/bin/xmessage")
-XWININFO = Path("/usr/bin/xwininfo")
+FIT_WINDOW = CONF / "fit-window.py"
 CHVT = Path("/usr/bin/chvt")
 SETPRIV = Path("/usr/bin/setpriv")
 DBUS_SESSION = Path("/usr/bin/dbus-run-session")
@@ -54,6 +55,21 @@ THEMES = {
 BROWSER_UIDS = {"tor": 1103, "i2p": 1104}
 PORTS = {"tor": 9050, "i2p": 4444}
 stop_requested = False
+# A SOCKS greeting exercises the same local endpoint from the same restricted
+# account as Tor Browser. Do not send a target hostname or contact the Internet.
+# This is a local transport check, not an end-to-end Tor circuit test.
+TOR_SOCKS_PROBE = """
+import socket
+import sys
+try:
+    with socket.create_connection(("127.0.0.1", int(sys.argv[1])), timeout=1) as connection:
+        connection.sendall(bytes((5, 2, 0, 2)))
+        with connection.makefile("rb") as reply:
+            valid = reply.read(2) in (bytes((5, 0)), bytes((5, 2)))
+except OSError:
+    valid = False
+raise SystemExit(0 if valid else 1)
+"""
 
 
 def log(message):
@@ -148,6 +164,10 @@ def browser_command(kind, profile):
     start_page = "about:blank"
     if kind == "tor":
         extra = {
+            # Explicitly select the supported SOCKS-only provider. Tor Browser
+            # 16 reports a misleading external-daemon warning when the control
+            # port is absent unless this provider is selected.
+            "TOR_PROVIDER": "none",
             "TOR_SKIP_LAUNCH": "1", "TOR_SOCKS_HOST": "127.0.0.1",
             "TOR_SOCKS_PORT": str(PORTS["tor"]),
             # The broker has already checked the system router's readiness.
@@ -163,6 +183,21 @@ def browser_command(kind, profile):
     else:
         raise ValueError("unknown browser")
     return [str(binary), "--no-remote", "--profile", str(profile), "--new-window", start_page], extra, cwd
+
+
+def probe_tor_socks():
+    """Check the loopback SOCKS handshake under the actual browser UID."""
+    try:
+        result = subprocess.run(
+            [SETPRIV, "--no-new-privs", sys.executable, "-I", "-B", "-c",
+             TOR_SOCKS_PROBE, str(PORTS["tor"])],
+            env=COMMON_ENV, user=BROWSER_UIDS["tor"], group=BROWSER_UIDS["tor"],
+            extra_groups=(), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL, timeout=3, check=False,
+        )
+        return result.returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
 
 
 def wait_vt(vt):
@@ -415,25 +450,20 @@ class Session:
             log(f"Privacy browser {label}: {message[:1200]}")
 
     def visible_browser(self, env, cwd):
-        # A successful fork is not proof that the browser has a usable GUI.
-        # Query the authenticated X server under the browser's restricted UID.
-        def query(args):
-            return subprocess.run([SETPRIV, "--no-new-privs", XWININFO, *args],
-                                  cwd=cwd, env=env, user=self.uid, group=self.uid,
-                                  extra_groups=(), stdin=subprocess.DEVNULL,
-                                  stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-                                  timeout=2, check=True, text=True, errors="replace").stdout
+        # Geometry comes from the authenticated X session under the browser UID.
+        # Exit 0 means a fitted normal browser, 1 means not yet mapped, and
+        # 2 means a mapped browser whose own minimum size prevents a full fit.
         try:
-            tree = query(["-root", "-tree"])
-            # Both LibreWolf and Tor Browser use the Mozilla Navigator
-            # window instance. Never expose window titles or session content.
-            for match in re.finditer(r'^\s*(0x[0-9a-f]+)\s+.*\("(?:Navigator|LibreWolf|Firefox|Tor Browser)"\s+"[^"]+"\)',
-                                     tree, re.MULTILINE | re.IGNORECASE):
-                if "Map State: IsViewable" in query(["-id", match.group(1)]):
-                    return True
+            result = subprocess.run(
+                [SETPRIV, "--no-new-privs", sys.executable, "-I", "-B", FIT_WINDOW],
+                cwd=cwd, env=env, user=self.uid, group=self.uid, extra_groups=(),
+                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL, timeout=3, check=False)
+            if result.returncode == 2:
+                log("Privacy browser: window manager could not fit the browser completely")
+            return result.returncode in (0, 2)
         except (OSError, subprocess.SubprocessError):
-            pass
-        return False
+            return False
 
     def await_browser_window(self, env, cwd, timeout=65):
         """Report success only for a mapped browser; never strand the desktop."""
@@ -484,6 +514,8 @@ class Session:
         raise RuntimeError("local system bus did not start")
 
     def launch(self):
+        if self.kind == "tor" and not probe_tor_socks():
+            raise RuntimeError("Tor SOCKS listener did not respond to the browser account")
         home = self.working / "home"
         home.mkdir(mode=0o700)
         profile = home / "profile"
@@ -627,7 +659,7 @@ def send(client, response):
 def main():
     if os.geteuid() != 0 or not trusted_path(RUN, directory=True):
         raise RuntimeError("launch as root from the live init")
-    settings = ("xorg.conf", "system-bus.conf", *(name for theme in THEMES.values() for name in theme[:2]))
+    settings = ("xorg.conf", "system-bus.conf", "fit-window.py", *(name for theme in THEMES.values() for name in theme[:2]))
     for setting in settings:
         if not trusted_path(CONF / setting):
             raise RuntimeError("privacy browser settings missing")

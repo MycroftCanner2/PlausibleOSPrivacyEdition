@@ -25,14 +25,17 @@ Color {
     MenuTitleBackground "#82e6c2"
 }
 LeftTitleButton ":menu" = f.menu "Window"
+RightTitleButton ":resize" = f.fullzoom
 RightTitleButton ":xlogo" = f.delete
 Button1 = : title : f.move
 Button1 = : frame : f.resize
 Button3 = : root : f.menu "Window"
 "F4" = m : all : f.delete
+"F10" = m : all : f.fullzoom
 menu "Window" {
     "Browser session" f.title
     "Move" f.move
     "Resize" f.resize
+    "Maximize / restore" f.fullzoom
     "Close window" f.delete
 }

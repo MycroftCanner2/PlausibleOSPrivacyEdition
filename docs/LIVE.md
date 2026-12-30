@@ -88,8 +88,12 @@ Program Manager includes retro-style manager and browser shortcuts. The managers
 - **Tor Manager** shows the system Tor state. **Tor Browser** starts the
   verified Tor Project browser on a separate graphical console, with its
   own process account and RAM profile. Its only network socket route is
-  loopback SOCKS on `127.0.0.1:9050`. Use it for onion services and for
-  clearnet sites through Tor exits.
+  loopback SOCKS on `127.0.0.1:9050`. Its SOCKS-only provider does not
+  require a Tor control port. Startup verifies Tor's local SOCKS5
+  handshake from the browser account; this does not prove a public
+  circuit is usable. To check the current exit route, open
+  `https://check.torproject.org/` in Tor Browser. Use it for onion services
+  and for clearnet sites through Tor exits.
 - **I2P Manager** shows the local i2pd state. **I2P Browser** is a separate
   LibreWolf session locked to the loopback HTTP proxy at
   `127.0.0.1:4444`. I2P outproxies are disabled. Use I2P for I2P sites,
@@ -119,6 +123,11 @@ Xorg also gets a separate local system bus under its own restricted UID.
 That bus has no IP listener, service activation directories, or access
 to ordinary system services. Before launching a browser the broker
 verifies that its own root Xorg process accepts the session's X11 cookie.
+At launch, the window manager sizes the browser to the current display,
+including its title bar and border. Use the maximize button or Alt+F10
+to maximize or restore a window manually. Firefox's content letterboxing
+and other privacy preferences remain unchanged.
+
 A local notice stays visible while the actual Mozilla browser window is
 loading. Cancel closes an unfinished launch. The broker reports success
 only after a real browser window maps; a failed launch or a startup

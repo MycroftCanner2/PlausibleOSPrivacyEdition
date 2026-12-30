@@ -40,7 +40,7 @@ export PLAUSIBLE_APT_KEYS="$keys"
 packages=(
     tor tor-geoipdb deb.torproject.org-keyring i2pd nftables iproute2 kmod util-linux python3 ca-certificates curl openssl
     xserver-xorg-core xserver-xorg-input-evdev xserver-xorg-video-fbdev
-    xauth kbd twm x11-utils x11-xkb-utils xkb-data xfonts-base xfonts-75dpi fonts-dejavu-core librewolf libgtk-3-0t64 libdbus-glib-1-2 dbus-daemon libgl1-mesa-dri libglx-mesa0
+    xauth kbd twm python3-xlib x11-utils x11-xkb-utils xkb-data xfonts-base xfonts-75dpi fonts-dejavu-core librewolf libgtk-3-0t64 libdbus-glib-1-2 dbus-daemon libgl1-mesa-dri libglx-mesa0
 )
 include="$(IFS=,; echo "${packages[*]}")"
 mmdebstrap --mode=unshare --variant=minbase --architectures=amd64 \

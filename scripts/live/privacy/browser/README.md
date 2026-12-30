@@ -12,7 +12,12 @@ to VT2. The client sends exactly `tor\n`, `i2p\n`, `tor classic\n` or `i2p class
 side, and reads one reply. The broker permits only one browser at a time. A startup notice offers
 Cancel; the broker returns to the desktop if startup fails or no usable
 browser window appears before the deadline. It never reports success for
-an unmapped browser process.
+an unmapped browser process. The normal browser frame is fitted to the
+current X screen, including the title bar and borders, before the startup
+notice is dismissed. Press Alt+F10 or use the maximize title-bar button
+if a subsequent window needs resizing; browser privacy preferences are
+unchanged. Very small screens can still be limited by upstream minimum
+window sizes.
 Browser, window manager, and profile run as the selected unprivileged
 browser account. Xorg listens locally and requires the per-session
 authorization token. The profiles reside under `/run` and are removed
@@ -26,9 +31,14 @@ a direct network route under the live firewall.
   cannot modify the root-owned installation. It uses the
   system Tor SOCKS listener on `127.0.0.1:9050`. It does not start its own
   Tor daemon or use ordinary Firefox as a fallback. The configuration does
-  not expose a Tor control port to Tor Browser. Control-dependent UI
-  (including circuit display and New Identity) is unavailable; some
-  upstream builds may show a control-port warning. Close and reopen the
+  not expose a Tor control port to Tor Browser. The documented
+  [SOCKS-only provider](https://arti.torproject.org/integrating-arti/using-tor/)
+  (`TOR_PROVIDER=none`) configures the existing proxy without trying an
+  unavailable control port. A local SOCKS5 handshake under the browser
+  account must succeed before launch; no external host is contacted by
+  the probe. This is not an end-to-end Tor circuit check. Open
+  `https://check.torproject.org/` in Tor Browser to verify its exit route.
+  Control-dependent UI remains unavailable. Close and reopen the
   browser for a fresh profile. Obtain Tor Browser release updates when
   rebuilding the image. Do not use this browser if the build's authenticity
   has not been verified.
@@ -61,4 +71,9 @@ gray/blue palette. The fixed request selects only a bundled theme, never
 an arbitrary path. Browser chrome CSS is scoped to browser.xhtml, leaving
 webpage content styling, zoom, viewport and privacy preferences unchanged.
 The official Tor Browser bundle keeps its Tor-specific defenses and uses
-the already-running Tor daemon; only its bundled daemon launcher is skipped.
+the already-running Tor daemon; its bundled daemon launcher and control-port
+integration are skipped.
+
+For an integration regression, start TWM on an otherwise empty test X
+server and run `python3 test-window-fit.py --display "$DISPLAY"`. The test
+checks the fitted outer frame and leaves transient dialogs unchanged.

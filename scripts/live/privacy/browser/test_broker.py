@@ -1,10 +1,13 @@
-"""Unit tests for the fixed-action interface; no listener, network, or Xorg."""
+"""Unit tests for the fixed-action interface; local sockets only, no external network or Xorg."""
 import json
 import os
 import re
 from pathlib import Path
 import socket
 import struct
+import subprocess
+import sys
+import threading
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
@@ -53,6 +56,7 @@ class BrowserBrokerTests(unittest.TestCase):
         profile = Path("/run/plausible-privacy/test/profile")
         command, env, cwd = browser_command("tor", profile)
         self.assertEqual(command[0], str(TOR / "start-tor-browser"))
+        self.assertEqual(env["TOR_PROVIDER"], "none")
         self.assertEqual(env["TOR_SKIP_LAUNCH"], "1")
         self.assertEqual(env["TOR_SKIP_CONTROLPORTTEST"], "1")
         self.assertEqual(env["TOR_SOCKS_HOST"], "127.0.0.1")
@@ -67,6 +71,48 @@ class BrowserBrokerTests(unittest.TestCase):
         self.assertNotEqual(BROWSER_UIDS["tor"], BROWSER_UIDS["i2p"])
         with self.assertRaises(ValueError):
             browser_command("../bash", profile)
+
+    def test_tor_probe_checks_a_real_local_socks_greeting(self):
+        for response, expected in ((b"\x05\x00", 0), (b"\x05\x02", 0),
+                                   (b"\x05\xff", 1), (b"OK", 1), (b"", 1)):
+            received = []
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as server:
+                server.bind(("127.0.0.1", 0))
+                server.listen()
+                server.settimeout(3)
+                port = server.getsockname()[1]
+                def respond():
+                    with server.accept()[0] as client:
+                        client.settimeout(3)
+                        with client.makefile("rb") as greeting:
+                            received.append(greeting.read(4))
+                            client.sendall(response)
+                            client.shutdown(socket.SHUT_WR)
+                            received.append(greeting.read())
+                worker = threading.Thread(target=respond)
+                worker.start()
+                result = subprocess.run([sys.executable, "-I", "-B", "-c",
+                                         broker.TOR_SOCKS_PROBE, str(port)], timeout=3)
+                worker.join(timeout=4)
+                self.assertFalse(worker.is_alive())
+                self.assertEqual(result.returncode, expected)
+                # No DNS, hostname, network request or SOCKS authentication
+                # payload leaves the probe; only local method negotiation.
+                self.assertEqual(received, [b"\x05\x02\x00\x02", b""])
+
+    def test_tor_probe_runs_under_browser_uid_and_fails_closed(self):
+        with patch.object(broker.subprocess, "run", return_value=SimpleNamespace(returncode=0)) as run:
+            self.assertTrue(broker.probe_tor_socks())
+            self.assertEqual(run.call_args.kwargs["user"], BROWSER_UIDS["tor"])
+            self.assertEqual(run.call_args.kwargs["group"], BROWSER_UIDS["tor"])
+            self.assertEqual(run.call_args.kwargs["extra_groups"], ())
+            self.assertEqual(run.call_args.args[0][-1], "9050")
+        with patch.object(broker.subprocess, "run", side_effect=subprocess.TimeoutExpired("probe", 3)):
+            self.assertFalse(broker.probe_tor_socks())
+        session = broker.Session("tor", Path("/does-not-exist"))
+        with patch.object(broker, "probe_tor_socks", return_value=False):
+            with self.assertRaisesRegex(RuntimeError, "Tor SOCKS listener"):
+                session.launch()
 
     def test_browser_bundle_preflight_checks_unrelated_uid_access(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -137,6 +183,8 @@ class BrowserBrokerTests(unittest.TestCase):
                 self.assertIn(f'{name} "fixed"', theme.splitlines())
             self.assertIn('UsePPosition "on"', theme.splitlines())
             self.assertIn('DontMoveOff', theme.splitlines())
+            self.assertIn('RightTitleButton ":resize" = f.fullzoom', theme.splitlines())
+            self.assertIn('"F10" = m : all : f.fullzoom', theme.splitlines())
         xorg = Path(__file__).with_name("xorg.conf").read_text()
         for path in ("/usr/share/fonts/X11/misc", "/usr/share/fonts/X11/75dpi", "built-ins"):
             self.assertIn(f'FontPath "{path}"', xorg)
@@ -203,15 +251,18 @@ class BrowserBrokerTests(unittest.TestCase):
                 os.close(reader)
             os.close(writer)
 
-    def test_browser_window_readiness_checks_real_mapped_navigator(self):
+    def test_browser_window_readiness_uses_restricted_fit_helper(self):
         session = broker.Session("i2p", Path("/tmp/unused"))
-        tree = '  0x400006 "local browser": ("Navigator" "librewolf") 1000x700+0+0\n'
-        with patch.object(broker.subprocess, "run", side_effect=[
-                SimpleNamespace(stdout=tree), SimpleNamespace(stdout="Map State: IsViewable")]) as query:
-            self.assertTrue(session.visible_browser({}, Path("/tmp")))
-            self.assertEqual(query.call_args.kwargs["user"], BROWSER_UIDS["i2p"])
-        with patch.object(broker.subprocess, "run", side_effect=[
-                SimpleNamespace(stdout=tree), SimpleNamespace(stdout="Map State: IsUnMapped")]):
+        for status, expected in ((0, True), (1, False), (2, True), (3, False)):
+            with patch.object(broker.subprocess, "run",
+                              return_value=SimpleNamespace(returncode=status)) as query:
+                self.assertEqual(session.visible_browser({}, Path("/tmp")), expected)
+                self.assertEqual(query.call_args.kwargs["user"], BROWSER_UIDS["i2p"])
+                self.assertEqual(query.call_args.kwargs["group"], BROWSER_UIDS["i2p"])
+                self.assertEqual(query.call_args.args[0][-1], broker.FIT_WINDOW)
+                self.assertIn("--no-new-privs", query.call_args.args[0])
+                self.assertIn("-I", query.call_args.args[0])
+        with patch.object(broker.subprocess, "run", side_effect=OSError):
             self.assertFalse(session.visible_browser({}, Path("/tmp")))
 
     def test_browser_launch_reports_success_only_when_mapped(self):
