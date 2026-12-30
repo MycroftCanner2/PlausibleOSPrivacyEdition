@@ -28,7 +28,10 @@ Each build queries the official stable Tor Browser release metadata and
 downloads that Linux x86-64 archive and its matching signature. It verifies
 the [published signer fingerprint](https://support.torproject.org/tor-browser/getting-started/verifying-tor-browser/)
 and GnuPG signature before unpacking, and matches the signed release notes
-to the selected version. It uses fresh authenticated stable repositories
+to the selected version. The installer normalizes the authenticated bundle's
+directory and file modes for its dedicated unprivileged browser account;
+the root-owned image does not give the browser write access. It uses fresh
+authenticated stable repositories
 from [the Tor Project](https://support.torproject.org/little-t-tor/getting-started/installing/),
 [PurpleI2P](https://docs.i2pd.website/en/latest/user-guide/install/) and
 [LibreWolf](https://librewolf.net/installation/debian/).
@@ -93,7 +96,10 @@ Program Manager includes retro-style manager and browser shortcuts. The managers
   not as a second route to the clearnet. A listening proxy does not prove
   that I2P tunnels have formed. The build preserves LibreWolf's signed-package
   defaults and merges the I2P-only restrictions, including permitting HTTP
-  I2P sites. There is no stock Firefox fallback.
+  I2P sites. The local I2P Browser start page explains the allowed address
+  formats and the built-in organization-blocked policy message. Ordinary
+  internet addresses and search-engine keywords cannot use this browser;
+  use Tor Browser for clearnet. There is no stock Firefox fallback.
 
 The browser window manager and chrome match the desktop: the default
 PlausibleOS mint/dark palette and the classic VGA gray/blue palette are

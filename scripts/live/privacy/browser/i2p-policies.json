@@ -22,6 +22,11 @@
       "Locked": true
     },
     "NewTabPage": false,
+    "Homepage": {
+      "URL": "file:///etc/plausible-privacy/browser/i2p-start.html",
+      "Locked": true,
+      "StartPage": "homepage"
+    },
     "HttpsOnlyMode": "disallowed",
     "OverrideFirstRunPage": "",
     "OverridePostUpdatePage": "",
@@ -40,7 +45,7 @@
     },
     "WebsiteFilter": {
       "Block": ["<all_urls>"],
-      "Exceptions": ["http://*.i2p/*", "https://*.i2p/*"]
+      "Exceptions": ["http://*.i2p/*", "https://*.i2p/*", "file:///etc/plausible-privacy/browser/i2p-start.html"]
     },
     "Preferences": {
       "browser.aboutwelcome.enabled": {"Value": false, "Status": "locked"},
@@ -49,6 +54,7 @@
       "dom.security.https_first_pbm": {"Value": false, "Status": "locked"},
       "dom.security.https_only_mode": {"Value": false, "Status": "locked"},
       "dom.security.https_only_mode_pbm": {"Value": false, "Status": "locked"},
+      "keyword.enabled": {"Value": false, "Status": "locked"},
       "media.peerconnection.enabled": {"Value": false, "Status": "locked"},
       "network.CaptivePortalService.enabled": {"Value": false, "Status": "locked"},
       "network.connectivity-service.enabled": {"Value": false, "Status": "locked"},

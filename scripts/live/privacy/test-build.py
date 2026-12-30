@@ -133,6 +133,7 @@ sys.exit(42)
             "ExtensionSettings": {"uBlock0@raymondhill.net": {"installation_mode": "normal_installed"}},
             "FirefoxHome": {"Weather": False, "Stories": False},
             "HttpsOnlyMode": "enabled",
+            "Homepage": {"URL": "https://example.com", "Additional": ["https://example.net"]},
             "Proxy": {"Mode": "none", "SOCKSProxy": "other.invalid:1", "Passthrough": "<local>"},
             "WebsiteFilter": {"Block": [], "Exceptions": ["http://example.com/*"]},
             "Preferences": {"unrelated.vendor.pref": {"Value": True, "Status": "locked"}}
@@ -149,6 +150,7 @@ sys.exit(42)
             self.assertEqual(result["Proxy"], expected["Proxy"])
             self.assertEqual(result["WebsiteFilter"], expected["WebsiteFilter"])
             self.assertEqual(result["HttpsOnlyMode"], "disallowed")
+            self.assertEqual(result["Homepage"], expected["Homepage"])
             for name in ("ExtensionSettings", "AIControls"):
                 self.assertEqual(result[name], vendor["policies"][name])
             self.assertFalse(result["FirefoxHome"]["Weather"])
@@ -208,6 +210,52 @@ esac
                                    ("tor-browser/Browser/firefox.real", b"not an executable")])
             with self.assertRaisesRegex(ValueError, "x86-64"):
                 installer.unpack(archive, base / "bad-platform")
+
+    def test_signed_private_bundle_is_accessible_to_unrelated_browser_uid(self):
+        # Reproduce owner-only upstream archive modes. The cpio is root-owned
+        # while the broker launches the browser with a different UID and GID.
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            archive = base / "browser.tar.xz"
+            elf = b"\x7fELF\x02\x01" + b"\0" * 12 + b"\x3e\x00"
+            with tarfile.open(archive, "w:xz") as package:
+                for name in ("tor-browser", "tor-browser/Browser", "tor-browser/Browser/TorBrowser"):
+                    member = tarfile.TarInfo(name)
+                    member.type = tarfile.DIRTYPE
+                    member.mode = 0o700
+                    package.addfile(member)
+                for name, data, mode in (
+                        ("start-tor-browser", b"#!/bin/sh\nexit 0\n", 0o700),
+                        ("firefox.real", elf, 0o700),
+                        ("TorBrowser/config.ini", b"configuration", 0o600)):
+                    member = tarfile.TarInfo("tor-browser/Browser/" + name)
+                    member.mode = mode
+                    member.size = len(data)
+                    package.addfile(member, io.BytesIO(data))
+                link = tarfile.TarInfo("tor-browser/Browser/launcher")
+                link.type = tarfile.SYMTYPE
+                link.linkname = "start-tor-browser"
+                package.addfile(link)
+            installer.unpack(archive, base / "good")
+            bundle = base / "good/tor-browser"
+            browser = bundle / "Browser"
+            for directory in (bundle, browser, browser / "TorBrowser"):
+                self.assertEqual(stat.S_IMODE(directory.stat().st_mode), 0o755)
+            for executable in ("start-tor-browser", "firefox.real"):
+                self.assertEqual(stat.S_IMODE((browser / executable).stat().st_mode), 0o755)
+            self.assertEqual(stat.S_IMODE((browser / "TorBrowser/config.ini").stat().st_mode), 0o644)
+            self.assertTrue((browser / "launcher").is_symlink())
+            self.assertEqual((browser / "launcher").readlink(), Path("start-tor-browser"))
+            def mapped(map_name, identity):
+                return any(start <= identity < start + count
+                           for start, _, count in
+                           (map(int, line.split()) for line in Path("/proc/self/" + map_name).read_text().splitlines()))
+            if os.geteuid() == 0 and mapped("uid_map", 1103) and mapped("gid_map", 1103):
+                base.chmod(0o755)
+                result = subprocess.run([browser / "start-tor-browser"], cwd=browser,
+                                        user=1103, group=1103, extra_groups=(),
+                                        capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_signed_bundle_expected_layout_after_verification(self):
         # Tests archive layout only. install() additionally calls gpgv before unpack().

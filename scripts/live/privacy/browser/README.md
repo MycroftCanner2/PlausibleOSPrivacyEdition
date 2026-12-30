@@ -20,7 +20,10 @@ after each session. Browser accounts cannot use the other router or take
 a direct network route under the live firewall.
 
 - **Tor Browser** starts the build-verified Tor Project bundle in
-  `/opt/tor-browser`, preserving its supplied profile defaults. It uses the
+  `/opt/tor-browser`, preserving its supplied profile defaults. The signed
+  bundle’s directories and executable files are installed mode 0755 and data
+  files mode 0644 so the dedicated browser UID can read and execute them but
+  cannot modify the root-owned installation. It uses the
   system Tor SOCKS listener on `127.0.0.1:9050`. It does not start its own
   Tor daemon or use ordinary Firefox as a fallback. The configuration does
   not expose a Tor control port to Tor Browser. Control-dependent UI
@@ -33,7 +36,13 @@ a direct network route under the live firewall.
   and the local i2pd HTTP(S) proxy on `127.0.0.1:4444`. It is not an official
   I2P browser distribution. The live I2P daemon has no clearnet outproxy.
   Enter an `http://…i2p` or `https://…i2p` address. No direct or Tor fallback
-  is configured.
+  is configured. The local help page opens on startup and explains this policy.
+  LibreWolf’s built-in “Your organization has blocked access” message is
+  expected for clearnet URLs. For a valid .i2p URL that fails, use the complete
+  address and inspect I2P Manager; its local proxy can run before tunnels
+  are established. The only non-I2P WebsiteFilter exception is the bundled
+  local help page; the address bar does not send keyword searches to a public
+  search engine.
 
 The separate graphical shell uses the packaged framebuffer driver and
 static local keyboard and mouse devices found at launch. If a keyboard,

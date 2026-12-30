@@ -62,9 +62,29 @@ class BrowserBrokerTests(unittest.TestCase):
         i2p, extra, _ = browser_command("i2p", profile)
         self.assertEqual(i2p[0], "/usr/bin/librewolf")
         self.assertEqual(extra, {})
+        self.assertEqual(i2p[-1], broker.I2P_START.as_uri())
+        self.assertEqual(command[-1], "about:blank")
         self.assertNotEqual(BROWSER_UIDS["tor"], BROWSER_UIDS["i2p"])
         with self.assertRaises(ValueError):
             browser_command("../bash", profile)
+
+    def test_browser_bundle_preflight_checks_unrelated_uid_access(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            base.chmod(0o755)
+            directory = base / "Browser"
+            directory.mkdir(mode=0o755)
+            launcher = directory / "start-tor-browser"
+            launcher.write_text("#!/bin/sh\nexit 0\n")
+            launcher.chmod(0o700)
+            # The fixture belongs to the test runner rather than root.
+            # Check actual modes without claiming elevated test privileges.
+            with patch.object(broker, "trusted_path", return_value=True):
+                self.assertFalse(broker.trusted_public_path(launcher, executable=True))
+                launcher.chmod(0o755)
+                self.assertTrue(broker.trusted_public_path(launcher, executable=True))
+                directory.chmod(0o700)
+                self.assertFalse(broker.trusted_public_path(launcher, executable=True))
 
     def test_chrome_theme_preserves_vendor_profile_and_is_scoped(self):
         for theme in broker.THEMES:
@@ -243,7 +263,14 @@ class BrowserBrokerTests(unittest.TestCase):
         self.assertIs(doc["Preferences"]["dom.security.https_only_mode"]["Value"], False)
         self.assertEqual(doc["DNSOverHTTPS"], {"Enabled": False, "Locked": True})
         self.assertEqual(doc["WebsiteFilter"]["Block"], ["<all_urls>"])
-        self.assertEqual(doc["WebsiteFilter"]["Exceptions"], ["http://*.i2p/*", "https://*.i2p/*"])
+        self.assertEqual(doc["WebsiteFilter"]["Exceptions"], ["http://*.i2p/*", "https://*.i2p/*", broker.I2P_START.as_uri()])
+        self.assertEqual(doc["Homepage"], {"URL": broker.I2P_START.as_uri(), "Locked": True, "StartPage": "homepage"})
+        self.assertEqual(doc["Preferences"]["keyword.enabled"], {"Value": False, "Status": "locked"})
+        start = Path(__file__).with_name("i2p-start.html").read_text()
+        self.assertIn("I2P network only", start)
+        self.assertIn("default-src 'none'", start)
+        self.assertNotIn('src="http', start)
+        self.assertNotIn('href="http', start)
 
     def test_input_bitmasks_use_native_64_bit_word_boundaries(self):
         self.assertEqual(parse_capabilities("1 0 0 0 0"), 1 << 256)

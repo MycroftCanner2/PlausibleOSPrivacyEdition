@@ -23,6 +23,7 @@ TOR = Path("/opt/tor-browser/Browser")
 TOR_PROFILE = TOR / "TorBrowser/Data/Browser/profile.default"
 LIBREWOLF = Path("/usr/bin/librewolf")
 I2P_POLICY = Path("/usr/share/librewolf/distribution/policies.json")
+I2P_START = CONF / "i2p-start.html"
 XORG = Path("/usr/lib/xorg/Xorg")
 XAUTH = Path("/usr/bin/xauth")
 TWM = Path("/usr/bin/twm")
@@ -72,6 +73,22 @@ def trusted_path(path, directory=False):
         return False
 
 
+def trusted_public_path(path, directory=False, executable=False):
+    """Check access as the dedicated unrelated browser UID, not as root."""
+    try:
+        resolved = path.resolve(strict=True)
+        if not trusted_path(resolved, directory=directory):
+            return False
+        mode = resolved.stat().st_mode
+        required = stat.S_IROTH | (stat.S_IXOTH if directory or executable else 0)
+        if mode & required != required:
+            return False
+        return all(trusted_path(parent, directory=True) and
+                   parent.stat().st_mode & stat.S_IXOTH for parent in resolved.parents)
+    except (OSError, RuntimeError):
+        return False
+
+
 def trusted_small_text(path):
     if not trusted_path(path):
         return ""
@@ -92,9 +109,16 @@ def ready(kind):
         return False
     status = trusted_small_text(RUN / kind)
     if kind == "tor":
-        return (status == "ready" and trusted_path(TOR / "start-tor-browser")
-                and trusted_path(TOR_PROFILE, directory=True))
+        if status != "ready":
+            return False
+        if not (trusted_public_path(TOR / "start-tor-browser", executable=True)
+                and trusted_public_path(TOR, directory=True)
+                and trusted_path(TOR_PROFILE, directory=True)):
+            log("Privacy browser: Tor Browser bundle has invalid ownership or access modes; rebuild the ISO")
+            return False
+        return True
     return (status in {"running", "ready"} and trusted_path(LIBREWOLF)
+            and trusted_public_path(I2P_START)
             and trusted_path(I2P_POLICY) and trusted_path(CONF / "i2p-policies.json")
             and I2P_POLICY.read_bytes() == (CONF / "i2p-policies.json").read_bytes())
 
@@ -121,6 +145,7 @@ def request(client):
 
 def browser_command(kind, profile):
     extra = {}
+    start_page = "about:blank"
     if kind == "tor":
         extra = {
             "TOR_SKIP_LAUNCH": "1", "TOR_SOCKS_HOST": "127.0.0.1",
@@ -134,9 +159,10 @@ def browser_command(kind, profile):
     elif kind == "i2p":
         binary = LIBREWOLF
         cwd = profile.parent
+        start_page = I2P_START.as_uri()
     else:
         raise ValueError("unknown browser")
-    return [str(binary), "--no-remote", "--profile", str(profile), "--new-window", "about:blank"], extra, cwd
+    return [str(binary), "--no-remote", "--profile", str(profile), "--new-window", start_page], extra, cwd
 
 
 def wait_vt(vt):
@@ -379,7 +405,7 @@ class Session:
 
     def startup_diagnostics(self):
         self.poll_children()
-        # The startup page is about:blank; copy only short sanitized
+        # The startup page is fixed local content; copy only short sanitized
         # diagnostics from failed startup, not browser session output.
         for label, buffer in self.launch_output.items():
             if not buffer:

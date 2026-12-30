@@ -20,7 +20,7 @@ def merge(vendor, overlay):
             if not isinstance(previous, dict) or not isinstance(value, dict):
                 raise ValueError("invalid preference policy")
             policies[name] = previous | value
-        elif name not in {"Proxy", "WebsiteFilter", "DNSOverHTTPS"} and isinstance(previous, dict) and isinstance(value, dict):
+        elif name not in {"Proxy", "WebsiteFilter", "DNSOverHTTPS", "Homepage"} and isinstance(previous, dict) and isinstance(value, dict):
             # Retain unrelated vendor flags (e.g. FirefoxHome Weather and
             # Stories). Only the explicitly supplied restriction wins.
             policies[name] = previous | value

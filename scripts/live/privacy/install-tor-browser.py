@@ -5,12 +5,37 @@ import os
 import re
 from pathlib import Path, PurePosixPath
 import shutil
+import stat
 import subprocess
 import tarfile
 import tempfile
 
 SIGNER = "EF6E286DDA85EA2A4BA7DE684E2C6E8793298290"
 KEY_URL = "https://keys.openpgp.org/vks/v1/by-fingerprint/" + SIGNER
+
+
+def normalize_bundle_access(bundle: Path) -> None:
+    """Make signed public files usable by the unrelated live browser UID.
+
+    tarfile's data filter and the build umask can retain owner-only modes.
+    The live initramfs is packed with root ownership, while Tor Browser runs
+    as UID 1103. Preserve executable intent; never grant write or set-ID
+    privileges to another UID and never chmod a symlink target.
+    """
+    for directory, subdirs, names in os.walk(bundle, topdown=True, followlinks=False):
+        base = Path(directory)
+        base.chmod(0o755)
+        for name in subdirs + names:
+            item = base / name
+            mode = item.lstat().st_mode
+            if stat.S_ISLNK(mode):
+                continue
+            if stat.S_ISDIR(mode):
+                item.chmod(0o755)
+            elif stat.S_ISREG(mode):
+                item.chmod(0o755 if mode & 0o111 else 0o644)
+            else:
+                raise ValueError(f"Unexpected non-regular Tor Browser file: {item.name}")
 
 
 def unpack(archive: Path, destination: Path) -> None:
@@ -40,6 +65,7 @@ def unpack(archive: Path, destination: Path) -> None:
         header = binary.read(20)
     if header[:6] != b"\x7fELF\x02\x01" or header[18:20] != b"\x3e\x00":
         raise ValueError("Tor Browser must be the Linux x86-64 bundle")
+    normalize_bundle_access(destination / "tor-browser")
 
 
 def install(archive: Path, signature: Path, root: Path, key: Path | None) -> None:
@@ -49,7 +75,9 @@ def install(archive: Path, signature: Path, root: Path, key: Path | None) -> Non
     if release is None:
         raise ValueError("Use the current official versioned Tor Browser archive")
     opt = root / "opt"
-    opt.mkdir(exist_ok=True)
+    opt.mkdir(mode=0o755, exist_ok=True)
+    if not opt.is_dir() or opt.is_symlink() or opt.stat().st_mode & 0o022 or not opt.stat().st_mode & stat.S_IXOTH:
+        raise ValueError("Tor Browser installation requires a traversable /opt directory")
     with tempfile.TemporaryDirectory(prefix="plausible-tbb.") as scratch:
         work = Path(scratch)
         home = work / "gnupg"
@@ -77,7 +105,11 @@ def install(archive: Path, signature: Path, root: Path, key: Path | None) -> Non
             if not re.match(r"^Tor Browser " + re.escape(release.group(1)) + r"(?:\s|$)", top):
                 raise ValueError("Signed bundle version does not match current release metadata")
             # Upstream wrapper switches to package mode for a read-only install.
-            (bundle / "Browser" / "is-packaged-app").touch(exist_ok=True)
+            marker = bundle / "Browser" / "is-packaged-app"
+            if marker.is_symlink() or (marker.exists() and not marker.is_file()):
+                raise ValueError("Unexpected Tor Browser package marker")
+            marker.touch(exist_ok=True)
+            marker.chmod(0o644)
             bundle.rename(opt / "tor-browser")
         finally:
             shutil.rmtree(temp)
